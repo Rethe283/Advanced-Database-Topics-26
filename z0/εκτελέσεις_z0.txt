@@ -1,0 +1,28 @@
+cd /mnt/c/Users/Admin/student/projects
+
+# 1. Εκτέλεση μετατροπής σε Parquet
+spark-submit \
+  --master spark://$(hostname):7077 \
+  --executor-cores 1 \
+  --executor-memory 2g \
+  --total-executor-cores 4 \
+  convert_to_parquet_z0.py
+
+# 2. Σύγκριση μεγεθών JSON/CSV/TXT έναντι Parquet
+echo "=== Αρχικά αρχεία ==="
+du -sh /mnt/c/Users/Admin/student/datasets/*
+echo "=== Parquet αρχεία ==="
+du -sh /mnt/c/Users/Admin/student/data/parquet/*
+
+# 3. Benchmark: 3 επαναλήψεις ανά εκδοχή σε ξεχωριστές εφαρμογές Spark
+for mode in infer explicit parquet; do
+  for run in 1 2 3; do
+    echo "Running $mode - Iteration $run"
+    spark-submit \
+      --master spark://$(hostname):7077 \
+      --executor-cores 1 \
+      --executor-memory 2g \
+      --total-executor-cores 4 \
+      benchmark_z0.py $mode >> results_z0.log
+  done
+done
