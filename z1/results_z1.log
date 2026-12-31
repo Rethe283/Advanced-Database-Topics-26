@@ -1,0 +1,2316 @@
+
+--- EXPLAIN QUERY 1(a) [DF] ---
+== Physical Plan ==
+AdaptiveSparkPlan (9)
++- Sort (8)
+   +- Exchange (7)
+      +- HashAggregate (6)
+         +- Exchange (5)
+            +- HashAggregate (4)
+               +- Project (3)
+                  +- Filter (2)
+                     +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [4]: [stars#3, useful#4L, text#7, year#9]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PartitionFilters: [isnotnull(year#9), (year#9 >= 2015), (year#9 <= 2021)]
+PushedFilters: [IsNotNull(useful), GreaterThanOrEqual(useful,1)]
+ReadSchema: struct<stars:double,useful:bigint,text:string>
+
+(2) Filter
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+Condition : (isnotnull(useful#4L) AND (useful#4L >= 1))
+
+(3) Project
+Output [3]: [stars#3, useful#4L, CASE WHEN (length(text#7) < 250) THEN Σύντομη WHEN (length(text#7) < 750) THEN Μεσαία WHEN (length(text#7) < 2000) THEN Εκτενής ELSE Πολύ εκτενής END AS length_category#11]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+
+(4) HashAggregate
+Input [3]: [stars#3, useful#4L, length_category#11]
+Keys [1]: [length_category#11]
+Functions [3]: [partial_count(1), partial_avg(stars#3), partial_avg(useful#4L)]
+Aggregate Attributes [5]: [count#31L, sum#32, count#33L, sum#34, count#35L]
+Results [6]: [length_category#11, count#36L, sum#37, count#38L, sum#39, count#40L]
+
+(5) Exchange
+Input [6]: [length_category#11, count#36L, sum#37, count#38L, sum#39, count#40L]
+Arguments: hashpartitioning(length_category#11, 200), ENSURE_REQUIREMENTS, [plan_id=19]
+
+(6) HashAggregate
+Input [6]: [length_category#11, count#36L, sum#37, count#38L, sum#39, count#40L]
+Keys [1]: [length_category#11]
+Functions [3]: [count(1), avg(stars#3), avg(useful#4L)]
+Aggregate Attributes [3]: [count(1)#19L, avg(stars#3)#20, avg(useful#4L)#21]
+Results [4]: [length_category#11, count(1)#19L AS review_count#12L, avg(stars#3)#20 AS avg_stars#13, avg(useful#4L)#21 AS avg_useful#14]
+
+(7) Exchange
+Input [4]: [length_category#11, review_count#12L, avg_stars#13, avg_useful#14]
+Arguments: rangepartitioning(avg_useful#14 DESC NULLS LAST, 200), ENSURE_REQUIREMENTS, [plan_id=22]
+
+(8) Sort
+Input [4]: [length_category#11, review_count#12L, avg_stars#13, avg_useful#14]
+Arguments: [avg_useful#14 DESC NULLS LAST], true, 0
+
+(9) AdaptiveSparkPlan
+Output [4]: [length_category#11, review_count#12L, avg_stars#13, avg_useful#14]
+Arguments: isFinalPlan=false
+
+
+
+--- EXPLAIN QUERY 1(b) [DF] ---
+== Physical Plan ==
+AdaptiveSparkPlan (13)
++- Sort (12)
+   +- Exchange (11)
+      +- Project (10)
+         +- Window (9)
+            +- Sort (8)
+               +- Exchange (7)
+                  +- HashAggregate (6)
+                     +- Exchange (5)
+                        +- HashAggregate (4)
+                           +- Project (3)
+                              +- Filter (2)
+                                 +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [3]: [useful#4L, text#7, year#9]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PartitionFilters: [isnotnull(year#9), (year#9 >= 2015), (year#9 <= 2021)]
+PushedFilters: [IsNotNull(useful), GreaterThanOrEqual(useful,1)]
+ReadSchema: struct<useful:bigint,text:string>
+
+(2) Filter
+Input [3]: [useful#4L, text#7, year#9]
+Condition : (isnotnull(useful#4L) AND (useful#4L >= 1))
+
+(3) Project
+Output [2]: [year#9, CASE WHEN (length(text#7) < 250) THEN Σύντομη WHEN (length(text#7) < 750) THEN Μεσαία WHEN (length(text#7) < 2000) THEN Εκτενής ELSE Πολύ εκτενής END AS length_category#11]
+Input [3]: [useful#4L, text#7, year#9]
+
+(4) HashAggregate
+Input [2]: [year#9, length_category#11]
+Keys [2]: [year#9, length_category#11]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#41L]
+Results [3]: [year#9, length_category#11, count#42L]
+
+(5) Exchange
+Input [3]: [year#9, length_category#11, count#42L]
+Arguments: hashpartitioning(year#9, length_category#11, 200), ENSURE_REQUIREMENTS, [plan_id=51]
+
+(6) HashAggregate
+Input [3]: [year#9, length_category#11, count#42L]
+Keys [2]: [year#9, length_category#11]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#27L]
+Results [3]: [year#9, length_category#11, count(1)#27L AS cat_count#22L]
+
+(7) Exchange
+Input [3]: [year#9, length_category#11, cat_count#22L]
+Arguments: hashpartitioning(year#9, 200), ENSURE_REQUIREMENTS, [plan_id=54]
+
+(8) Sort
+Input [3]: [year#9, length_category#11, cat_count#22L]
+Arguments: [year#9 ASC NULLS FIRST], false, 0
+
+(9) Window
+Input [3]: [year#9, length_category#11, cat_count#22L]
+Arguments: [sum(cat_count#22L) windowspecdefinition(year#9, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS year_total#28L], [year#9]
+
+(10) Project
+Output [5]: [year#9, length_category#11, cat_count#22L, year_total#28L, round(((cast(cat_count#22L as double) / cast(year_total#28L as double)) * 100.0), 2) AS percentage#30]
+Input [4]: [year#9, length_category#11, cat_count#22L, year_total#28L]
+
+(11) Exchange
+Input [5]: [year#9, length_category#11, cat_count#22L, year_total#28L, percentage#30]
+Arguments: rangepartitioning(year#9 ASC NULLS FIRST, length_category#11 ASC NULLS FIRST, 200), ENSURE_REQUIREMENTS, [plan_id=59]
+
+(12) Sort
+Input [5]: [year#9, length_category#11, cat_count#22L, year_total#28L, percentage#30]
+Arguments: [year#9 ASC NULLS FIRST, length_category#11 ASC NULLS FIRST], true, 0
+
+(13) AdaptiveSparkPlan
+Output [5]: [year#9, length_category#11, cat_count#22L, year_total#28L, percentage#30]
+Arguments: isFinalPlan=false
+
+
+
+[DF] Χρόνος (α): 13.321s | Χρόνος (β): 9.110s | Συνολικός: 36.987s
+
+Αποτελέσματα (α):
+Row(length_category='Πολύ εκτενής', review_count=83489, avg_stars=2.8480039286612606, avg_useful=5.093904586232917)
+Row(length_category='Εκτενής', review_count=611265, avg_stars=3.354425658266055, avg_useful=3.3743008351533295)
+Row(length_category='Μεσαία', review_count=1069445, avg_stars=3.643748860390202, avg_useful=2.1634913436408603)
+Row(length_category='Σύντομη', review_count=412217, avg_stars=3.863076971595058, avg_useful=1.6437677242811433)
+
+Αποτελέσματα (β):
+Row(year=2015, length_category='Εκτενής', cat_count=96338, year_total=332274, percentage=28.99)
+Row(year=2015, length_category='Μεσαία', cat_count=158736, year_total=332274, percentage=47.77)
+Row(year=2015, length_category='Πολύ εκτενής', cat_count=14739, year_total=332274, percentage=4.44)
+Row(year=2015, length_category='Σύντομη', cat_count=62461, year_total=332274, percentage=18.8)
+Row(year=2016, length_category='Εκτενής', cat_count=97621, year_total=339902, percentage=28.72)
+Row(year=2016, length_category='Μεσαία', cat_count=164958, year_total=339902, percentage=48.53)
+Row(year=2016, length_category='Πολύ εκτενής', cat_count=14515, year_total=339902, percentage=4.27)
+Row(year=2016, length_category='Σύντομη', cat_count=62808, year_total=339902, percentage=18.48)
+Row(year=2017, length_category='Εκτενής', cat_count=97304, year_total=337482, percentage=28.83)
+Row(year=2017, length_category='Μεσαία', cat_count=163927, year_total=337482, percentage=48.57)
+Row(year=2017, length_category='Πολύ εκτενής', cat_count=13640, year_total=337482, percentage=4.04)
+Row(year=2017, length_category='Σύντομη', cat_count=62611, year_total=337482, percentage=18.55)
+Row(year=2018, length_category='Εκτενής', cat_count=104085, year_total=364323, percentage=28.57)
+Row(year=2018, length_category='Μεσαία', cat_count=179314, year_total=364323, percentage=49.22)
+Row(year=2018, length_category='Πολύ εκτενής', cat_count=13811, year_total=364323, percentage=3.79)
+Row(year=2018, length_category='Σύντομη', cat_count=67113, year_total=364323, percentage=18.42)
+Row(year=2019, length_category='Εκτενής', cat_count=100363, year_total=357279, percentage=28.09)
+Row(year=2019, length_category='Μεσαία', cat_count=177833, year_total=357279, percentage=49.77)
+Row(year=2019, length_category='Πολύ εκτενής', cat_count=12656, year_total=357279, percentage=3.54)
+Row(year=2019, length_category='Σύντομη', cat_count=66427, year_total=357279, percentage=18.59)
+Row(year=2020, length_category='Εκτενής', cat_count=58965, year_total=224598, percentage=26.25)
+Row(year=2020, length_category='Μεσαία', cat_count=113991, year_total=224598, percentage=50.75)
+Row(year=2020, length_category='Πολύ εκτενής', cat_count=7053, year_total=224598, percentage=3.14)
+Row(year=2020, length_category='Σύντομη', cat_count=44589, year_total=224598, percentage=19.85)
+Row(year=2021, length_category='Εκτενής', cat_count=56589, year_total=220558, percentage=25.66)
+Row(year=2021, length_category='Μεσαία', cat_count=110686, year_total=220558, percentage=50.18)
+Row(year=2021, length_category='Πολύ εκτενής', cat_count=7075, year_total=220558, percentage=3.21)
+Row(year=2021, length_category='Σύντομη', cat_count=46208, year_total=220558, percentage=20.95)
+
+--- EXPLAIN QUERY 1(a) [DF] ---
+== Physical Plan ==
+AdaptiveSparkPlan (9)
++- Sort (8)
+   +- Exchange (7)
+      +- HashAggregate (6)
+         +- Exchange (5)
+            +- HashAggregate (4)
+               +- Project (3)
+                  +- Filter (2)
+                     +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [4]: [stars#3, useful#4L, text#7, year#9]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PartitionFilters: [isnotnull(year#9), (year#9 >= 2015), (year#9 <= 2021)]
+PushedFilters: [IsNotNull(useful), GreaterThanOrEqual(useful,1)]
+ReadSchema: struct<stars:double,useful:bigint,text:string>
+
+(2) Filter
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+Condition : (isnotnull(useful#4L) AND (useful#4L >= 1))
+
+(3) Project
+Output [3]: [stars#3, useful#4L, CASE WHEN (length(text#7) < 250) THEN Σύντομη WHEN (length(text#7) < 750) THEN Μεσαία WHEN (length(text#7) < 2000) THEN Εκτενής ELSE Πολύ εκτενής END AS length_category#11]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+
+(4) HashAggregate
+Input [3]: [stars#3, useful#4L, length_category#11]
+Keys [1]: [length_category#11]
+Functions [3]: [partial_count(1), partial_avg(stars#3), partial_avg(useful#4L)]
+Aggregate Attributes [5]: [count#31L, sum#32, count#33L, sum#34, count#35L]
+Results [6]: [length_category#11, count#36L, sum#37, count#38L, sum#39, count#40L]
+
+(5) Exchange
+Input [6]: [length_category#11, count#36L, sum#37, count#38L, sum#39, count#40L]
+Arguments: hashpartitioning(length_category#11, 200), ENSURE_REQUIREMENTS, [plan_id=19]
+
+(6) HashAggregate
+Input [6]: [length_category#11, count#36L, sum#37, count#38L, sum#39, count#40L]
+Keys [1]: [length_category#11]
+Functions [3]: [count(1), avg(stars#3), avg(useful#4L)]
+Aggregate Attributes [3]: [count(1)#19L, avg(stars#3)#20, avg(useful#4L)#21]
+Results [4]: [length_category#11, count(1)#19L AS review_count#12L, avg(stars#3)#20 AS avg_stars#13, avg(useful#4L)#21 AS avg_useful#14]
+
+(7) Exchange
+Input [4]: [length_category#11, review_count#12L, avg_stars#13, avg_useful#14]
+Arguments: rangepartitioning(avg_useful#14 DESC NULLS LAST, 200), ENSURE_REQUIREMENTS, [plan_id=22]
+
+(8) Sort
+Input [4]: [length_category#11, review_count#12L, avg_stars#13, avg_useful#14]
+Arguments: [avg_useful#14 DESC NULLS LAST], true, 0
+
+(9) AdaptiveSparkPlan
+Output [4]: [length_category#11, review_count#12L, avg_stars#13, avg_useful#14]
+Arguments: isFinalPlan=false
+
+
+
+--- EXPLAIN QUERY 1(b) [DF] ---
+== Physical Plan ==
+AdaptiveSparkPlan (13)
++- Sort (12)
+   +- Exchange (11)
+      +- Project (10)
+         +- Window (9)
+            +- Sort (8)
+               +- Exchange (7)
+                  +- HashAggregate (6)
+                     +- Exchange (5)
+                        +- HashAggregate (4)
+                           +- Project (3)
+                              +- Filter (2)
+                                 +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [3]: [useful#4L, text#7, year#9]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PartitionFilters: [isnotnull(year#9), (year#9 >= 2015), (year#9 <= 2021)]
+PushedFilters: [IsNotNull(useful), GreaterThanOrEqual(useful,1)]
+ReadSchema: struct<useful:bigint,text:string>
+
+(2) Filter
+Input [3]: [useful#4L, text#7, year#9]
+Condition : (isnotnull(useful#4L) AND (useful#4L >= 1))
+
+(3) Project
+Output [2]: [year#9, CASE WHEN (length(text#7) < 250) THEN Σύντομη WHEN (length(text#7) < 750) THEN Μεσαία WHEN (length(text#7) < 2000) THEN Εκτενής ELSE Πολύ εκτενής END AS length_category#11]
+Input [3]: [useful#4L, text#7, year#9]
+
+(4) HashAggregate
+Input [2]: [year#9, length_category#11]
+Keys [2]: [year#9, length_category#11]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#41L]
+Results [3]: [year#9, length_category#11, count#42L]
+
+(5) Exchange
+Input [3]: [year#9, length_category#11, count#42L]
+Arguments: hashpartitioning(year#9, length_category#11, 200), ENSURE_REQUIREMENTS, [plan_id=51]
+
+(6) HashAggregate
+Input [3]: [year#9, length_category#11, count#42L]
+Keys [2]: [year#9, length_category#11]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#27L]
+Results [3]: [year#9, length_category#11, count(1)#27L AS cat_count#22L]
+
+(7) Exchange
+Input [3]: [year#9, length_category#11, cat_count#22L]
+Arguments: hashpartitioning(year#9, 200), ENSURE_REQUIREMENTS, [plan_id=54]
+
+(8) Sort
+Input [3]: [year#9, length_category#11, cat_count#22L]
+Arguments: [year#9 ASC NULLS FIRST], false, 0
+
+(9) Window
+Input [3]: [year#9, length_category#11, cat_count#22L]
+Arguments: [sum(cat_count#22L) windowspecdefinition(year#9, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS year_total#28L], [year#9]
+
+(10) Project
+Output [5]: [year#9, length_category#11, cat_count#22L, year_total#28L, round(((cast(cat_count#22L as double) / cast(year_total#28L as double)) * 100.0), 2) AS percentage#30]
+Input [4]: [year#9, length_category#11, cat_count#22L, year_total#28L]
+
+(11) Exchange
+Input [5]: [year#9, length_category#11, cat_count#22L, year_total#28L, percentage#30]
+Arguments: rangepartitioning(year#9 ASC NULLS FIRST, length_category#11 ASC NULLS FIRST, 200), ENSURE_REQUIREMENTS, [plan_id=59]
+
+(12) Sort
+Input [5]: [year#9, length_category#11, cat_count#22L, year_total#28L, percentage#30]
+Arguments: [year#9 ASC NULLS FIRST, length_category#11 ASC NULLS FIRST], true, 0
+
+(13) AdaptiveSparkPlan
+Output [5]: [year#9, length_category#11, cat_count#22L, year_total#28L, percentage#30]
+Arguments: isFinalPlan=false
+
+
+
+[DF] Χρόνος (α): 13.424s | Χρόνος (β): 7.933s | Συνολικός: 34.281s
+
+Αποτελέσματα (α):
+Row(length_category='Πολύ εκτενής', review_count=83489, avg_stars=2.8480039286612606, avg_useful=5.093904586232917)
+Row(length_category='Εκτενής', review_count=611265, avg_stars=3.354425658266055, avg_useful=3.3743008351533295)
+Row(length_category='Μεσαία', review_count=1069445, avg_stars=3.643748860390202, avg_useful=2.1634913436408603)
+Row(length_category='Σύντομη', review_count=412217, avg_stars=3.863076971595058, avg_useful=1.6437677242811433)
+
+Αποτελέσματα (β):
+Row(year=2015, length_category='Εκτενής', cat_count=96338, year_total=332274, percentage=28.99)
+Row(year=2015, length_category='Μεσαία', cat_count=158736, year_total=332274, percentage=47.77)
+Row(year=2015, length_category='Πολύ εκτενής', cat_count=14739, year_total=332274, percentage=4.44)
+Row(year=2015, length_category='Σύντομη', cat_count=62461, year_total=332274, percentage=18.8)
+Row(year=2016, length_category='Εκτενής', cat_count=97621, year_total=339902, percentage=28.72)
+Row(year=2016, length_category='Μεσαία', cat_count=164958, year_total=339902, percentage=48.53)
+Row(year=2016, length_category='Πολύ εκτενής', cat_count=14515, year_total=339902, percentage=4.27)
+Row(year=2016, length_category='Σύντομη', cat_count=62808, year_total=339902, percentage=18.48)
+Row(year=2017, length_category='Εκτενής', cat_count=97304, year_total=337482, percentage=28.83)
+Row(year=2017, length_category='Μεσαία', cat_count=163927, year_total=337482, percentage=48.57)
+Row(year=2017, length_category='Πολύ εκτενής', cat_count=13640, year_total=337482, percentage=4.04)
+Row(year=2017, length_category='Σύντομη', cat_count=62611, year_total=337482, percentage=18.55)
+Row(year=2018, length_category='Εκτενής', cat_count=104085, year_total=364323, percentage=28.57)
+Row(year=2018, length_category='Μεσαία', cat_count=179314, year_total=364323, percentage=49.22)
+Row(year=2018, length_category='Πολύ εκτενής', cat_count=13811, year_total=364323, percentage=3.79)
+Row(year=2018, length_category='Σύντομη', cat_count=67113, year_total=364323, percentage=18.42)
+Row(year=2019, length_category='Εκτενής', cat_count=100363, year_total=357279, percentage=28.09)
+Row(year=2019, length_category='Μεσαία', cat_count=177833, year_total=357279, percentage=49.77)
+Row(year=2019, length_category='Πολύ εκτενής', cat_count=12656, year_total=357279, percentage=3.54)
+Row(year=2019, length_category='Σύντομη', cat_count=66427, year_total=357279, percentage=18.59)
+Row(year=2020, length_category='Εκτενής', cat_count=58965, year_total=224598, percentage=26.25)
+Row(year=2020, length_category='Μεσαία', cat_count=113991, year_total=224598, percentage=50.75)
+Row(year=2020, length_category='Πολύ εκτενής', cat_count=7053, year_total=224598, percentage=3.14)
+Row(year=2020, length_category='Σύντομη', cat_count=44589, year_total=224598, percentage=19.85)
+Row(year=2021, length_category='Εκτενής', cat_count=56589, year_total=220558, percentage=25.66)
+Row(year=2021, length_category='Μεσαία', cat_count=110686, year_total=220558, percentage=50.18)
+Row(year=2021, length_category='Πολύ εκτενής', cat_count=7075, year_total=220558, percentage=3.21)
+Row(year=2021, length_category='Σύντομη', cat_count=46208, year_total=220558, percentage=20.95)
+
+--- EXPLAIN QUERY 1(a) [DF] ---
+== Physical Plan ==
+AdaptiveSparkPlan (9)
++- Sort (8)
+   +- Exchange (7)
+      +- HashAggregate (6)
+         +- Exchange (5)
+            +- HashAggregate (4)
+               +- Project (3)
+                  +- Filter (2)
+                     +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [4]: [stars#3, useful#4L, text#7, year#9]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PartitionFilters: [isnotnull(year#9), (year#9 >= 2015), (year#9 <= 2021)]
+PushedFilters: [IsNotNull(useful), GreaterThanOrEqual(useful,1)]
+ReadSchema: struct<stars:double,useful:bigint,text:string>
+
+(2) Filter
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+Condition : (isnotnull(useful#4L) AND (useful#4L >= 1))
+
+(3) Project
+Output [3]: [stars#3, useful#4L, CASE WHEN (length(text#7) < 250) THEN Σύντομη WHEN (length(text#7) < 750) THEN Μεσαία WHEN (length(text#7) < 2000) THEN Εκτενής ELSE Πολύ εκτενής END AS length_category#11]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+
+(4) HashAggregate
+Input [3]: [stars#3, useful#4L, length_category#11]
+Keys [1]: [length_category#11]
+Functions [3]: [partial_count(1), partial_avg(stars#3), partial_avg(useful#4L)]
+Aggregate Attributes [5]: [count#31L, sum#32, count#33L, sum#34, count#35L]
+Results [6]: [length_category#11, count#36L, sum#37, count#38L, sum#39, count#40L]
+
+(5) Exchange
+Input [6]: [length_category#11, count#36L, sum#37, count#38L, sum#39, count#40L]
+Arguments: hashpartitioning(length_category#11, 200), ENSURE_REQUIREMENTS, [plan_id=19]
+
+(6) HashAggregate
+Input [6]: [length_category#11, count#36L, sum#37, count#38L, sum#39, count#40L]
+Keys [1]: [length_category#11]
+Functions [3]: [count(1), avg(stars#3), avg(useful#4L)]
+Aggregate Attributes [3]: [count(1)#19L, avg(stars#3)#20, avg(useful#4L)#21]
+Results [4]: [length_category#11, count(1)#19L AS review_count#12L, avg(stars#3)#20 AS avg_stars#13, avg(useful#4L)#21 AS avg_useful#14]
+
+(7) Exchange
+Input [4]: [length_category#11, review_count#12L, avg_stars#13, avg_useful#14]
+Arguments: rangepartitioning(avg_useful#14 DESC NULLS LAST, 200), ENSURE_REQUIREMENTS, [plan_id=22]
+
+(8) Sort
+Input [4]: [length_category#11, review_count#12L, avg_stars#13, avg_useful#14]
+Arguments: [avg_useful#14 DESC NULLS LAST], true, 0
+
+(9) AdaptiveSparkPlan
+Output [4]: [length_category#11, review_count#12L, avg_stars#13, avg_useful#14]
+Arguments: isFinalPlan=false
+
+
+
+--- EXPLAIN QUERY 1(b) [DF] ---
+== Physical Plan ==
+AdaptiveSparkPlan (13)
++- Sort (12)
+   +- Exchange (11)
+      +- Project (10)
+         +- Window (9)
+            +- Sort (8)
+               +- Exchange (7)
+                  +- HashAggregate (6)
+                     +- Exchange (5)
+                        +- HashAggregate (4)
+                           +- Project (3)
+                              +- Filter (2)
+                                 +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [3]: [useful#4L, text#7, year#9]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PartitionFilters: [isnotnull(year#9), (year#9 >= 2015), (year#9 <= 2021)]
+PushedFilters: [IsNotNull(useful), GreaterThanOrEqual(useful,1)]
+ReadSchema: struct<useful:bigint,text:string>
+
+(2) Filter
+Input [3]: [useful#4L, text#7, year#9]
+Condition : (isnotnull(useful#4L) AND (useful#4L >= 1))
+
+(3) Project
+Output [2]: [year#9, CASE WHEN (length(text#7) < 250) THEN Σύντομη WHEN (length(text#7) < 750) THEN Μεσαία WHEN (length(text#7) < 2000) THEN Εκτενής ELSE Πολύ εκτενής END AS length_category#11]
+Input [3]: [useful#4L, text#7, year#9]
+
+(4) HashAggregate
+Input [2]: [year#9, length_category#11]
+Keys [2]: [year#9, length_category#11]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#41L]
+Results [3]: [year#9, length_category#11, count#42L]
+
+(5) Exchange
+Input [3]: [year#9, length_category#11, count#42L]
+Arguments: hashpartitioning(year#9, length_category#11, 200), ENSURE_REQUIREMENTS, [plan_id=51]
+
+(6) HashAggregate
+Input [3]: [year#9, length_category#11, count#42L]
+Keys [2]: [year#9, length_category#11]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#27L]
+Results [3]: [year#9, length_category#11, count(1)#27L AS cat_count#22L]
+
+(7) Exchange
+Input [3]: [year#9, length_category#11, cat_count#22L]
+Arguments: hashpartitioning(year#9, 200), ENSURE_REQUIREMENTS, [plan_id=54]
+
+(8) Sort
+Input [3]: [year#9, length_category#11, cat_count#22L]
+Arguments: [year#9 ASC NULLS FIRST], false, 0
+
+(9) Window
+Input [3]: [year#9, length_category#11, cat_count#22L]
+Arguments: [sum(cat_count#22L) windowspecdefinition(year#9, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS year_total#28L], [year#9]
+
+(10) Project
+Output [5]: [year#9, length_category#11, cat_count#22L, year_total#28L, round(((cast(cat_count#22L as double) / cast(year_total#28L as double)) * 100.0), 2) AS percentage#30]
+Input [4]: [year#9, length_category#11, cat_count#22L, year_total#28L]
+
+(11) Exchange
+Input [5]: [year#9, length_category#11, cat_count#22L, year_total#28L, percentage#30]
+Arguments: rangepartitioning(year#9 ASC NULLS FIRST, length_category#11 ASC NULLS FIRST, 200), ENSURE_REQUIREMENTS, [plan_id=59]
+
+(12) Sort
+Input [5]: [year#9, length_category#11, cat_count#22L, year_total#28L, percentage#30]
+Arguments: [year#9 ASC NULLS FIRST, length_category#11 ASC NULLS FIRST], true, 0
+
+(13) AdaptiveSparkPlan
+Output [5]: [year#9, length_category#11, cat_count#22L, year_total#28L, percentage#30]
+Arguments: isFinalPlan=false
+
+
+
+[DF] Χρόνος (α): 13.346s | Χρόνος (β): 9.020s | Συνολικός: 34.544s
+
+Αποτελέσματα (α):
+Row(length_category='Πολύ εκτενής', review_count=83489, avg_stars=2.8480039286612606, avg_useful=5.093904586232917)
+Row(length_category='Εκτενής', review_count=611265, avg_stars=3.354425658266055, avg_useful=3.3743008351533295)
+Row(length_category='Μεσαία', review_count=1069445, avg_stars=3.643748860390202, avg_useful=2.1634913436408603)
+Row(length_category='Σύντομη', review_count=412217, avg_stars=3.863076971595058, avg_useful=1.6437677242811433)
+
+Αποτελέσματα (β):
+Row(year=2015, length_category='Εκτενής', cat_count=96338, year_total=332274, percentage=28.99)
+Row(year=2015, length_category='Μεσαία', cat_count=158736, year_total=332274, percentage=47.77)
+Row(year=2015, length_category='Πολύ εκτενής', cat_count=14739, year_total=332274, percentage=4.44)
+Row(year=2015, length_category='Σύντομη', cat_count=62461, year_total=332274, percentage=18.8)
+Row(year=2016, length_category='Εκτενής', cat_count=97621, year_total=339902, percentage=28.72)
+Row(year=2016, length_category='Μεσαία', cat_count=164958, year_total=339902, percentage=48.53)
+Row(year=2016, length_category='Πολύ εκτενής', cat_count=14515, year_total=339902, percentage=4.27)
+Row(year=2016, length_category='Σύντομη', cat_count=62808, year_total=339902, percentage=18.48)
+Row(year=2017, length_category='Εκτενής', cat_count=97304, year_total=337482, percentage=28.83)
+Row(year=2017, length_category='Μεσαία', cat_count=163927, year_total=337482, percentage=48.57)
+Row(year=2017, length_category='Πολύ εκτενής', cat_count=13640, year_total=337482, percentage=4.04)
+Row(year=2017, length_category='Σύντομη', cat_count=62611, year_total=337482, percentage=18.55)
+Row(year=2018, length_category='Εκτενής', cat_count=104085, year_total=364323, percentage=28.57)
+Row(year=2018, length_category='Μεσαία', cat_count=179314, year_total=364323, percentage=49.22)
+Row(year=2018, length_category='Πολύ εκτενής', cat_count=13811, year_total=364323, percentage=3.79)
+Row(year=2018, length_category='Σύντομη', cat_count=67113, year_total=364323, percentage=18.42)
+Row(year=2019, length_category='Εκτενής', cat_count=100363, year_total=357279, percentage=28.09)
+Row(year=2019, length_category='Μεσαία', cat_count=177833, year_total=357279, percentage=49.77)
+Row(year=2019, length_category='Πολύ εκτενής', cat_count=12656, year_total=357279, percentage=3.54)
+Row(year=2019, length_category='Σύντομη', cat_count=66427, year_total=357279, percentage=18.59)
+Row(year=2020, length_category='Εκτενής', cat_count=58965, year_total=224598, percentage=26.25)
+Row(year=2020, length_category='Μεσαία', cat_count=113991, year_total=224598, percentage=50.75)
+Row(year=2020, length_category='Πολύ εκτενής', cat_count=7053, year_total=224598, percentage=3.14)
+Row(year=2020, length_category='Σύντομη', cat_count=44589, year_total=224598, percentage=19.85)
+Row(year=2021, length_category='Εκτενής', cat_count=56589, year_total=220558, percentage=25.66)
+Row(year=2021, length_category='Μεσαία', cat_count=110686, year_total=220558, percentage=50.18)
+Row(year=2021, length_category='Πολύ εκτενής', cat_count=7075, year_total=220558, percentage=3.21)
+Row(year=2021, length_category='Σύντομη', cat_count=46208, year_total=220558, percentage=20.95)
+
+--- EXPLAIN QUERY 1(a) [SQL] ---
+== Physical Plan ==
+AdaptiveSparkPlan (9)
++- Sort (8)
+   +- Exchange (7)
+      +- HashAggregate (6)
+         +- Exchange (5)
+            +- HashAggregate (4)
+               +- Project (3)
+                  +- Filter (2)
+                     +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [4]: [stars#3, useful#4L, text#7, year#9]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PartitionFilters: [isnotnull(year#9), (year#9 >= 2015), (year#9 <= 2021)]
+PushedFilters: [IsNotNull(useful), GreaterThanOrEqual(useful,1)]
+ReadSchema: struct<stars:double,useful:bigint,text:string>
+
+(2) Filter
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+Condition : (isnotnull(useful#4L) AND (useful#4L >= 1))
+
+(3) Project
+Output [3]: [stars#3, useful#4L, CASE WHEN (length(text#7) < 250) THEN Σύντομη WHEN (length(text#7) < 750) THEN Μεσαία WHEN (length(text#7) < 2000) THEN Εκτενής ELSE Πολύ εκτενής END AS length_category#10]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+
+(4) HashAggregate
+Input [3]: [stars#3, useful#4L, length_category#10]
+Keys [1]: [length_category#10]
+Functions [3]: [partial_count(1), partial_avg(stars#3), partial_avg(useful#4L)]
+Aggregate Attributes [5]: [count#25L, sum#26, count#27L, sum#28, count#29L]
+Results [6]: [length_category#10, count#30L, sum#31, count#32L, sum#33, count#34L]
+
+(5) Exchange
+Input [6]: [length_category#10, count#30L, sum#31, count#32L, sum#33, count#34L]
+Arguments: hashpartitioning(length_category#10, 200), ENSURE_REQUIREMENTS, [plan_id=25]
+
+(6) HashAggregate
+Input [6]: [length_category#10, count#30L, sum#31, count#32L, sum#33, count#34L]
+Keys [1]: [length_category#10]
+Functions [3]: [count(1), avg(stars#3), avg(useful#4L)]
+Aggregate Attributes [3]: [count(1)#14L, avg(stars#3)#15, avg(useful#4L)#16]
+Results [4]: [length_category#10, count(1)#14L AS review_count#11L, avg(stars#3)#15 AS avg_stars#12, avg(useful#4L)#16 AS avg_useful#13]
+
+(7) Exchange
+Input [4]: [length_category#10, review_count#11L, avg_stars#12, avg_useful#13]
+Arguments: rangepartitioning(avg_useful#13 DESC NULLS LAST, 200), ENSURE_REQUIREMENTS, [plan_id=28]
+
+(8) Sort
+Input [4]: [length_category#10, review_count#11L, avg_stars#12, avg_useful#13]
+Arguments: [avg_useful#13 DESC NULLS LAST], true, 0
+
+(9) AdaptiveSparkPlan
+Output [4]: [length_category#10, review_count#11L, avg_stars#12, avg_useful#13]
+Arguments: isFinalPlan=false
+
+
+
+--- EXPLAIN QUERY 1(b) [SQL] ---
+== Physical Plan ==
+AdaptiveSparkPlan (13)
++- Sort (12)
+   +- Exchange (11)
+      +- Project (10)
+         +- Window (9)
+            +- Sort (8)
+               +- Exchange (7)
+                  +- HashAggregate (6)
+                     +- Exchange (5)
+                        +- HashAggregate (4)
+                           +- Project (3)
+                              +- Filter (2)
+                                 +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [3]: [useful#4L, text#7, year#9]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PartitionFilters: [isnotnull(year#9), (year#9 >= 2015), (year#9 <= 2021)]
+PushedFilters: [IsNotNull(useful), GreaterThanOrEqual(useful,1)]
+ReadSchema: struct<useful:bigint,text:string>
+
+(2) Filter
+Input [3]: [useful#4L, text#7, year#9]
+Condition : (isnotnull(useful#4L) AND (useful#4L >= 1))
+
+(3) Project
+Output [2]: [year#9, CASE WHEN (length(text#7) < 250) THEN Σύντομη WHEN (length(text#7) < 750) THEN Μεσαία WHEN (length(text#7) < 2000) THEN Εκτενής ELSE Πολύ εκτενής END AS length_category#10]
+Input [3]: [useful#4L, text#7, year#9]
+
+(4) HashAggregate
+Input [2]: [year#9, length_category#10]
+Keys [2]: [year#9, length_category#10]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#35L]
+Results [3]: [year#9, length_category#10, count#36L]
+
+(5) Exchange
+Input [3]: [year#9, length_category#10, count#36L]
+Arguments: hashpartitioning(year#9, length_category#10, 200), ENSURE_REQUIREMENTS, [plan_id=57]
+
+(6) HashAggregate
+Input [3]: [year#9, length_category#10, count#36L]
+Keys [2]: [year#9, length_category#10]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#19L]
+Results [4]: [year#9, length_category#10, count(1)#19L AS cat_count#17L, count(1)#19L AS _w0#23L]
+
+(7) Exchange
+Input [4]: [year#9, length_category#10, cat_count#17L, _w0#23L]
+Arguments: hashpartitioning(year#9, 200), ENSURE_REQUIREMENTS, [plan_id=60]
+
+(8) Sort
+Input [4]: [year#9, length_category#10, cat_count#17L, _w0#23L]
+Arguments: [year#9 ASC NULLS FIRST], false, 0
+
+(9) Window
+Input [4]: [year#9, length_category#10, cat_count#17L, _w0#23L]
+Arguments: [sum(_w0#23L) windowspecdefinition(year#9, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS _we0#24L], [year#9]
+
+(10) Project
+Output [4]: [year#9, length_category#10, cat_count#17L, round(((cast(_w0#23L as decimal(20,0)) * 100.0) / cast(_we0#24L as decimal(20,0))), 2) AS percentage#18]
+Input [5]: [year#9, length_category#10, cat_count#17L, _w0#23L, _we0#24L]
+
+(11) Exchange
+Input [4]: [year#9, length_category#10, cat_count#17L, percentage#18]
+Arguments: rangepartitioning(year#9 ASC NULLS FIRST, length_category#10 ASC NULLS FIRST, 200), ENSURE_REQUIREMENTS, [plan_id=65]
+
+(12) Sort
+Input [4]: [year#9, length_category#10, cat_count#17L, percentage#18]
+Arguments: [year#9 ASC NULLS FIRST, length_category#10 ASC NULLS FIRST], true, 0
+
+(13) AdaptiveSparkPlan
+Output [4]: [year#9, length_category#10, cat_count#17L, percentage#18]
+Arguments: isFinalPlan=false
+
+
+
+[SQL] Χρόνος (α): 12.704s | Χρόνος (β): 9.027s | Συνολικός: 34.821s
+
+Αποτελέσματα (α):
+Row(length_category='Πολύ εκτενής', review_count=83489, avg_stars=2.8480039286612606, avg_useful=5.093904586232917)
+Row(length_category='Εκτενής', review_count=611265, avg_stars=3.354425658266055, avg_useful=3.3743008351533295)
+Row(length_category='Μεσαία', review_count=1069445, avg_stars=3.643748860390202, avg_useful=2.1634913436408603)
+Row(length_category='Σύντομη', review_count=412217, avg_stars=3.863076971595058, avg_useful=1.6437677242811433)
+
+Αποτελέσματα (β):
+Row(year=2015, length_category='Εκτενής', cat_count=96338, percentage=Decimal('28.99'))
+Row(year=2015, length_category='Μεσαία', cat_count=158736, percentage=Decimal('47.77'))
+Row(year=2015, length_category='Πολύ εκτενής', cat_count=14739, percentage=Decimal('4.44'))
+Row(year=2015, length_category='Σύντομη', cat_count=62461, percentage=Decimal('18.80'))
+Row(year=2016, length_category='Εκτενής', cat_count=97621, percentage=Decimal('28.72'))
+Row(year=2016, length_category='Μεσαία', cat_count=164958, percentage=Decimal('48.53'))
+Row(year=2016, length_category='Πολύ εκτενής', cat_count=14515, percentage=Decimal('4.27'))
+Row(year=2016, length_category='Σύντομη', cat_count=62808, percentage=Decimal('18.48'))
+Row(year=2017, length_category='Εκτενής', cat_count=97304, percentage=Decimal('28.83'))
+Row(year=2017, length_category='Μεσαία', cat_count=163927, percentage=Decimal('48.57'))
+Row(year=2017, length_category='Πολύ εκτενής', cat_count=13640, percentage=Decimal('4.04'))
+Row(year=2017, length_category='Σύντομη', cat_count=62611, percentage=Decimal('18.55'))
+Row(year=2018, length_category='Εκτενής', cat_count=104085, percentage=Decimal('28.57'))
+Row(year=2018, length_category='Μεσαία', cat_count=179314, percentage=Decimal('49.22'))
+Row(year=2018, length_category='Πολύ εκτενής', cat_count=13811, percentage=Decimal('3.79'))
+Row(year=2018, length_category='Σύντομη', cat_count=67113, percentage=Decimal('18.42'))
+Row(year=2019, length_category='Εκτενής', cat_count=100363, percentage=Decimal('28.09'))
+Row(year=2019, length_category='Μεσαία', cat_count=177833, percentage=Decimal('49.77'))
+Row(year=2019, length_category='Πολύ εκτενής', cat_count=12656, percentage=Decimal('3.54'))
+Row(year=2019, length_category='Σύντομη', cat_count=66427, percentage=Decimal('18.59'))
+Row(year=2020, length_category='Εκτενής', cat_count=58965, percentage=Decimal('26.25'))
+Row(year=2020, length_category='Μεσαία', cat_count=113991, percentage=Decimal('50.75'))
+Row(year=2020, length_category='Πολύ εκτενής', cat_count=7053, percentage=Decimal('3.14'))
+Row(year=2020, length_category='Σύντομη', cat_count=44589, percentage=Decimal('19.85'))
+Row(year=2021, length_category='Εκτενής', cat_count=56589, percentage=Decimal('25.66'))
+Row(year=2021, length_category='Μεσαία', cat_count=110686, percentage=Decimal('50.18'))
+Row(year=2021, length_category='Πολύ εκτενής', cat_count=7075, percentage=Decimal('3.21'))
+Row(year=2021, length_category='Σύντομη', cat_count=46208, percentage=Decimal('20.95'))
+
+--- EXPLAIN QUERY 1(a) [SQL] ---
+== Physical Plan ==
+AdaptiveSparkPlan (9)
++- Sort (8)
+   +- Exchange (7)
+      +- HashAggregate (6)
+         +- Exchange (5)
+            +- HashAggregate (4)
+               +- Project (3)
+                  +- Filter (2)
+                     +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [4]: [stars#3, useful#4L, text#7, year#9]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PartitionFilters: [isnotnull(year#9), (year#9 >= 2015), (year#9 <= 2021)]
+PushedFilters: [IsNotNull(useful), GreaterThanOrEqual(useful,1)]
+ReadSchema: struct<stars:double,useful:bigint,text:string>
+
+(2) Filter
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+Condition : (isnotnull(useful#4L) AND (useful#4L >= 1))
+
+(3) Project
+Output [3]: [stars#3, useful#4L, CASE WHEN (length(text#7) < 250) THEN Σύντομη WHEN (length(text#7) < 750) THEN Μεσαία WHEN (length(text#7) < 2000) THEN Εκτενής ELSE Πολύ εκτενής END AS length_category#10]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+
+(4) HashAggregate
+Input [3]: [stars#3, useful#4L, length_category#10]
+Keys [1]: [length_category#10]
+Functions [3]: [partial_count(1), partial_avg(stars#3), partial_avg(useful#4L)]
+Aggregate Attributes [5]: [count#25L, sum#26, count#27L, sum#28, count#29L]
+Results [6]: [length_category#10, count#30L, sum#31, count#32L, sum#33, count#34L]
+
+(5) Exchange
+Input [6]: [length_category#10, count#30L, sum#31, count#32L, sum#33, count#34L]
+Arguments: hashpartitioning(length_category#10, 200), ENSURE_REQUIREMENTS, [plan_id=25]
+
+(6) HashAggregate
+Input [6]: [length_category#10, count#30L, sum#31, count#32L, sum#33, count#34L]
+Keys [1]: [length_category#10]
+Functions [3]: [count(1), avg(stars#3), avg(useful#4L)]
+Aggregate Attributes [3]: [count(1)#14L, avg(stars#3)#15, avg(useful#4L)#16]
+Results [4]: [length_category#10, count(1)#14L AS review_count#11L, avg(stars#3)#15 AS avg_stars#12, avg(useful#4L)#16 AS avg_useful#13]
+
+(7) Exchange
+Input [4]: [length_category#10, review_count#11L, avg_stars#12, avg_useful#13]
+Arguments: rangepartitioning(avg_useful#13 DESC NULLS LAST, 200), ENSURE_REQUIREMENTS, [plan_id=28]
+
+(8) Sort
+Input [4]: [length_category#10, review_count#11L, avg_stars#12, avg_useful#13]
+Arguments: [avg_useful#13 DESC NULLS LAST], true, 0
+
+(9) AdaptiveSparkPlan
+Output [4]: [length_category#10, review_count#11L, avg_stars#12, avg_useful#13]
+Arguments: isFinalPlan=false
+
+
+
+--- EXPLAIN QUERY 1(b) [SQL] ---
+== Physical Plan ==
+AdaptiveSparkPlan (13)
++- Sort (12)
+   +- Exchange (11)
+      +- Project (10)
+         +- Window (9)
+            +- Sort (8)
+               +- Exchange (7)
+                  +- HashAggregate (6)
+                     +- Exchange (5)
+                        +- HashAggregate (4)
+                           +- Project (3)
+                              +- Filter (2)
+                                 +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [3]: [useful#4L, text#7, year#9]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PartitionFilters: [isnotnull(year#9), (year#9 >= 2015), (year#9 <= 2021)]
+PushedFilters: [IsNotNull(useful), GreaterThanOrEqual(useful,1)]
+ReadSchema: struct<useful:bigint,text:string>
+
+(2) Filter
+Input [3]: [useful#4L, text#7, year#9]
+Condition : (isnotnull(useful#4L) AND (useful#4L >= 1))
+
+(3) Project
+Output [2]: [year#9, CASE WHEN (length(text#7) < 250) THEN Σύντομη WHEN (length(text#7) < 750) THEN Μεσαία WHEN (length(text#7) < 2000) THEN Εκτενής ELSE Πολύ εκτενής END AS length_category#10]
+Input [3]: [useful#4L, text#7, year#9]
+
+(4) HashAggregate
+Input [2]: [year#9, length_category#10]
+Keys [2]: [year#9, length_category#10]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#35L]
+Results [3]: [year#9, length_category#10, count#36L]
+
+(5) Exchange
+Input [3]: [year#9, length_category#10, count#36L]
+Arguments: hashpartitioning(year#9, length_category#10, 200), ENSURE_REQUIREMENTS, [plan_id=57]
+
+(6) HashAggregate
+Input [3]: [year#9, length_category#10, count#36L]
+Keys [2]: [year#9, length_category#10]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#19L]
+Results [4]: [year#9, length_category#10, count(1)#19L AS cat_count#17L, count(1)#19L AS _w0#23L]
+
+(7) Exchange
+Input [4]: [year#9, length_category#10, cat_count#17L, _w0#23L]
+Arguments: hashpartitioning(year#9, 200), ENSURE_REQUIREMENTS, [plan_id=60]
+
+(8) Sort
+Input [4]: [year#9, length_category#10, cat_count#17L, _w0#23L]
+Arguments: [year#9 ASC NULLS FIRST], false, 0
+
+(9) Window
+Input [4]: [year#9, length_category#10, cat_count#17L, _w0#23L]
+Arguments: [sum(_w0#23L) windowspecdefinition(year#9, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS _we0#24L], [year#9]
+
+(10) Project
+Output [4]: [year#9, length_category#10, cat_count#17L, round(((cast(_w0#23L as decimal(20,0)) * 100.0) / cast(_we0#24L as decimal(20,0))), 2) AS percentage#18]
+Input [5]: [year#9, length_category#10, cat_count#17L, _w0#23L, _we0#24L]
+
+(11) Exchange
+Input [4]: [year#9, length_category#10, cat_count#17L, percentage#18]
+Arguments: rangepartitioning(year#9 ASC NULLS FIRST, length_category#10 ASC NULLS FIRST, 200), ENSURE_REQUIREMENTS, [plan_id=65]
+
+(12) Sort
+Input [4]: [year#9, length_category#10, cat_count#17L, percentage#18]
+Arguments: [year#9 ASC NULLS FIRST, length_category#10 ASC NULLS FIRST], true, 0
+
+(13) AdaptiveSparkPlan
+Output [4]: [year#9, length_category#10, cat_count#17L, percentage#18]
+Arguments: isFinalPlan=false
+
+
+
+[SQL] Χρόνος (α): 12.479s | Χρόνος (β): 8.952s | Συνολικός: 33.966s
+
+Αποτελέσματα (α):
+Row(length_category='Πολύ εκτενής', review_count=83489, avg_stars=2.8480039286612606, avg_useful=5.093904586232917)
+Row(length_category='Εκτενής', review_count=611265, avg_stars=3.354425658266055, avg_useful=3.3743008351533295)
+Row(length_category='Μεσαία', review_count=1069445, avg_stars=3.643748860390202, avg_useful=2.1634913436408603)
+Row(length_category='Σύντομη', review_count=412217, avg_stars=3.863076971595058, avg_useful=1.6437677242811433)
+
+Αποτελέσματα (β):
+Row(year=2015, length_category='Εκτενής', cat_count=96338, percentage=Decimal('28.99'))
+Row(year=2015, length_category='Μεσαία', cat_count=158736, percentage=Decimal('47.77'))
+Row(year=2015, length_category='Πολύ εκτενής', cat_count=14739, percentage=Decimal('4.44'))
+Row(year=2015, length_category='Σύντομη', cat_count=62461, percentage=Decimal('18.80'))
+Row(year=2016, length_category='Εκτενής', cat_count=97621, percentage=Decimal('28.72'))
+Row(year=2016, length_category='Μεσαία', cat_count=164958, percentage=Decimal('48.53'))
+Row(year=2016, length_category='Πολύ εκτενής', cat_count=14515, percentage=Decimal('4.27'))
+Row(year=2016, length_category='Σύντομη', cat_count=62808, percentage=Decimal('18.48'))
+Row(year=2017, length_category='Εκτενής', cat_count=97304, percentage=Decimal('28.83'))
+Row(year=2017, length_category='Μεσαία', cat_count=163927, percentage=Decimal('48.57'))
+Row(year=2017, length_category='Πολύ εκτενής', cat_count=13640, percentage=Decimal('4.04'))
+Row(year=2017, length_category='Σύντομη', cat_count=62611, percentage=Decimal('18.55'))
+Row(year=2018, length_category='Εκτενής', cat_count=104085, percentage=Decimal('28.57'))
+Row(year=2018, length_category='Μεσαία', cat_count=179314, percentage=Decimal('49.22'))
+Row(year=2018, length_category='Πολύ εκτενής', cat_count=13811, percentage=Decimal('3.79'))
+Row(year=2018, length_category='Σύντομη', cat_count=67113, percentage=Decimal('18.42'))
+Row(year=2019, length_category='Εκτενής', cat_count=100363, percentage=Decimal('28.09'))
+Row(year=2019, length_category='Μεσαία', cat_count=177833, percentage=Decimal('49.77'))
+Row(year=2019, length_category='Πολύ εκτενής', cat_count=12656, percentage=Decimal('3.54'))
+Row(year=2019, length_category='Σύντομη', cat_count=66427, percentage=Decimal('18.59'))
+Row(year=2020, length_category='Εκτενής', cat_count=58965, percentage=Decimal('26.25'))
+Row(year=2020, length_category='Μεσαία', cat_count=113991, percentage=Decimal('50.75'))
+Row(year=2020, length_category='Πολύ εκτενής', cat_count=7053, percentage=Decimal('3.14'))
+Row(year=2020, length_category='Σύντομη', cat_count=44589, percentage=Decimal('19.85'))
+Row(year=2021, length_category='Εκτενής', cat_count=56589, percentage=Decimal('25.66'))
+Row(year=2021, length_category='Μεσαία', cat_count=110686, percentage=Decimal('50.18'))
+Row(year=2021, length_category='Πολύ εκτενής', cat_count=7075, percentage=Decimal('3.21'))
+Row(year=2021, length_category='Σύντομη', cat_count=46208, percentage=Decimal('20.95'))
+
+--- EXPLAIN QUERY 1(a) [SQL] ---
+== Physical Plan ==
+AdaptiveSparkPlan (9)
++- Sort (8)
+   +- Exchange (7)
+      +- HashAggregate (6)
+         +- Exchange (5)
+            +- HashAggregate (4)
+               +- Project (3)
+                  +- Filter (2)
+                     +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [4]: [stars#3, useful#4L, text#7, year#9]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PartitionFilters: [isnotnull(year#9), (year#9 >= 2015), (year#9 <= 2021)]
+PushedFilters: [IsNotNull(useful), GreaterThanOrEqual(useful,1)]
+ReadSchema: struct<stars:double,useful:bigint,text:string>
+
+(2) Filter
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+Condition : (isnotnull(useful#4L) AND (useful#4L >= 1))
+
+(3) Project
+Output [3]: [stars#3, useful#4L, CASE WHEN (length(text#7) < 250) THEN Σύντομη WHEN (length(text#7) < 750) THEN Μεσαία WHEN (length(text#7) < 2000) THEN Εκτενής ELSE Πολύ εκτενής END AS length_category#10]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+
+(4) HashAggregate
+Input [3]: [stars#3, useful#4L, length_category#10]
+Keys [1]: [length_category#10]
+Functions [3]: [partial_count(1), partial_avg(stars#3), partial_avg(useful#4L)]
+Aggregate Attributes [5]: [count#25L, sum#26, count#27L, sum#28, count#29L]
+Results [6]: [length_category#10, count#30L, sum#31, count#32L, sum#33, count#34L]
+
+(5) Exchange
+Input [6]: [length_category#10, count#30L, sum#31, count#32L, sum#33, count#34L]
+Arguments: hashpartitioning(length_category#10, 200), ENSURE_REQUIREMENTS, [plan_id=25]
+
+(6) HashAggregate
+Input [6]: [length_category#10, count#30L, sum#31, count#32L, sum#33, count#34L]
+Keys [1]: [length_category#10]
+Functions [3]: [count(1), avg(stars#3), avg(useful#4L)]
+Aggregate Attributes [3]: [count(1)#14L, avg(stars#3)#15, avg(useful#4L)#16]
+Results [4]: [length_category#10, count(1)#14L AS review_count#11L, avg(stars#3)#15 AS avg_stars#12, avg(useful#4L)#16 AS avg_useful#13]
+
+(7) Exchange
+Input [4]: [length_category#10, review_count#11L, avg_stars#12, avg_useful#13]
+Arguments: rangepartitioning(avg_useful#13 DESC NULLS LAST, 200), ENSURE_REQUIREMENTS, [plan_id=28]
+
+(8) Sort
+Input [4]: [length_category#10, review_count#11L, avg_stars#12, avg_useful#13]
+Arguments: [avg_useful#13 DESC NULLS LAST], true, 0
+
+(9) AdaptiveSparkPlan
+Output [4]: [length_category#10, review_count#11L, avg_stars#12, avg_useful#13]
+Arguments: isFinalPlan=false
+
+
+
+--- EXPLAIN QUERY 1(b) [SQL] ---
+== Physical Plan ==
+AdaptiveSparkPlan (13)
++- Sort (12)
+   +- Exchange (11)
+      +- Project (10)
+         +- Window (9)
+            +- Sort (8)
+               +- Exchange (7)
+                  +- HashAggregate (6)
+                     +- Exchange (5)
+                        +- HashAggregate (4)
+                           +- Project (3)
+                              +- Filter (2)
+                                 +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [3]: [useful#4L, text#7, year#9]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PartitionFilters: [isnotnull(year#9), (year#9 >= 2015), (year#9 <= 2021)]
+PushedFilters: [IsNotNull(useful), GreaterThanOrEqual(useful,1)]
+ReadSchema: struct<useful:bigint,text:string>
+
+(2) Filter
+Input [3]: [useful#4L, text#7, year#9]
+Condition : (isnotnull(useful#4L) AND (useful#4L >= 1))
+
+(3) Project
+Output [2]: [year#9, CASE WHEN (length(text#7) < 250) THEN Σύντομη WHEN (length(text#7) < 750) THEN Μεσαία WHEN (length(text#7) < 2000) THEN Εκτενής ELSE Πολύ εκτενής END AS length_category#10]
+Input [3]: [useful#4L, text#7, year#9]
+
+(4) HashAggregate
+Input [2]: [year#9, length_category#10]
+Keys [2]: [year#9, length_category#10]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#35L]
+Results [3]: [year#9, length_category#10, count#36L]
+
+(5) Exchange
+Input [3]: [year#9, length_category#10, count#36L]
+Arguments: hashpartitioning(year#9, length_category#10, 200), ENSURE_REQUIREMENTS, [plan_id=57]
+
+(6) HashAggregate
+Input [3]: [year#9, length_category#10, count#36L]
+Keys [2]: [year#9, length_category#10]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#19L]
+Results [4]: [year#9, length_category#10, count(1)#19L AS cat_count#17L, count(1)#19L AS _w0#23L]
+
+(7) Exchange
+Input [4]: [year#9, length_category#10, cat_count#17L, _w0#23L]
+Arguments: hashpartitioning(year#9, 200), ENSURE_REQUIREMENTS, [plan_id=60]
+
+(8) Sort
+Input [4]: [year#9, length_category#10, cat_count#17L, _w0#23L]
+Arguments: [year#9 ASC NULLS FIRST], false, 0
+
+(9) Window
+Input [4]: [year#9, length_category#10, cat_count#17L, _w0#23L]
+Arguments: [sum(_w0#23L) windowspecdefinition(year#9, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS _we0#24L], [year#9]
+
+(10) Project
+Output [4]: [year#9, length_category#10, cat_count#17L, round(((cast(_w0#23L as decimal(20,0)) * 100.0) / cast(_we0#24L as decimal(20,0))), 2) AS percentage#18]
+Input [5]: [year#9, length_category#10, cat_count#17L, _w0#23L, _we0#24L]
+
+(11) Exchange
+Input [4]: [year#9, length_category#10, cat_count#17L, percentage#18]
+Arguments: rangepartitioning(year#9 ASC NULLS FIRST, length_category#10 ASC NULLS FIRST, 200), ENSURE_REQUIREMENTS, [plan_id=65]
+
+(12) Sort
+Input [4]: [year#9, length_category#10, cat_count#17L, percentage#18]
+Arguments: [year#9 ASC NULLS FIRST, length_category#10 ASC NULLS FIRST], true, 0
+
+(13) AdaptiveSparkPlan
+Output [4]: [year#9, length_category#10, cat_count#17L, percentage#18]
+Arguments: isFinalPlan=false
+
+
+
+[SQL] Χρόνος (α): 12.798s | Χρόνος (β): 8.797s | Συνολικός: 35.491s
+
+Αποτελέσματα (α):
+Row(length_category='Πολύ εκτενής', review_count=83489, avg_stars=2.8480039286612606, avg_useful=5.093904586232917)
+Row(length_category='Εκτενής', review_count=611265, avg_stars=3.354425658266055, avg_useful=3.3743008351533295)
+Row(length_category='Μεσαία', review_count=1069445, avg_stars=3.643748860390202, avg_useful=2.1634913436408603)
+Row(length_category='Σύντομη', review_count=412217, avg_stars=3.863076971595058, avg_useful=1.6437677242811433)
+
+Αποτελέσματα (β):
+Row(year=2015, length_category='Εκτενής', cat_count=96338, percentage=Decimal('28.99'))
+Row(year=2015, length_category='Μεσαία', cat_count=158736, percentage=Decimal('47.77'))
+Row(year=2015, length_category='Πολύ εκτενής', cat_count=14739, percentage=Decimal('4.44'))
+Row(year=2015, length_category='Σύντομη', cat_count=62461, percentage=Decimal('18.80'))
+Row(year=2016, length_category='Εκτενής', cat_count=97621, percentage=Decimal('28.72'))
+Row(year=2016, length_category='Μεσαία', cat_count=164958, percentage=Decimal('48.53'))
+Row(year=2016, length_category='Πολύ εκτενής', cat_count=14515, percentage=Decimal('4.27'))
+Row(year=2016, length_category='Σύντομη', cat_count=62808, percentage=Decimal('18.48'))
+Row(year=2017, length_category='Εκτενής', cat_count=97304, percentage=Decimal('28.83'))
+Row(year=2017, length_category='Μεσαία', cat_count=163927, percentage=Decimal('48.57'))
+Row(year=2017, length_category='Πολύ εκτενής', cat_count=13640, percentage=Decimal('4.04'))
+Row(year=2017, length_category='Σύντομη', cat_count=62611, percentage=Decimal('18.55'))
+Row(year=2018, length_category='Εκτενής', cat_count=104085, percentage=Decimal('28.57'))
+Row(year=2018, length_category='Μεσαία', cat_count=179314, percentage=Decimal('49.22'))
+Row(year=2018, length_category='Πολύ εκτενής', cat_count=13811, percentage=Decimal('3.79'))
+Row(year=2018, length_category='Σύντομη', cat_count=67113, percentage=Decimal('18.42'))
+Row(year=2019, length_category='Εκτενής', cat_count=100363, percentage=Decimal('28.09'))
+Row(year=2019, length_category='Μεσαία', cat_count=177833, percentage=Decimal('49.77'))
+Row(year=2019, length_category='Πολύ εκτενής', cat_count=12656, percentage=Decimal('3.54'))
+Row(year=2019, length_category='Σύντομη', cat_count=66427, percentage=Decimal('18.59'))
+Row(year=2020, length_category='Εκτενής', cat_count=58965, percentage=Decimal('26.25'))
+Row(year=2020, length_category='Μεσαία', cat_count=113991, percentage=Decimal('50.75'))
+Row(year=2020, length_category='Πολύ εκτενής', cat_count=7053, percentage=Decimal('3.14'))
+Row(year=2020, length_category='Σύντομη', cat_count=44589, percentage=Decimal('19.85'))
+Row(year=2021, length_category='Εκτενής', cat_count=56589, percentage=Decimal('25.66'))
+Row(year=2021, length_category='Μεσαία', cat_count=110686, percentage=Decimal('50.18'))
+Row(year=2021, length_category='Πολύ εκτενής', cat_count=7075, percentage=Decimal('3.21'))
+Row(year=2021, length_category='Σύντομη', cat_count=46208, percentage=Decimal('20.95'))
+
+--- EXPLAIN QUERY 1(a) [DF_CACHE] ---
+== Physical Plan ==
+AdaptiveSparkPlan (12)
++- Sort (11)
+   +- Exchange (10)
+      +- HashAggregate (9)
+         +- Exchange (8)
+            +- HashAggregate (7)
+               +- InMemoryTableScan (1)
+                     +- InMemoryRelation (2)
+                           +- * Project (6)
+                              +- * Filter (5)
+                                 +- * ColumnarToRow (4)
+                                    +- Scan parquet  (3)
+
+
+(1) InMemoryTableScan
+Output [3]: [stars#3, useful#4L, length_category#11]
+Arguments: [stars#3, useful#4L, length_category#11]
+
+(2) InMemoryRelation
+Arguments: [year#9, stars#3, useful#4L, length_category#11], StorageLevel(disk, memory, deserialized, 1 replicas)
+
+(3) Scan parquet 
+Output [4]: [stars#3, useful#4L, text#7, year#9]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PartitionFilters: [isnotnull(year#9), (year#9 >= 2015), (year#9 <= 2021)]
+PushedFilters: [IsNotNull(useful), GreaterThanOrEqual(useful,1)]
+ReadSchema: struct<stars:double,useful:bigint,text:string>
+
+(4) ColumnarToRow [codegen id : 1]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+
+(5) Filter [codegen id : 1]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+Condition : (isnotnull(useful#4L) AND (useful#4L >= 1))
+
+(6) Project [codegen id : 1]
+Output [4]: [year#9, stars#3, useful#4L, CASE WHEN (length(text#7) < 250) THEN Σύντομη WHEN (length(text#7) < 750) THEN Μεσαία WHEN (length(text#7) < 2000) THEN Εκτενής ELSE Πολύ εκτενής END AS length_category#11]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+
+(7) HashAggregate
+Input [3]: [stars#3, useful#4L, length_category#11]
+Keys [1]: [length_category#11]
+Functions [3]: [partial_count(1), partial_avg(stars#3), partial_avg(useful#4L)]
+Aggregate Attributes [5]: [count#111L, sum#112, count#113L, sum#114, count#115L]
+Results [6]: [length_category#11, count#116L, sum#117, count#118L, sum#119, count#120L]
+
+(8) Exchange
+Input [6]: [length_category#11, count#116L, sum#117, count#118L, sum#119, count#120L]
+Arguments: hashpartitioning(length_category#11, 200), ENSURE_REQUIREMENTS, [plan_id=30]
+
+(9) HashAggregate
+Input [6]: [length_category#11, count#116L, sum#117, count#118L, sum#119, count#120L]
+Keys [1]: [length_category#11]
+Functions [3]: [count(1), avg(stars#3), avg(useful#4L)]
+Aggregate Attributes [3]: [count(1)#39L, avg(stars#3)#40, avg(useful#4L)#41]
+Results [4]: [length_category#11, count(1)#39L AS review_count#32L, avg(stars#3)#40 AS avg_stars#33, avg(useful#4L)#41 AS avg_useful#34]
+
+(10) Exchange
+Input [4]: [length_category#11, review_count#32L, avg_stars#33, avg_useful#34]
+Arguments: rangepartitioning(avg_useful#34 DESC NULLS LAST, 200), ENSURE_REQUIREMENTS, [plan_id=33]
+
+(11) Sort
+Input [4]: [length_category#11, review_count#32L, avg_stars#33, avg_useful#34]
+Arguments: [avg_useful#34 DESC NULLS LAST], true, 0
+
+(12) AdaptiveSparkPlan
+Output [4]: [length_category#11, review_count#32L, avg_stars#33, avg_useful#34]
+Arguments: isFinalPlan=false
+
+
+
+--- EXPLAIN QUERY 1(b) [DF_CACHE] ---
+== Physical Plan ==
+AdaptiveSparkPlan (16)
++- Sort (15)
+   +- Exchange (14)
+      +- Project (13)
+         +- Window (12)
+            +- Sort (11)
+               +- Exchange (10)
+                  +- HashAggregate (9)
+                     +- Exchange (8)
+                        +- HashAggregate (7)
+                           +- InMemoryTableScan (1)
+                                 +- InMemoryRelation (2)
+                                       +- * Project (6)
+                                          +- * Filter (5)
+                                             +- * ColumnarToRow (4)
+                                                +- Scan parquet  (3)
+
+
+(1) InMemoryTableScan
+Output [2]: [year#9, length_category#11]
+Arguments: [year#9, length_category#11]
+
+(2) InMemoryRelation
+Arguments: [year#9, stars#3, useful#4L, length_category#11], StorageLevel(disk, memory, deserialized, 1 replicas)
+
+(3) Scan parquet 
+Output [4]: [stars#3, useful#4L, text#7, year#9]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PartitionFilters: [isnotnull(year#9), (year#9 >= 2015), (year#9 <= 2021)]
+PushedFilters: [IsNotNull(useful), GreaterThanOrEqual(useful,1)]
+ReadSchema: struct<stars:double,useful:bigint,text:string>
+
+(4) ColumnarToRow [codegen id : 1]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+
+(5) Filter [codegen id : 1]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+Condition : (isnotnull(useful#4L) AND (useful#4L >= 1))
+
+(6) Project [codegen id : 1]
+Output [4]: [year#9, stars#3, useful#4L, CASE WHEN (length(text#7) < 250) THEN Σύντομη WHEN (length(text#7) < 750) THEN Μεσαία WHEN (length(text#7) < 2000) THEN Εκτενής ELSE Πολύ εκτενής END AS length_category#11]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+
+(7) HashAggregate
+Input [2]: [year#9, length_category#11]
+Keys [2]: [year#9, length_category#11]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#181L]
+Results [3]: [year#9, length_category#11, count#182L]
+
+(8) Exchange
+Input [3]: [year#9, length_category#11, count#182L]
+Arguments: hashpartitioning(year#9, length_category#11, 200), ENSURE_REQUIREMENTS, [plan_id=58]
+
+(9) HashAggregate
+Input [3]: [year#9, length_category#11, count#182L]
+Keys [2]: [year#9, length_category#11]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#47L]
+Results [3]: [year#9, length_category#11, count(1)#47L AS cat_count#42L]
+
+(10) Exchange
+Input [3]: [year#9, length_category#11, cat_count#42L]
+Arguments: hashpartitioning(year#9, 200), ENSURE_REQUIREMENTS, [plan_id=61]
+
+(11) Sort
+Input [3]: [year#9, length_category#11, cat_count#42L]
+Arguments: [year#9 ASC NULLS FIRST], false, 0
+
+(12) Window
+Input [3]: [year#9, length_category#11, cat_count#42L]
+Arguments: [sum(cat_count#42L) windowspecdefinition(year#9, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS year_total#48L], [year#9]
+
+(13) Project
+Output [5]: [year#9, length_category#11, cat_count#42L, year_total#48L, round(((cast(cat_count#42L as double) / cast(year_total#48L as double)) * 100.0), 2) AS percentage#50]
+Input [4]: [year#9, length_category#11, cat_count#42L, year_total#48L]
+
+(14) Exchange
+Input [5]: [year#9, length_category#11, cat_count#42L, year_total#48L, percentage#50]
+Arguments: rangepartitioning(year#9 ASC NULLS FIRST, length_category#11 ASC NULLS FIRST, 200), ENSURE_REQUIREMENTS, [plan_id=66]
+
+(15) Sort
+Input [5]: [year#9, length_category#11, cat_count#42L, year_total#48L, percentage#50]
+Arguments: [year#9 ASC NULLS FIRST, length_category#11 ASC NULLS FIRST], true, 0
+
+(16) AdaptiveSparkPlan
+Output [5]: [year#9, length_category#11, cat_count#42L, year_total#48L, percentage#50]
+Arguments: isFinalPlan=false
+
+
+
+[DF_CACHE] Χρόνος (α): 13.858s | Χρόνος (β): 2.980s | Συνολικός: 29.552s
+
+Αποτελέσματα (α):
+Row(length_category='Πολύ εκτενής', review_count=83489, avg_stars=2.8480039286612606, avg_useful=5.093904586232917)
+Row(length_category='Εκτενής', review_count=611265, avg_stars=3.354425658266055, avg_useful=3.3743008351533295)
+Row(length_category='Μεσαία', review_count=1069445, avg_stars=3.643748860390202, avg_useful=2.1634913436408603)
+Row(length_category='Σύντομη', review_count=412217, avg_stars=3.863076971595058, avg_useful=1.6437677242811433)
+
+Αποτελέσματα (β):
+Row(year=2015, length_category='Εκτενής', cat_count=96338, year_total=332274, percentage=28.99)
+Row(year=2015, length_category='Μεσαία', cat_count=158736, year_total=332274, percentage=47.77)
+Row(year=2015, length_category='Πολύ εκτενής', cat_count=14739, year_total=332274, percentage=4.44)
+Row(year=2015, length_category='Σύντομη', cat_count=62461, year_total=332274, percentage=18.8)
+Row(year=2016, length_category='Εκτενής', cat_count=97621, year_total=339902, percentage=28.72)
+Row(year=2016, length_category='Μεσαία', cat_count=164958, year_total=339902, percentage=48.53)
+Row(year=2016, length_category='Πολύ εκτενής', cat_count=14515, year_total=339902, percentage=4.27)
+Row(year=2016, length_category='Σύντομη', cat_count=62808, year_total=339902, percentage=18.48)
+Row(year=2017, length_category='Εκτενής', cat_count=97304, year_total=337482, percentage=28.83)
+Row(year=2017, length_category='Μεσαία', cat_count=163927, year_total=337482, percentage=48.57)
+Row(year=2017, length_category='Πολύ εκτενής', cat_count=13640, year_total=337482, percentage=4.04)
+Row(year=2017, length_category='Σύντομη', cat_count=62611, year_total=337482, percentage=18.55)
+Row(year=2018, length_category='Εκτενής', cat_count=104085, year_total=364323, percentage=28.57)
+Row(year=2018, length_category='Μεσαία', cat_count=179314, year_total=364323, percentage=49.22)
+Row(year=2018, length_category='Πολύ εκτενής', cat_count=13811, year_total=364323, percentage=3.79)
+Row(year=2018, length_category='Σύντομη', cat_count=67113, year_total=364323, percentage=18.42)
+Row(year=2019, length_category='Εκτενής', cat_count=100363, year_total=357279, percentage=28.09)
+Row(year=2019, length_category='Μεσαία', cat_count=177833, year_total=357279, percentage=49.77)
+Row(year=2019, length_category='Πολύ εκτενής', cat_count=12656, year_total=357279, percentage=3.54)
+Row(year=2019, length_category='Σύντομη', cat_count=66427, year_total=357279, percentage=18.59)
+Row(year=2020, length_category='Εκτενής', cat_count=58965, year_total=224598, percentage=26.25)
+Row(year=2020, length_category='Μεσαία', cat_count=113991, year_total=224598, percentage=50.75)
+Row(year=2020, length_category='Πολύ εκτενής', cat_count=7053, year_total=224598, percentage=3.14)
+Row(year=2020, length_category='Σύντομη', cat_count=44589, year_total=224598, percentage=19.85)
+Row(year=2021, length_category='Εκτενής', cat_count=56589, year_total=220558, percentage=25.66)
+Row(year=2021, length_category='Μεσαία', cat_count=110686, year_total=220558, percentage=50.18)
+Row(year=2021, length_category='Πολύ εκτενής', cat_count=7075, year_total=220558, percentage=3.21)
+Row(year=2021, length_category='Σύντομη', cat_count=46208, year_total=220558, percentage=20.95)
+
+--- EXPLAIN QUERY 1(a) [DF_CACHE] ---
+== Physical Plan ==
+AdaptiveSparkPlan (12)
++- Sort (11)
+   +- Exchange (10)
+      +- HashAggregate (9)
+         +- Exchange (8)
+            +- HashAggregate (7)
+               +- InMemoryTableScan (1)
+                     +- InMemoryRelation (2)
+                           +- * Project (6)
+                              +- * Filter (5)
+                                 +- * ColumnarToRow (4)
+                                    +- Scan parquet  (3)
+
+
+(1) InMemoryTableScan
+Output [3]: [stars#3, useful#4L, length_category#11]
+Arguments: [stars#3, useful#4L, length_category#11]
+
+(2) InMemoryRelation
+Arguments: [year#9, stars#3, useful#4L, length_category#11], StorageLevel(disk, memory, deserialized, 1 replicas)
+
+(3) Scan parquet 
+Output [4]: [stars#3, useful#4L, text#7, year#9]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PartitionFilters: [isnotnull(year#9), (year#9 >= 2015), (year#9 <= 2021)]
+PushedFilters: [IsNotNull(useful), GreaterThanOrEqual(useful,1)]
+ReadSchema: struct<stars:double,useful:bigint,text:string>
+
+(4) ColumnarToRow [codegen id : 1]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+
+(5) Filter [codegen id : 1]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+Condition : (isnotnull(useful#4L) AND (useful#4L >= 1))
+
+(6) Project [codegen id : 1]
+Output [4]: [year#9, stars#3, useful#4L, CASE WHEN (length(text#7) < 250) THEN Σύντομη WHEN (length(text#7) < 750) THEN Μεσαία WHEN (length(text#7) < 2000) THEN Εκτενής ELSE Πολύ εκτενής END AS length_category#11]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+
+(7) HashAggregate
+Input [3]: [stars#3, useful#4L, length_category#11]
+Keys [1]: [length_category#11]
+Functions [3]: [partial_count(1), partial_avg(stars#3), partial_avg(useful#4L)]
+Aggregate Attributes [5]: [count#111L, sum#112, count#113L, sum#114, count#115L]
+Results [6]: [length_category#11, count#116L, sum#117, count#118L, sum#119, count#120L]
+
+(8) Exchange
+Input [6]: [length_category#11, count#116L, sum#117, count#118L, sum#119, count#120L]
+Arguments: hashpartitioning(length_category#11, 200), ENSURE_REQUIREMENTS, [plan_id=30]
+
+(9) HashAggregate
+Input [6]: [length_category#11, count#116L, sum#117, count#118L, sum#119, count#120L]
+Keys [1]: [length_category#11]
+Functions [3]: [count(1), avg(stars#3), avg(useful#4L)]
+Aggregate Attributes [3]: [count(1)#39L, avg(stars#3)#40, avg(useful#4L)#41]
+Results [4]: [length_category#11, count(1)#39L AS review_count#32L, avg(stars#3)#40 AS avg_stars#33, avg(useful#4L)#41 AS avg_useful#34]
+
+(10) Exchange
+Input [4]: [length_category#11, review_count#32L, avg_stars#33, avg_useful#34]
+Arguments: rangepartitioning(avg_useful#34 DESC NULLS LAST, 200), ENSURE_REQUIREMENTS, [plan_id=33]
+
+(11) Sort
+Input [4]: [length_category#11, review_count#32L, avg_stars#33, avg_useful#34]
+Arguments: [avg_useful#34 DESC NULLS LAST], true, 0
+
+(12) AdaptiveSparkPlan
+Output [4]: [length_category#11, review_count#32L, avg_stars#33, avg_useful#34]
+Arguments: isFinalPlan=false
+
+
+
+--- EXPLAIN QUERY 1(b) [DF_CACHE] ---
+== Physical Plan ==
+AdaptiveSparkPlan (16)
++- Sort (15)
+   +- Exchange (14)
+      +- Project (13)
+         +- Window (12)
+            +- Sort (11)
+               +- Exchange (10)
+                  +- HashAggregate (9)
+                     +- Exchange (8)
+                        +- HashAggregate (7)
+                           +- InMemoryTableScan (1)
+                                 +- InMemoryRelation (2)
+                                       +- * Project (6)
+                                          +- * Filter (5)
+                                             +- * ColumnarToRow (4)
+                                                +- Scan parquet  (3)
+
+
+(1) InMemoryTableScan
+Output [2]: [year#9, length_category#11]
+Arguments: [year#9, length_category#11]
+
+(2) InMemoryRelation
+Arguments: [year#9, stars#3, useful#4L, length_category#11], StorageLevel(disk, memory, deserialized, 1 replicas)
+
+(3) Scan parquet 
+Output [4]: [stars#3, useful#4L, text#7, year#9]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PartitionFilters: [isnotnull(year#9), (year#9 >= 2015), (year#9 <= 2021)]
+PushedFilters: [IsNotNull(useful), GreaterThanOrEqual(useful,1)]
+ReadSchema: struct<stars:double,useful:bigint,text:string>
+
+(4) ColumnarToRow [codegen id : 1]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+
+(5) Filter [codegen id : 1]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+Condition : (isnotnull(useful#4L) AND (useful#4L >= 1))
+
+(6) Project [codegen id : 1]
+Output [4]: [year#9, stars#3, useful#4L, CASE WHEN (length(text#7) < 250) THEN Σύντομη WHEN (length(text#7) < 750) THEN Μεσαία WHEN (length(text#7) < 2000) THEN Εκτενής ELSE Πολύ εκτενής END AS length_category#11]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+
+(7) HashAggregate
+Input [2]: [year#9, length_category#11]
+Keys [2]: [year#9, length_category#11]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#181L]
+Results [3]: [year#9, length_category#11, count#182L]
+
+(8) Exchange
+Input [3]: [year#9, length_category#11, count#182L]
+Arguments: hashpartitioning(year#9, length_category#11, 200), ENSURE_REQUIREMENTS, [plan_id=58]
+
+(9) HashAggregate
+Input [3]: [year#9, length_category#11, count#182L]
+Keys [2]: [year#9, length_category#11]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#47L]
+Results [3]: [year#9, length_category#11, count(1)#47L AS cat_count#42L]
+
+(10) Exchange
+Input [3]: [year#9, length_category#11, cat_count#42L]
+Arguments: hashpartitioning(year#9, 200), ENSURE_REQUIREMENTS, [plan_id=61]
+
+(11) Sort
+Input [3]: [year#9, length_category#11, cat_count#42L]
+Arguments: [year#9 ASC NULLS FIRST], false, 0
+
+(12) Window
+Input [3]: [year#9, length_category#11, cat_count#42L]
+Arguments: [sum(cat_count#42L) windowspecdefinition(year#9, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS year_total#48L], [year#9]
+
+(13) Project
+Output [5]: [year#9, length_category#11, cat_count#42L, year_total#48L, round(((cast(cat_count#42L as double) / cast(year_total#48L as double)) * 100.0), 2) AS percentage#50]
+Input [4]: [year#9, length_category#11, cat_count#42L, year_total#48L]
+
+(14) Exchange
+Input [5]: [year#9, length_category#11, cat_count#42L, year_total#48L, percentage#50]
+Arguments: rangepartitioning(year#9 ASC NULLS FIRST, length_category#11 ASC NULLS FIRST, 200), ENSURE_REQUIREMENTS, [plan_id=66]
+
+(15) Sort
+Input [5]: [year#9, length_category#11, cat_count#42L, year_total#48L, percentage#50]
+Arguments: [year#9 ASC NULLS FIRST, length_category#11 ASC NULLS FIRST], true, 0
+
+(16) AdaptiveSparkPlan
+Output [5]: [year#9, length_category#11, cat_count#42L, year_total#48L, percentage#50]
+Arguments: isFinalPlan=false
+
+
+
+[DF_CACHE] Χρόνος (α): 13.557s | Χρόνος (β): 2.854s | Συνολικός: 29.278s
+
+Αποτελέσματα (α):
+Row(length_category='Πολύ εκτενής', review_count=83489, avg_stars=2.8480039286612606, avg_useful=5.093904586232917)
+Row(length_category='Εκτενής', review_count=611265, avg_stars=3.354425658266055, avg_useful=3.3743008351533295)
+Row(length_category='Μεσαία', review_count=1069445, avg_stars=3.643748860390202, avg_useful=2.1634913436408603)
+Row(length_category='Σύντομη', review_count=412217, avg_stars=3.863076971595058, avg_useful=1.6437677242811433)
+
+Αποτελέσματα (β):
+Row(year=2015, length_category='Εκτενής', cat_count=96338, year_total=332274, percentage=28.99)
+Row(year=2015, length_category='Μεσαία', cat_count=158736, year_total=332274, percentage=47.77)
+Row(year=2015, length_category='Πολύ εκτενής', cat_count=14739, year_total=332274, percentage=4.44)
+Row(year=2015, length_category='Σύντομη', cat_count=62461, year_total=332274, percentage=18.8)
+Row(year=2016, length_category='Εκτενής', cat_count=97621, year_total=339902, percentage=28.72)
+Row(year=2016, length_category='Μεσαία', cat_count=164958, year_total=339902, percentage=48.53)
+Row(year=2016, length_category='Πολύ εκτενής', cat_count=14515, year_total=339902, percentage=4.27)
+Row(year=2016, length_category='Σύντομη', cat_count=62808, year_total=339902, percentage=18.48)
+Row(year=2017, length_category='Εκτενής', cat_count=97304, year_total=337482, percentage=28.83)
+Row(year=2017, length_category='Μεσαία', cat_count=163927, year_total=337482, percentage=48.57)
+Row(year=2017, length_category='Πολύ εκτενής', cat_count=13640, year_total=337482, percentage=4.04)
+Row(year=2017, length_category='Σύντομη', cat_count=62611, year_total=337482, percentage=18.55)
+Row(year=2018, length_category='Εκτενής', cat_count=104085, year_total=364323, percentage=28.57)
+Row(year=2018, length_category='Μεσαία', cat_count=179314, year_total=364323, percentage=49.22)
+Row(year=2018, length_category='Πολύ εκτενής', cat_count=13811, year_total=364323, percentage=3.79)
+Row(year=2018, length_category='Σύντομη', cat_count=67113, year_total=364323, percentage=18.42)
+Row(year=2019, length_category='Εκτενής', cat_count=100363, year_total=357279, percentage=28.09)
+Row(year=2019, length_category='Μεσαία', cat_count=177833, year_total=357279, percentage=49.77)
+Row(year=2019, length_category='Πολύ εκτενής', cat_count=12656, year_total=357279, percentage=3.54)
+Row(year=2019, length_category='Σύντομη', cat_count=66427, year_total=357279, percentage=18.59)
+Row(year=2020, length_category='Εκτενής', cat_count=58965, year_total=224598, percentage=26.25)
+Row(year=2020, length_category='Μεσαία', cat_count=113991, year_total=224598, percentage=50.75)
+Row(year=2020, length_category='Πολύ εκτενής', cat_count=7053, year_total=224598, percentage=3.14)
+Row(year=2020, length_category='Σύντομη', cat_count=44589, year_total=224598, percentage=19.85)
+Row(year=2021, length_category='Εκτενής', cat_count=56589, year_total=220558, percentage=25.66)
+Row(year=2021, length_category='Μεσαία', cat_count=110686, year_total=220558, percentage=50.18)
+Row(year=2021, length_category='Πολύ εκτενής', cat_count=7075, year_total=220558, percentage=3.21)
+Row(year=2021, length_category='Σύντομη', cat_count=46208, year_total=220558, percentage=20.95)
+
+--- EXPLAIN QUERY 1(a) [DF_CACHE] ---
+== Physical Plan ==
+AdaptiveSparkPlan (12)
++- Sort (11)
+   +- Exchange (10)
+      +- HashAggregate (9)
+         +- Exchange (8)
+            +- HashAggregate (7)
+               +- InMemoryTableScan (1)
+                     +- InMemoryRelation (2)
+                           +- * Project (6)
+                              +- * Filter (5)
+                                 +- * ColumnarToRow (4)
+                                    +- Scan parquet  (3)
+
+
+(1) InMemoryTableScan
+Output [3]: [stars#3, useful#4L, length_category#11]
+Arguments: [stars#3, useful#4L, length_category#11]
+
+(2) InMemoryRelation
+Arguments: [year#9, stars#3, useful#4L, length_category#11], StorageLevel(disk, memory, deserialized, 1 replicas)
+
+(3) Scan parquet 
+Output [4]: [stars#3, useful#4L, text#7, year#9]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PartitionFilters: [isnotnull(year#9), (year#9 >= 2015), (year#9 <= 2021)]
+PushedFilters: [IsNotNull(useful), GreaterThanOrEqual(useful,1)]
+ReadSchema: struct<stars:double,useful:bigint,text:string>
+
+(4) ColumnarToRow [codegen id : 1]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+
+(5) Filter [codegen id : 1]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+Condition : (isnotnull(useful#4L) AND (useful#4L >= 1))
+
+(6) Project [codegen id : 1]
+Output [4]: [year#9, stars#3, useful#4L, CASE WHEN (length(text#7) < 250) THEN Σύντομη WHEN (length(text#7) < 750) THEN Μεσαία WHEN (length(text#7) < 2000) THEN Εκτενής ELSE Πολύ εκτενής END AS length_category#11]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+
+(7) HashAggregate
+Input [3]: [stars#3, useful#4L, length_category#11]
+Keys [1]: [length_category#11]
+Functions [3]: [partial_count(1), partial_avg(stars#3), partial_avg(useful#4L)]
+Aggregate Attributes [5]: [count#111L, sum#112, count#113L, sum#114, count#115L]
+Results [6]: [length_category#11, count#116L, sum#117, count#118L, sum#119, count#120L]
+
+(8) Exchange
+Input [6]: [length_category#11, count#116L, sum#117, count#118L, sum#119, count#120L]
+Arguments: hashpartitioning(length_category#11, 200), ENSURE_REQUIREMENTS, [plan_id=30]
+
+(9) HashAggregate
+Input [6]: [length_category#11, count#116L, sum#117, count#118L, sum#119, count#120L]
+Keys [1]: [length_category#11]
+Functions [3]: [count(1), avg(stars#3), avg(useful#4L)]
+Aggregate Attributes [3]: [count(1)#39L, avg(stars#3)#40, avg(useful#4L)#41]
+Results [4]: [length_category#11, count(1)#39L AS review_count#32L, avg(stars#3)#40 AS avg_stars#33, avg(useful#4L)#41 AS avg_useful#34]
+
+(10) Exchange
+Input [4]: [length_category#11, review_count#32L, avg_stars#33, avg_useful#34]
+Arguments: rangepartitioning(avg_useful#34 DESC NULLS LAST, 200), ENSURE_REQUIREMENTS, [plan_id=33]
+
+(11) Sort
+Input [4]: [length_category#11, review_count#32L, avg_stars#33, avg_useful#34]
+Arguments: [avg_useful#34 DESC NULLS LAST], true, 0
+
+(12) AdaptiveSparkPlan
+Output [4]: [length_category#11, review_count#32L, avg_stars#33, avg_useful#34]
+Arguments: isFinalPlan=false
+
+
+
+--- EXPLAIN QUERY 1(b) [DF_CACHE] ---
+== Physical Plan ==
+AdaptiveSparkPlan (16)
++- Sort (15)
+   +- Exchange (14)
+      +- Project (13)
+         +- Window (12)
+            +- Sort (11)
+               +- Exchange (10)
+                  +- HashAggregate (9)
+                     +- Exchange (8)
+                        +- HashAggregate (7)
+                           +- InMemoryTableScan (1)
+                                 +- InMemoryRelation (2)
+                                       +- * Project (6)
+                                          +- * Filter (5)
+                                             +- * ColumnarToRow (4)
+                                                +- Scan parquet  (3)
+
+
+(1) InMemoryTableScan
+Output [2]: [year#9, length_category#11]
+Arguments: [year#9, length_category#11]
+
+(2) InMemoryRelation
+Arguments: [year#9, stars#3, useful#4L, length_category#11], StorageLevel(disk, memory, deserialized, 1 replicas)
+
+(3) Scan parquet 
+Output [4]: [stars#3, useful#4L, text#7, year#9]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PartitionFilters: [isnotnull(year#9), (year#9 >= 2015), (year#9 <= 2021)]
+PushedFilters: [IsNotNull(useful), GreaterThanOrEqual(useful,1)]
+ReadSchema: struct<stars:double,useful:bigint,text:string>
+
+(4) ColumnarToRow [codegen id : 1]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+
+(5) Filter [codegen id : 1]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+Condition : (isnotnull(useful#4L) AND (useful#4L >= 1))
+
+(6) Project [codegen id : 1]
+Output [4]: [year#9, stars#3, useful#4L, CASE WHEN (length(text#7) < 250) THEN Σύντομη WHEN (length(text#7) < 750) THEN Μεσαία WHEN (length(text#7) < 2000) THEN Εκτενής ELSE Πολύ εκτενής END AS length_category#11]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+
+(7) HashAggregate
+Input [2]: [year#9, length_category#11]
+Keys [2]: [year#9, length_category#11]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#181L]
+Results [3]: [year#9, length_category#11, count#182L]
+
+(8) Exchange
+Input [3]: [year#9, length_category#11, count#182L]
+Arguments: hashpartitioning(year#9, length_category#11, 200), ENSURE_REQUIREMENTS, [plan_id=58]
+
+(9) HashAggregate
+Input [3]: [year#9, length_category#11, count#182L]
+Keys [2]: [year#9, length_category#11]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#47L]
+Results [3]: [year#9, length_category#11, count(1)#47L AS cat_count#42L]
+
+(10) Exchange
+Input [3]: [year#9, length_category#11, cat_count#42L]
+Arguments: hashpartitioning(year#9, 200), ENSURE_REQUIREMENTS, [plan_id=61]
+
+(11) Sort
+Input [3]: [year#9, length_category#11, cat_count#42L]
+Arguments: [year#9 ASC NULLS FIRST], false, 0
+
+(12) Window
+Input [3]: [year#9, length_category#11, cat_count#42L]
+Arguments: [sum(cat_count#42L) windowspecdefinition(year#9, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS year_total#48L], [year#9]
+
+(13) Project
+Output [5]: [year#9, length_category#11, cat_count#42L, year_total#48L, round(((cast(cat_count#42L as double) / cast(year_total#48L as double)) * 100.0), 2) AS percentage#50]
+Input [4]: [year#9, length_category#11, cat_count#42L, year_total#48L]
+
+(14) Exchange
+Input [5]: [year#9, length_category#11, cat_count#42L, year_total#48L, percentage#50]
+Arguments: rangepartitioning(year#9 ASC NULLS FIRST, length_category#11 ASC NULLS FIRST, 200), ENSURE_REQUIREMENTS, [plan_id=66]
+
+(15) Sort
+Input [5]: [year#9, length_category#11, cat_count#42L, year_total#48L, percentage#50]
+Arguments: [year#9 ASC NULLS FIRST, length_category#11 ASC NULLS FIRST], true, 0
+
+(16) AdaptiveSparkPlan
+Output [5]: [year#9, length_category#11, cat_count#42L, year_total#48L, percentage#50]
+Arguments: isFinalPlan=false
+
+
+
+[DF_CACHE] Χρόνος (α): 13.707s | Χρόνος (β): 1.835s | Συνολικός: 27.186s
+
+Αποτελέσματα (α):
+Row(length_category='Πολύ εκτενής', review_count=83489, avg_stars=2.8480039286612606, avg_useful=5.093904586232917)
+Row(length_category='Εκτενής', review_count=611265, avg_stars=3.354425658266055, avg_useful=3.3743008351533295)
+Row(length_category='Μεσαία', review_count=1069445, avg_stars=3.643748860390202, avg_useful=2.1634913436408603)
+Row(length_category='Σύντομη', review_count=412217, avg_stars=3.863076971595058, avg_useful=1.6437677242811433)
+
+Αποτελέσματα (β):
+Row(year=2015, length_category='Εκτενής', cat_count=96338, year_total=332274, percentage=28.99)
+Row(year=2015, length_category='Μεσαία', cat_count=158736, year_total=332274, percentage=47.77)
+Row(year=2015, length_category='Πολύ εκτενής', cat_count=14739, year_total=332274, percentage=4.44)
+Row(year=2015, length_category='Σύντομη', cat_count=62461, year_total=332274, percentage=18.8)
+Row(year=2016, length_category='Εκτενής', cat_count=97621, year_total=339902, percentage=28.72)
+Row(year=2016, length_category='Μεσαία', cat_count=164958, year_total=339902, percentage=48.53)
+Row(year=2016, length_category='Πολύ εκτενής', cat_count=14515, year_total=339902, percentage=4.27)
+Row(year=2016, length_category='Σύντομη', cat_count=62808, year_total=339902, percentage=18.48)
+Row(year=2017, length_category='Εκτενής', cat_count=97304, year_total=337482, percentage=28.83)
+Row(year=2017, length_category='Μεσαία', cat_count=163927, year_total=337482, percentage=48.57)
+Row(year=2017, length_category='Πολύ εκτενής', cat_count=13640, year_total=337482, percentage=4.04)
+Row(year=2017, length_category='Σύντομη', cat_count=62611, year_total=337482, percentage=18.55)
+Row(year=2018, length_category='Εκτενής', cat_count=104085, year_total=364323, percentage=28.57)
+Row(year=2018, length_category='Μεσαία', cat_count=179314, year_total=364323, percentage=49.22)
+Row(year=2018, length_category='Πολύ εκτενής', cat_count=13811, year_total=364323, percentage=3.79)
+Row(year=2018, length_category='Σύντομη', cat_count=67113, year_total=364323, percentage=18.42)
+Row(year=2019, length_category='Εκτενής', cat_count=100363, year_total=357279, percentage=28.09)
+Row(year=2019, length_category='Μεσαία', cat_count=177833, year_total=357279, percentage=49.77)
+Row(year=2019, length_category='Πολύ εκτενής', cat_count=12656, year_total=357279, percentage=3.54)
+Row(year=2019, length_category='Σύντομη', cat_count=66427, year_total=357279, percentage=18.59)
+Row(year=2020, length_category='Εκτενής', cat_count=58965, year_total=224598, percentage=26.25)
+Row(year=2020, length_category='Μεσαία', cat_count=113991, year_total=224598, percentage=50.75)
+Row(year=2020, length_category='Πολύ εκτενής', cat_count=7053, year_total=224598, percentage=3.14)
+Row(year=2020, length_category='Σύντομη', cat_count=44589, year_total=224598, percentage=19.85)
+Row(year=2021, length_category='Εκτενής', cat_count=56589, year_total=220558, percentage=25.66)
+Row(year=2021, length_category='Μεσαία', cat_count=110686, year_total=220558, percentage=50.18)
+Row(year=2021, length_category='Πολύ εκτενής', cat_count=7075, year_total=220558, percentage=3.21)
+Row(year=2021, length_category='Σύντομη', cat_count=46208, year_total=220558, percentage=20.95)
+
+--- EXPLAIN QUERY 1(a) [SQL_CACHE] ---
+== Physical Plan ==
+AdaptiveSparkPlan (12)
++- Sort (11)
+   +- Exchange (10)
+      +- HashAggregate (9)
+         +- Exchange (8)
+            +- HashAggregate (7)
+               +- Scan In-memory table filtered_reviews (1)
+                     +- InMemoryRelation (2)
+                           +- * Project (6)
+                              +- * Filter (5)
+                                 +- * ColumnarToRow (4)
+                                    +- Scan parquet  (3)
+
+
+(1) Scan In-memory table filtered_reviews
+Output [3]: [stars#3, useful#4L, length_category#10]
+Arguments: [stars#3, useful#4L, length_category#10]
+
+(2) InMemoryRelation
+Arguments: [year#9, stars#3, useful#4L, length_category#10], StorageLevel(disk, memory, deserialized, 1 replicas)
+
+(3) Scan parquet 
+Output [4]: [stars#3, useful#4L, text#7, year#9]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PartitionFilters: [isnotnull(year#9), (year#9 >= 2015), (year#9 <= 2021)]
+PushedFilters: [IsNotNull(useful), GreaterThanOrEqual(useful,1)]
+ReadSchema: struct<stars:double,useful:bigint,text:string>
+
+(4) ColumnarToRow [codegen id : 1]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+
+(5) Filter [codegen id : 1]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+Condition : (isnotnull(useful#4L) AND (useful#4L >= 1))
+
+(6) Project [codegen id : 1]
+Output [4]: [year#9, stars#3, useful#4L, CASE WHEN (length(text#7) < 250) THEN Σύντομη WHEN (length(text#7) < 750) THEN Μεσαία WHEN (length(text#7) < 2000) THEN Εκτενής ELSE Πολύ εκτενής END AS length_category#10]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+
+(7) HashAggregate
+Input [3]: [stars#3, useful#4L, length_category#10]
+Keys [1]: [length_category#10]
+Functions [3]: [partial_count(1), partial_avg(stars#3), partial_avg(useful#4L)]
+Aggregate Attributes [5]: [count#105L, sum#106, count#107L, sum#108, count#109L]
+Results [6]: [length_category#10, count#110L, sum#111, count#112L, sum#113, count#114L]
+
+(8) Exchange
+Input [6]: [length_category#10, count#110L, sum#111, count#112L, sum#113, count#114L]
+Arguments: hashpartitioning(length_category#10, 200), ENSURE_REQUIREMENTS, [plan_id=36]
+
+(9) HashAggregate
+Input [6]: [length_category#10, count#110L, sum#111, count#112L, sum#113, count#114L]
+Keys [1]: [length_category#10]
+Functions [3]: [count(1), avg(stars#3), avg(useful#4L)]
+Aggregate Attributes [3]: [count(1)#34L, avg(stars#3)#35, avg(useful#4L)#36]
+Results [4]: [length_category#10, count(1)#34L AS review_count#31L, avg(stars#3)#35 AS avg_stars#32, avg(useful#4L)#36 AS avg_useful#33]
+
+(10) Exchange
+Input [4]: [length_category#10, review_count#31L, avg_stars#32, avg_useful#33]
+Arguments: rangepartitioning(avg_useful#33 DESC NULLS LAST, 200), ENSURE_REQUIREMENTS, [plan_id=39]
+
+(11) Sort
+Input [4]: [length_category#10, review_count#31L, avg_stars#32, avg_useful#33]
+Arguments: [avg_useful#33 DESC NULLS LAST], true, 0
+
+(12) AdaptiveSparkPlan
+Output [4]: [length_category#10, review_count#31L, avg_stars#32, avg_useful#33]
+Arguments: isFinalPlan=false
+
+
+
+--- EXPLAIN QUERY 1(b) [SQL_CACHE] ---
+== Physical Plan ==
+AdaptiveSparkPlan (16)
++- Sort (15)
+   +- Exchange (14)
+      +- Project (13)
+         +- Window (12)
+            +- Sort (11)
+               +- Exchange (10)
+                  +- HashAggregate (9)
+                     +- Exchange (8)
+                        +- HashAggregate (7)
+                           +- Scan In-memory table filtered_reviews (1)
+                                 +- InMemoryRelation (2)
+                                       +- * Project (6)
+                                          +- * Filter (5)
+                                             +- * ColumnarToRow (4)
+                                                +- Scan parquet  (3)
+
+
+(1) Scan In-memory table filtered_reviews
+Output [2]: [year#9, length_category#10]
+Arguments: [year#9, length_category#10]
+
+(2) InMemoryRelation
+Arguments: [year#9, stars#3, useful#4L, length_category#10], StorageLevel(disk, memory, deserialized, 1 replicas)
+
+(3) Scan parquet 
+Output [4]: [stars#3, useful#4L, text#7, year#9]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PartitionFilters: [isnotnull(year#9), (year#9 >= 2015), (year#9 <= 2021)]
+PushedFilters: [IsNotNull(useful), GreaterThanOrEqual(useful,1)]
+ReadSchema: struct<stars:double,useful:bigint,text:string>
+
+(4) ColumnarToRow [codegen id : 1]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+
+(5) Filter [codegen id : 1]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+Condition : (isnotnull(useful#4L) AND (useful#4L >= 1))
+
+(6) Project [codegen id : 1]
+Output [4]: [year#9, stars#3, useful#4L, CASE WHEN (length(text#7) < 250) THEN Σύντομη WHEN (length(text#7) < 750) THEN Μεσαία WHEN (length(text#7) < 2000) THEN Εκτενής ELSE Πολύ εκτενής END AS length_category#10]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+
+(7) HashAggregate
+Input [2]: [year#9, length_category#10]
+Keys [2]: [year#9, length_category#10]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#175L]
+Results [3]: [year#9, length_category#10, count#176L]
+
+(8) Exchange
+Input [3]: [year#9, length_category#10, count#176L]
+Arguments: hashpartitioning(year#9, length_category#10, 200), ENSURE_REQUIREMENTS, [plan_id=64]
+
+(9) HashAggregate
+Input [3]: [year#9, length_category#10, count#176L]
+Keys [2]: [year#9, length_category#10]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#39L]
+Results [4]: [year#9, length_category#10, count(1)#39L AS cat_count#37L, count(1)#39L AS _w0#43L]
+
+(10) Exchange
+Input [4]: [year#9, length_category#10, cat_count#37L, _w0#43L]
+Arguments: hashpartitioning(year#9, 200), ENSURE_REQUIREMENTS, [plan_id=67]
+
+(11) Sort
+Input [4]: [year#9, length_category#10, cat_count#37L, _w0#43L]
+Arguments: [year#9 ASC NULLS FIRST], false, 0
+
+(12) Window
+Input [4]: [year#9, length_category#10, cat_count#37L, _w0#43L]
+Arguments: [sum(_w0#43L) windowspecdefinition(year#9, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS _we0#44L], [year#9]
+
+(13) Project
+Output [4]: [year#9, length_category#10, cat_count#37L, round(((cast(_w0#43L as decimal(20,0)) * 100.0) / cast(_we0#44L as decimal(20,0))), 2) AS percentage#38]
+Input [5]: [year#9, length_category#10, cat_count#37L, _w0#43L, _we0#44L]
+
+(14) Exchange
+Input [4]: [year#9, length_category#10, cat_count#37L, percentage#38]
+Arguments: rangepartitioning(year#9 ASC NULLS FIRST, length_category#10 ASC NULLS FIRST, 200), ENSURE_REQUIREMENTS, [plan_id=72]
+
+(15) Sort
+Input [4]: [year#9, length_category#10, cat_count#37L, percentage#38]
+Arguments: [year#9 ASC NULLS FIRST, length_category#10 ASC NULLS FIRST], true, 0
+
+(16) AdaptiveSparkPlan
+Output [4]: [year#9, length_category#10, cat_count#37L, percentage#38]
+Arguments: isFinalPlan=false
+
+
+
+[SQL_CACHE] Χρόνος (α): 13.585s | Χρόνος (β): 2.871s | Συνολικός: 28.642s
+
+Αποτελέσματα (α):
+Row(length_category='Πολύ εκτενής', review_count=83489, avg_stars=2.8480039286612606, avg_useful=5.093904586232917)
+Row(length_category='Εκτενής', review_count=611265, avg_stars=3.354425658266055, avg_useful=3.3743008351533295)
+Row(length_category='Μεσαία', review_count=1069445, avg_stars=3.643748860390202, avg_useful=2.1634913436408603)
+Row(length_category='Σύντομη', review_count=412217, avg_stars=3.863076971595058, avg_useful=1.6437677242811433)
+
+Αποτελέσματα (β):
+Row(year=2015, length_category='Εκτενής', cat_count=96338, percentage=Decimal('28.99'))
+Row(year=2015, length_category='Μεσαία', cat_count=158736, percentage=Decimal('47.77'))
+Row(year=2015, length_category='Πολύ εκτενής', cat_count=14739, percentage=Decimal('4.44'))
+Row(year=2015, length_category='Σύντομη', cat_count=62461, percentage=Decimal('18.80'))
+Row(year=2016, length_category='Εκτενής', cat_count=97621, percentage=Decimal('28.72'))
+Row(year=2016, length_category='Μεσαία', cat_count=164958, percentage=Decimal('48.53'))
+Row(year=2016, length_category='Πολύ εκτενής', cat_count=14515, percentage=Decimal('4.27'))
+Row(year=2016, length_category='Σύντομη', cat_count=62808, percentage=Decimal('18.48'))
+Row(year=2017, length_category='Εκτενής', cat_count=97304, percentage=Decimal('28.83'))
+Row(year=2017, length_category='Μεσαία', cat_count=163927, percentage=Decimal('48.57'))
+Row(year=2017, length_category='Πολύ εκτενής', cat_count=13640, percentage=Decimal('4.04'))
+Row(year=2017, length_category='Σύντομη', cat_count=62611, percentage=Decimal('18.55'))
+Row(year=2018, length_category='Εκτενής', cat_count=104085, percentage=Decimal('28.57'))
+Row(year=2018, length_category='Μεσαία', cat_count=179314, percentage=Decimal('49.22'))
+Row(year=2018, length_category='Πολύ εκτενής', cat_count=13811, percentage=Decimal('3.79'))
+Row(year=2018, length_category='Σύντομη', cat_count=67113, percentage=Decimal('18.42'))
+Row(year=2019, length_category='Εκτενής', cat_count=100363, percentage=Decimal('28.09'))
+Row(year=2019, length_category='Μεσαία', cat_count=177833, percentage=Decimal('49.77'))
+Row(year=2019, length_category='Πολύ εκτενής', cat_count=12656, percentage=Decimal('3.54'))
+Row(year=2019, length_category='Σύντομη', cat_count=66427, percentage=Decimal('18.59'))
+Row(year=2020, length_category='Εκτενής', cat_count=58965, percentage=Decimal('26.25'))
+Row(year=2020, length_category='Μεσαία', cat_count=113991, percentage=Decimal('50.75'))
+Row(year=2020, length_category='Πολύ εκτενής', cat_count=7053, percentage=Decimal('3.14'))
+Row(year=2020, length_category='Σύντομη', cat_count=44589, percentage=Decimal('19.85'))
+Row(year=2021, length_category='Εκτενής', cat_count=56589, percentage=Decimal('25.66'))
+Row(year=2021, length_category='Μεσαία', cat_count=110686, percentage=Decimal('50.18'))
+Row(year=2021, length_category='Πολύ εκτενής', cat_count=7075, percentage=Decimal('3.21'))
+Row(year=2021, length_category='Σύντομη', cat_count=46208, percentage=Decimal('20.95'))
+
+--- EXPLAIN QUERY 1(a) [SQL_CACHE] ---
+== Physical Plan ==
+AdaptiveSparkPlan (12)
++- Sort (11)
+   +- Exchange (10)
+      +- HashAggregate (9)
+         +- Exchange (8)
+            +- HashAggregate (7)
+               +- Scan In-memory table filtered_reviews (1)
+                     +- InMemoryRelation (2)
+                           +- * Project (6)
+                              +- * Filter (5)
+                                 +- * ColumnarToRow (4)
+                                    +- Scan parquet  (3)
+
+
+(1) Scan In-memory table filtered_reviews
+Output [3]: [stars#3, useful#4L, length_category#10]
+Arguments: [stars#3, useful#4L, length_category#10]
+
+(2) InMemoryRelation
+Arguments: [year#9, stars#3, useful#4L, length_category#10], StorageLevel(disk, memory, deserialized, 1 replicas)
+
+(3) Scan parquet 
+Output [4]: [stars#3, useful#4L, text#7, year#9]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PartitionFilters: [isnotnull(year#9), (year#9 >= 2015), (year#9 <= 2021)]
+PushedFilters: [IsNotNull(useful), GreaterThanOrEqual(useful,1)]
+ReadSchema: struct<stars:double,useful:bigint,text:string>
+
+(4) ColumnarToRow [codegen id : 1]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+
+(5) Filter [codegen id : 1]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+Condition : (isnotnull(useful#4L) AND (useful#4L >= 1))
+
+(6) Project [codegen id : 1]
+Output [4]: [year#9, stars#3, useful#4L, CASE WHEN (length(text#7) < 250) THEN Σύντομη WHEN (length(text#7) < 750) THEN Μεσαία WHEN (length(text#7) < 2000) THEN Εκτενής ELSE Πολύ εκτενής END AS length_category#10]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+
+(7) HashAggregate
+Input [3]: [stars#3, useful#4L, length_category#10]
+Keys [1]: [length_category#10]
+Functions [3]: [partial_count(1), partial_avg(stars#3), partial_avg(useful#4L)]
+Aggregate Attributes [5]: [count#105L, sum#106, count#107L, sum#108, count#109L]
+Results [6]: [length_category#10, count#110L, sum#111, count#112L, sum#113, count#114L]
+
+(8) Exchange
+Input [6]: [length_category#10, count#110L, sum#111, count#112L, sum#113, count#114L]
+Arguments: hashpartitioning(length_category#10, 200), ENSURE_REQUIREMENTS, [plan_id=36]
+
+(9) HashAggregate
+Input [6]: [length_category#10, count#110L, sum#111, count#112L, sum#113, count#114L]
+Keys [1]: [length_category#10]
+Functions [3]: [count(1), avg(stars#3), avg(useful#4L)]
+Aggregate Attributes [3]: [count(1)#34L, avg(stars#3)#35, avg(useful#4L)#36]
+Results [4]: [length_category#10, count(1)#34L AS review_count#31L, avg(stars#3)#35 AS avg_stars#32, avg(useful#4L)#36 AS avg_useful#33]
+
+(10) Exchange
+Input [4]: [length_category#10, review_count#31L, avg_stars#32, avg_useful#33]
+Arguments: rangepartitioning(avg_useful#33 DESC NULLS LAST, 200), ENSURE_REQUIREMENTS, [plan_id=39]
+
+(11) Sort
+Input [4]: [length_category#10, review_count#31L, avg_stars#32, avg_useful#33]
+Arguments: [avg_useful#33 DESC NULLS LAST], true, 0
+
+(12) AdaptiveSparkPlan
+Output [4]: [length_category#10, review_count#31L, avg_stars#32, avg_useful#33]
+Arguments: isFinalPlan=false
+
+
+
+--- EXPLAIN QUERY 1(b) [SQL_CACHE] ---
+== Physical Plan ==
+AdaptiveSparkPlan (16)
++- Sort (15)
+   +- Exchange (14)
+      +- Project (13)
+         +- Window (12)
+            +- Sort (11)
+               +- Exchange (10)
+                  +- HashAggregate (9)
+                     +- Exchange (8)
+                        +- HashAggregate (7)
+                           +- Scan In-memory table filtered_reviews (1)
+                                 +- InMemoryRelation (2)
+                                       +- * Project (6)
+                                          +- * Filter (5)
+                                             +- * ColumnarToRow (4)
+                                                +- Scan parquet  (3)
+
+
+(1) Scan In-memory table filtered_reviews
+Output [2]: [year#9, length_category#10]
+Arguments: [year#9, length_category#10]
+
+(2) InMemoryRelation
+Arguments: [year#9, stars#3, useful#4L, length_category#10], StorageLevel(disk, memory, deserialized, 1 replicas)
+
+(3) Scan parquet 
+Output [4]: [stars#3, useful#4L, text#7, year#9]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PartitionFilters: [isnotnull(year#9), (year#9 >= 2015), (year#9 <= 2021)]
+PushedFilters: [IsNotNull(useful), GreaterThanOrEqual(useful,1)]
+ReadSchema: struct<stars:double,useful:bigint,text:string>
+
+(4) ColumnarToRow [codegen id : 1]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+
+(5) Filter [codegen id : 1]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+Condition : (isnotnull(useful#4L) AND (useful#4L >= 1))
+
+(6) Project [codegen id : 1]
+Output [4]: [year#9, stars#3, useful#4L, CASE WHEN (length(text#7) < 250) THEN Σύντομη WHEN (length(text#7) < 750) THEN Μεσαία WHEN (length(text#7) < 2000) THEN Εκτενής ELSE Πολύ εκτενής END AS length_category#10]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+
+(7) HashAggregate
+Input [2]: [year#9, length_category#10]
+Keys [2]: [year#9, length_category#10]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#175L]
+Results [3]: [year#9, length_category#10, count#176L]
+
+(8) Exchange
+Input [3]: [year#9, length_category#10, count#176L]
+Arguments: hashpartitioning(year#9, length_category#10, 200), ENSURE_REQUIREMENTS, [plan_id=64]
+
+(9) HashAggregate
+Input [3]: [year#9, length_category#10, count#176L]
+Keys [2]: [year#9, length_category#10]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#39L]
+Results [4]: [year#9, length_category#10, count(1)#39L AS cat_count#37L, count(1)#39L AS _w0#43L]
+
+(10) Exchange
+Input [4]: [year#9, length_category#10, cat_count#37L, _w0#43L]
+Arguments: hashpartitioning(year#9, 200), ENSURE_REQUIREMENTS, [plan_id=67]
+
+(11) Sort
+Input [4]: [year#9, length_category#10, cat_count#37L, _w0#43L]
+Arguments: [year#9 ASC NULLS FIRST], false, 0
+
+(12) Window
+Input [4]: [year#9, length_category#10, cat_count#37L, _w0#43L]
+Arguments: [sum(_w0#43L) windowspecdefinition(year#9, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS _we0#44L], [year#9]
+
+(13) Project
+Output [4]: [year#9, length_category#10, cat_count#37L, round(((cast(_w0#43L as decimal(20,0)) * 100.0) / cast(_we0#44L as decimal(20,0))), 2) AS percentage#38]
+Input [5]: [year#9, length_category#10, cat_count#37L, _w0#43L, _we0#44L]
+
+(14) Exchange
+Input [4]: [year#9, length_category#10, cat_count#37L, percentage#38]
+Arguments: rangepartitioning(year#9 ASC NULLS FIRST, length_category#10 ASC NULLS FIRST, 200), ENSURE_REQUIREMENTS, [plan_id=72]
+
+(15) Sort
+Input [4]: [year#9, length_category#10, cat_count#37L, percentage#38]
+Arguments: [year#9 ASC NULLS FIRST, length_category#10 ASC NULLS FIRST], true, 0
+
+(16) AdaptiveSparkPlan
+Output [4]: [year#9, length_category#10, cat_count#37L, percentage#38]
+Arguments: isFinalPlan=false
+
+
+
+[SQL_CACHE] Χρόνος (α): 14.153s | Χρόνος (β): 2.879s | Συνολικός: 30.245s
+
+Αποτελέσματα (α):
+Row(length_category='Πολύ εκτενής', review_count=83489, avg_stars=2.8480039286612606, avg_useful=5.093904586232917)
+Row(length_category='Εκτενής', review_count=611265, avg_stars=3.354425658266055, avg_useful=3.3743008351533295)
+Row(length_category='Μεσαία', review_count=1069445, avg_stars=3.643748860390202, avg_useful=2.1634913436408603)
+Row(length_category='Σύντομη', review_count=412217, avg_stars=3.863076971595058, avg_useful=1.6437677242811433)
+
+Αποτελέσματα (β):
+Row(year=2015, length_category='Εκτενής', cat_count=96338, percentage=Decimal('28.99'))
+Row(year=2015, length_category='Μεσαία', cat_count=158736, percentage=Decimal('47.77'))
+Row(year=2015, length_category='Πολύ εκτενής', cat_count=14739, percentage=Decimal('4.44'))
+Row(year=2015, length_category='Σύντομη', cat_count=62461, percentage=Decimal('18.80'))
+Row(year=2016, length_category='Εκτενής', cat_count=97621, percentage=Decimal('28.72'))
+Row(year=2016, length_category='Μεσαία', cat_count=164958, percentage=Decimal('48.53'))
+Row(year=2016, length_category='Πολύ εκτενής', cat_count=14515, percentage=Decimal('4.27'))
+Row(year=2016, length_category='Σύντομη', cat_count=62808, percentage=Decimal('18.48'))
+Row(year=2017, length_category='Εκτενής', cat_count=97304, percentage=Decimal('28.83'))
+Row(year=2017, length_category='Μεσαία', cat_count=163927, percentage=Decimal('48.57'))
+Row(year=2017, length_category='Πολύ εκτενής', cat_count=13640, percentage=Decimal('4.04'))
+Row(year=2017, length_category='Σύντομη', cat_count=62611, percentage=Decimal('18.55'))
+Row(year=2018, length_category='Εκτενής', cat_count=104085, percentage=Decimal('28.57'))
+Row(year=2018, length_category='Μεσαία', cat_count=179314, percentage=Decimal('49.22'))
+Row(year=2018, length_category='Πολύ εκτενής', cat_count=13811, percentage=Decimal('3.79'))
+Row(year=2018, length_category='Σύντομη', cat_count=67113, percentage=Decimal('18.42'))
+Row(year=2019, length_category='Εκτενής', cat_count=100363, percentage=Decimal('28.09'))
+Row(year=2019, length_category='Μεσαία', cat_count=177833, percentage=Decimal('49.77'))
+Row(year=2019, length_category='Πολύ εκτενής', cat_count=12656, percentage=Decimal('3.54'))
+Row(year=2019, length_category='Σύντομη', cat_count=66427, percentage=Decimal('18.59'))
+Row(year=2020, length_category='Εκτενής', cat_count=58965, percentage=Decimal('26.25'))
+Row(year=2020, length_category='Μεσαία', cat_count=113991, percentage=Decimal('50.75'))
+Row(year=2020, length_category='Πολύ εκτενής', cat_count=7053, percentage=Decimal('3.14'))
+Row(year=2020, length_category='Σύντομη', cat_count=44589, percentage=Decimal('19.85'))
+Row(year=2021, length_category='Εκτενής', cat_count=56589, percentage=Decimal('25.66'))
+Row(year=2021, length_category='Μεσαία', cat_count=110686, percentage=Decimal('50.18'))
+Row(year=2021, length_category='Πολύ εκτενής', cat_count=7075, percentage=Decimal('3.21'))
+Row(year=2021, length_category='Σύντομη', cat_count=46208, percentage=Decimal('20.95'))
+
+--- EXPLAIN QUERY 1(a) [SQL_CACHE] ---
+== Physical Plan ==
+AdaptiveSparkPlan (12)
++- Sort (11)
+   +- Exchange (10)
+      +- HashAggregate (9)
+         +- Exchange (8)
+            +- HashAggregate (7)
+               +- Scan In-memory table filtered_reviews (1)
+                     +- InMemoryRelation (2)
+                           +- * Project (6)
+                              +- * Filter (5)
+                                 +- * ColumnarToRow (4)
+                                    +- Scan parquet  (3)
+
+
+(1) Scan In-memory table filtered_reviews
+Output [3]: [stars#3, useful#4L, length_category#10]
+Arguments: [stars#3, useful#4L, length_category#10]
+
+(2) InMemoryRelation
+Arguments: [year#9, stars#3, useful#4L, length_category#10], StorageLevel(disk, memory, deserialized, 1 replicas)
+
+(3) Scan parquet 
+Output [4]: [stars#3, useful#4L, text#7, year#9]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PartitionFilters: [isnotnull(year#9), (year#9 >= 2015), (year#9 <= 2021)]
+PushedFilters: [IsNotNull(useful), GreaterThanOrEqual(useful,1)]
+ReadSchema: struct<stars:double,useful:bigint,text:string>
+
+(4) ColumnarToRow [codegen id : 1]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+
+(5) Filter [codegen id : 1]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+Condition : (isnotnull(useful#4L) AND (useful#4L >= 1))
+
+(6) Project [codegen id : 1]
+Output [4]: [year#9, stars#3, useful#4L, CASE WHEN (length(text#7) < 250) THEN Σύντομη WHEN (length(text#7) < 750) THEN Μεσαία WHEN (length(text#7) < 2000) THEN Εκτενής ELSE Πολύ εκτενής END AS length_category#10]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+
+(7) HashAggregate
+Input [3]: [stars#3, useful#4L, length_category#10]
+Keys [1]: [length_category#10]
+Functions [3]: [partial_count(1), partial_avg(stars#3), partial_avg(useful#4L)]
+Aggregate Attributes [5]: [count#105L, sum#106, count#107L, sum#108, count#109L]
+Results [6]: [length_category#10, count#110L, sum#111, count#112L, sum#113, count#114L]
+
+(8) Exchange
+Input [6]: [length_category#10, count#110L, sum#111, count#112L, sum#113, count#114L]
+Arguments: hashpartitioning(length_category#10, 200), ENSURE_REQUIREMENTS, [plan_id=36]
+
+(9) HashAggregate
+Input [6]: [length_category#10, count#110L, sum#111, count#112L, sum#113, count#114L]
+Keys [1]: [length_category#10]
+Functions [3]: [count(1), avg(stars#3), avg(useful#4L)]
+Aggregate Attributes [3]: [count(1)#34L, avg(stars#3)#35, avg(useful#4L)#36]
+Results [4]: [length_category#10, count(1)#34L AS review_count#31L, avg(stars#3)#35 AS avg_stars#32, avg(useful#4L)#36 AS avg_useful#33]
+
+(10) Exchange
+Input [4]: [length_category#10, review_count#31L, avg_stars#32, avg_useful#33]
+Arguments: rangepartitioning(avg_useful#33 DESC NULLS LAST, 200), ENSURE_REQUIREMENTS, [plan_id=39]
+
+(11) Sort
+Input [4]: [length_category#10, review_count#31L, avg_stars#32, avg_useful#33]
+Arguments: [avg_useful#33 DESC NULLS LAST], true, 0
+
+(12) AdaptiveSparkPlan
+Output [4]: [length_category#10, review_count#31L, avg_stars#32, avg_useful#33]
+Arguments: isFinalPlan=false
+
+
+
+--- EXPLAIN QUERY 1(b) [SQL_CACHE] ---
+== Physical Plan ==
+AdaptiveSparkPlan (16)
++- Sort (15)
+   +- Exchange (14)
+      +- Project (13)
+         +- Window (12)
+            +- Sort (11)
+               +- Exchange (10)
+                  +- HashAggregate (9)
+                     +- Exchange (8)
+                        +- HashAggregate (7)
+                           +- Scan In-memory table filtered_reviews (1)
+                                 +- InMemoryRelation (2)
+                                       +- * Project (6)
+                                          +- * Filter (5)
+                                             +- * ColumnarToRow (4)
+                                                +- Scan parquet  (3)
+
+
+(1) Scan In-memory table filtered_reviews
+Output [2]: [year#9, length_category#10]
+Arguments: [year#9, length_category#10]
+
+(2) InMemoryRelation
+Arguments: [year#9, stars#3, useful#4L, length_category#10], StorageLevel(disk, memory, deserialized, 1 replicas)
+
+(3) Scan parquet 
+Output [4]: [stars#3, useful#4L, text#7, year#9]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PartitionFilters: [isnotnull(year#9), (year#9 >= 2015), (year#9 <= 2021)]
+PushedFilters: [IsNotNull(useful), GreaterThanOrEqual(useful,1)]
+ReadSchema: struct<stars:double,useful:bigint,text:string>
+
+(4) ColumnarToRow [codegen id : 1]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+
+(5) Filter [codegen id : 1]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+Condition : (isnotnull(useful#4L) AND (useful#4L >= 1))
+
+(6) Project [codegen id : 1]
+Output [4]: [year#9, stars#3, useful#4L, CASE WHEN (length(text#7) < 250) THEN Σύντομη WHEN (length(text#7) < 750) THEN Μεσαία WHEN (length(text#7) < 2000) THEN Εκτενής ELSE Πολύ εκτενής END AS length_category#10]
+Input [4]: [stars#3, useful#4L, text#7, year#9]
+
+(7) HashAggregate
+Input [2]: [year#9, length_category#10]
+Keys [2]: [year#9, length_category#10]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#175L]
+Results [3]: [year#9, length_category#10, count#176L]
+
+(8) Exchange
+Input [3]: [year#9, length_category#10, count#176L]
+Arguments: hashpartitioning(year#9, length_category#10, 200), ENSURE_REQUIREMENTS, [plan_id=64]
+
+(9) HashAggregate
+Input [3]: [year#9, length_category#10, count#176L]
+Keys [2]: [year#9, length_category#10]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#39L]
+Results [4]: [year#9, length_category#10, count(1)#39L AS cat_count#37L, count(1)#39L AS _w0#43L]
+
+(10) Exchange
+Input [4]: [year#9, length_category#10, cat_count#37L, _w0#43L]
+Arguments: hashpartitioning(year#9, 200), ENSURE_REQUIREMENTS, [plan_id=67]
+
+(11) Sort
+Input [4]: [year#9, length_category#10, cat_count#37L, _w0#43L]
+Arguments: [year#9 ASC NULLS FIRST], false, 0
+
+(12) Window
+Input [4]: [year#9, length_category#10, cat_count#37L, _w0#43L]
+Arguments: [sum(_w0#43L) windowspecdefinition(year#9, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS _we0#44L], [year#9]
+
+(13) Project
+Output [4]: [year#9, length_category#10, cat_count#37L, round(((cast(_w0#43L as decimal(20,0)) * 100.0) / cast(_we0#44L as decimal(20,0))), 2) AS percentage#38]
+Input [5]: [year#9, length_category#10, cat_count#37L, _w0#43L, _we0#44L]
+
+(14) Exchange
+Input [4]: [year#9, length_category#10, cat_count#37L, percentage#38]
+Arguments: rangepartitioning(year#9 ASC NULLS FIRST, length_category#10 ASC NULLS FIRST, 200), ENSURE_REQUIREMENTS, [plan_id=72]
+
+(15) Sort
+Input [4]: [year#9, length_category#10, cat_count#37L, percentage#38]
+Arguments: [year#9 ASC NULLS FIRST, length_category#10 ASC NULLS FIRST], true, 0
+
+(16) AdaptiveSparkPlan
+Output [4]: [year#9, length_category#10, cat_count#37L, percentage#38]
+Arguments: isFinalPlan=false
+
+
+
+[SQL_CACHE] Χρόνος (α): 14.352s | Χρόνος (β): 3.484s | Συνολικός: 34.424s
+
+Αποτελέσματα (α):
+Row(length_category='Πολύ εκτενής', review_count=83489, avg_stars=2.8480039286612606, avg_useful=5.093904586232917)
+Row(length_category='Εκτενής', review_count=611265, avg_stars=3.354425658266055, avg_useful=3.3743008351533295)
+Row(length_category='Μεσαία', review_count=1069445, avg_stars=3.643748860390202, avg_useful=2.1634913436408603)
+Row(length_category='Σύντομη', review_count=412217, avg_stars=3.863076971595058, avg_useful=1.6437677242811433)
+
+Αποτελέσματα (β):
+Row(year=2015, length_category='Εκτενής', cat_count=96338, percentage=Decimal('28.99'))
+Row(year=2015, length_category='Μεσαία', cat_count=158736, percentage=Decimal('47.77'))
+Row(year=2015, length_category='Πολύ εκτενής', cat_count=14739, percentage=Decimal('4.44'))
+Row(year=2015, length_category='Σύντομη', cat_count=62461, percentage=Decimal('18.80'))
+Row(year=2016, length_category='Εκτενής', cat_count=97621, percentage=Decimal('28.72'))
+Row(year=2016, length_category='Μεσαία', cat_count=164958, percentage=Decimal('48.53'))
+Row(year=2016, length_category='Πολύ εκτενής', cat_count=14515, percentage=Decimal('4.27'))
+Row(year=2016, length_category='Σύντομη', cat_count=62808, percentage=Decimal('18.48'))
+Row(year=2017, length_category='Εκτενής', cat_count=97304, percentage=Decimal('28.83'))
+Row(year=2017, length_category='Μεσαία', cat_count=163927, percentage=Decimal('48.57'))
+Row(year=2017, length_category='Πολύ εκτενής', cat_count=13640, percentage=Decimal('4.04'))
+Row(year=2017, length_category='Σύντομη', cat_count=62611, percentage=Decimal('18.55'))
+Row(year=2018, length_category='Εκτενής', cat_count=104085, percentage=Decimal('28.57'))
+Row(year=2018, length_category='Μεσαία', cat_count=179314, percentage=Decimal('49.22'))
+Row(year=2018, length_category='Πολύ εκτενής', cat_count=13811, percentage=Decimal('3.79'))
+Row(year=2018, length_category='Σύντομη', cat_count=67113, percentage=Decimal('18.42'))
+Row(year=2019, length_category='Εκτενής', cat_count=100363, percentage=Decimal('28.09'))
+Row(year=2019, length_category='Μεσαία', cat_count=177833, percentage=Decimal('49.77'))
+Row(year=2019, length_category='Πολύ εκτενής', cat_count=12656, percentage=Decimal('3.54'))
+Row(year=2019, length_category='Σύντομη', cat_count=66427, percentage=Decimal('18.59'))
+Row(year=2020, length_category='Εκτενής', cat_count=58965, percentage=Decimal('26.25'))
+Row(year=2020, length_category='Μεσαία', cat_count=113991, percentage=Decimal('50.75'))
+Row(year=2020, length_category='Πολύ εκτενής', cat_count=7053, percentage=Decimal('3.14'))
+Row(year=2020, length_category='Σύντομη', cat_count=44589, percentage=Decimal('19.85'))
+Row(year=2021, length_category='Εκτενής', cat_count=56589, percentage=Decimal('25.66'))
+Row(year=2021, length_category='Μεσαία', cat_count=110686, percentage=Decimal('50.18'))
+Row(year=2021, length_category='Πολύ εκτενής', cat_count=7075, percentage=Decimal('3.21'))
+Row(year=2021, length_category='Σύντομη', cat_count=46208, percentage=Decimal('20.95'))
