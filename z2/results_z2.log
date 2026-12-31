@@ -1,0 +1,1530 @@
+
+--- EXPLAIN QUERY 2 (DF) ---
+== Physical Plan ==
+AdaptiveSparkPlan (36)
++- Sort (35)
+   +- Exchange (34)
+      +- Project (33)
+         +- Filter (32)
+            +- Window (31)
+               +- WindowGroupLimit (30)
+                  +- Sort (29)
+                     +- Exchange (28)
+                        +- WindowGroupLimit (27)
+                           +- Sort (26)
+                              +- Filter (25)
+                                 +- HashAggregate (24)
+                                    +- Exchange (23)
+                                       +- HashAggregate (22)
+                                          +- Project (21)
+                                             +- BroadcastHashJoin Inner BuildLeft (20)
+                                                :- BroadcastExchange (16)
+                                                :  +- Project (15)
+                                                :     +- Filter (14)
+                                                :        +- Generate (13)
+                                                :           +- Project (12)
+                                                :              +- BroadcastHashJoin Inner BuildRight (11)
+                                                :                 :- Filter (2)
+                                                :                 :  +- Scan parquet  (1)
+                                                :                 +- BroadcastExchange (10)
+                                                :                    +- Project (9)
+                                                :                       +- Filter (8)
+                                                :                          +- HashAggregate (7)
+                                                :                             +- Exchange (6)
+                                                :                                +- HashAggregate (5)
+                                                :                                   +- Filter (4)
+                                                :                                      +- Scan parquet  (3)
+                                                +- Project (19)
+                                                   +- Filter (18)
+                                                      +- Scan parquet  (17)
+
+
+(1) Scan parquet 
+Output [3]: [business_id#0, state#3, categories#11]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(categories), IsNotNull(state), IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,state:string,categories:string>
+
+(2) Filter
+Input [3]: [business_id#0, state#3, categories#11]
+Condition : ((isnotnull(categories#11) AND isnotnull(state#3)) AND isnotnull(business_id#0))
+
+(3) Scan parquet 
+Output [2]: [business_id#39, state#42]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(state)]
+ReadSchema: struct<business_id:string,state:string>
+
+(4) Filter
+Input [2]: [business_id#39, state#42]
+Condition : isnotnull(state#42)
+
+(5) HashAggregate
+Input [2]: [business_id#39, state#42]
+Keys [1]: [state#42]
+Functions [1]: [partial_count(business_id#39)]
+Aggregate Attributes [1]: [count#85L]
+Results [2]: [state#42, count#86L]
+
+(6) Exchange
+Input [2]: [state#42, count#86L]
+Arguments: hashpartitioning(state#42, 200), ENSURE_REQUIREMENTS, [plan_id=121]
+
+(7) HashAggregate
+Input [2]: [state#42, count#86L]
+Keys [1]: [state#42]
+Functions [1]: [count(business_id#39)]
+Aggregate Attributes [1]: [count(business_id#39)#38L]
+Results [2]: [state#42, count(business_id#39)#38L AS bus_count#24L]
+
+(8) Filter
+Input [2]: [state#42, bus_count#24L]
+Condition : (bus_count#24L >= 1000)
+
+(9) Project
+Output [1]: [state#42]
+Input [2]: [state#42, bus_count#24L]
+
+(10) BroadcastExchange
+Input [1]: [state#42]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=126]
+
+(11) BroadcastHashJoin
+Left keys [1]: [state#3]
+Right keys [1]: [state#42]
+Join type: Inner
+Join condition: None
+
+(12) Project
+Output [3]: [state#3, business_id#0, categories#11]
+Input [4]: [business_id#0, state#3, categories#11, state#42]
+
+(13) Generate
+Input [3]: [state#3, business_id#0, categories#11]
+Arguments: explode(split(categories#11, ,, -1)), [state#3, business_id#0], false, [raw_cat#54]
+
+(14) Filter
+Input [3]: [state#3, business_id#0, raw_cat#54]
+Condition : NOT (trim(raw_cat#54, None) = )
+
+(15) Project
+Output [3]: [business_id#0, state#3, trim(raw_cat#54, None) AS category#55]
+Input [3]: [state#3, business_id#0, raw_cat#54]
+
+(16) BroadcastExchange
+Input [3]: [business_id#0, state#3, category#55]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=133]
+
+(17) Scan parquet 
+Output [3]: [business_id#15, stars#16, year#22]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PushedFilters: [IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,stars:double>
+
+(18) Filter
+Input [3]: [business_id#15, stars#16, year#22]
+Condition : isnotnull(business_id#15)
+
+(19) Project
+Output [2]: [business_id#15, stars#16]
+Input [3]: [business_id#15, stars#16, year#22]
+
+(20) BroadcastHashJoin
+Left keys [1]: [business_id#0]
+Right keys [1]: [business_id#15]
+Join type: Inner
+Join condition: None
+
+(21) Project
+Output [3]: [state#3, category#55, stars#16]
+Input [5]: [business_id#0, state#3, category#55, business_id#15, stars#16]
+
+(22) HashAggregate
+Input [3]: [state#3, category#55, stars#16]
+Keys [2]: [state#3, category#55]
+Functions [3]: [partial_count(1), partial_avg(stars#16), partial_count(CASE WHEN (stars#16 = 5.0) THEN 1 END)]
+Aggregate Attributes [4]: [count#77L, sum#78, count#79L, count#80L]
+Results [6]: [state#3, category#55, count#81L, sum#82, count#83L, count#84L]
+
+(23) Exchange
+Input [6]: [state#3, category#55, count#81L, sum#82, count#83L, count#84L]
+Arguments: hashpartitioning(state#3, category#55, 200), ENSURE_REQUIREMENTS, [plan_id=138]
+
+(24) HashAggregate
+Input [6]: [state#3, category#55, count#81L, sum#82, count#83L, count#84L]
+Keys [2]: [state#3, category#55]
+Functions [3]: [count(1), avg(stars#16), count(CASE WHEN (stars#16 = 5.0) THEN 1 END)]
+Aggregate Attributes [3]: [count(1)#65L, avg(stars#16)#67, count(CASE WHEN (stars#16 = 5.0) THEN 1 END)#68L]
+Results [5]: [state#3, category#55, count(1)#65L AS review_count#57L, round(avg(stars#16)#67, 2) AS avg_stars#58, round(((cast(count(CASE WHEN (stars#16 = 5.0) THEN 1 END)#68L as double) * 100.0) / cast(count(1)#65L as double)), 1) AS pct_5_stars#59]
+
+(25) Filter
+Input [5]: [state#3, category#55, review_count#57L, avg_stars#58, pct_5_stars#59]
+Condition : (review_count#57L >= 500)
+
+(26) Sort
+Input [5]: [state#3, category#55, review_count#57L, avg_stars#58, pct_5_stars#59]
+Arguments: [state#3 ASC NULLS FIRST, avg_stars#58 DESC NULLS LAST, review_count#57L DESC NULLS LAST], false, 0
+
+(27) WindowGroupLimit
+Input [5]: [state#3, category#55, review_count#57L, avg_stars#58, pct_5_stars#59]
+Arguments: [state#3], [avg_stars#58 DESC NULLS LAST, review_count#57L DESC NULLS LAST], row_number(), 3, Partial
+
+(28) Exchange
+Input [5]: [state#3, category#55, review_count#57L, avg_stars#58, pct_5_stars#59]
+Arguments: hashpartitioning(state#3, 200), ENSURE_REQUIREMENTS, [plan_id=145]
+
+(29) Sort
+Input [5]: [state#3, category#55, review_count#57L, avg_stars#58, pct_5_stars#59]
+Arguments: [state#3 ASC NULLS FIRST, avg_stars#58 DESC NULLS LAST, review_count#57L DESC NULLS LAST], false, 0
+
+(30) WindowGroupLimit
+Input [5]: [state#3, category#55, review_count#57L, avg_stars#58, pct_5_stars#59]
+Arguments: [state#3], [avg_stars#58 DESC NULLS LAST, review_count#57L DESC NULLS LAST], row_number(), 3, Final
+
+(31) Window
+Input [5]: [state#3, category#55, review_count#57L, avg_stars#58, pct_5_stars#59]
+Arguments: [row_number() windowspecdefinition(state#3, avg_stars#58 DESC NULLS LAST, review_count#57L DESC NULLS LAST, specifiedwindowframe(RowFrame, unboundedpreceding$(), currentrow$())) AS rn#69], [state#3], [avg_stars#58 DESC NULLS LAST, review_count#57L DESC NULLS LAST]
+
+(32) Filter
+Input [6]: [state#3, category#55, review_count#57L, avg_stars#58, pct_5_stars#59, rn#69]
+Condition : (rn#69 <= 3)
+
+(33) Project
+Output [5]: [state#3, category#55, review_count#57L AS ##71L, avg_stars#58, pct_5_stars#59 AS % 5*#72]
+Input [6]: [state#3, category#55, review_count#57L, avg_stars#58, pct_5_stars#59, rn#69]
+
+(34) Exchange
+Input [5]: [state#3, category#55, ##71L, avg_stars#58, % 5*#72]
+Arguments: rangepartitioning(state#3 ASC NULLS FIRST, avg_stars#58 DESC NULLS LAST, ##71L DESC NULLS LAST, 200), ENSURE_REQUIREMENTS, [plan_id=152]
+
+(35) Sort
+Input [5]: [state#3, category#55, ##71L, avg_stars#58, % 5*#72]
+Arguments: [state#3 ASC NULLS FIRST, avg_stars#58 DESC NULLS LAST, ##71L DESC NULLS LAST], true, 0
+
+(36) AdaptiveSparkPlan
+Output [5]: [state#3, category#55, ##71L, avg_stars#58, % 5*#72]
+Arguments: isFinalPlan=false
+
+
+
+[QUERY 2 - DF] Wall-clock time: 34.806 sec | Total rows: 42
+Row(state='AB', category='Patisserie/Cake Shop', #=808, avg_stars=4.42, % 5*=60.6)
+Row(state='AB', category='Performing Arts', #=513, avg_stars=4.22, % 5*=48.5)
+Row(state='AB', category='Food Trucks', #=1088, avg_stars=4.15, % 5*=49.5)
+Row(state='AZ', category='Landmarks & Historical Buildings', #=610, avg_stars=4.56, % 5*=72.1)
+Row(state='AZ', category='Bed & Breakfast', #=511, avg_stars=4.54, % 5*=77.9)
+Row(state='AZ', category='Turkish', #=503, avg_stars=4.54, % 5*=71.8)
+Row(state='CA', category='Event Photography', #=1195, avg_stars=4.94, % 5*=97.9)
+Row(state='CA', category='Session Photography', #=1184, avg_stars=4.94, % 5*=97.9)
+Row(state='CA', category='Photographers', #=1487, avg_stars=4.93, % 5*=97.3)
+Row(state='DE', category='Middle Eastern', #=522, avg_stars=4.25, % 5*=57.3)
+Row(state='DE', category='Vietnamese', #=1025, avg_stars=4.13, % 5*=55.0)
+Row(state='DE', category='Southern', #=541, avg_stars=4.12, % 5*=51.8)
+Row(state='FL', category='Cheese Shops', #=763, avg_stars=4.61, % 5*=78.4)
+Row(state='FL', category='Dog Walkers', #=585, avg_stars=4.6, % 5*=87.4)
+Row(state='FL', category='Escape Games', #=1064, avg_stars=4.58, % 5*=79.9)
+Row(state='ID', category='Empanadas', #=601, avg_stars=4.74, % 5*=79.5)
+Row(state='ID', category='Argentine', #=529, avg_stars=4.73, % 5*=78.4)
+Row(state='ID', category='Party & Event Planning', #=612, avg_stars=4.52, % 5*=80.2)
+Row(state='IL', category='Bakeries', #=1564, avg_stars=4.06, % 5*=57.6)
+Row(state='IL', category='Cafes', #=1192, avg_stars=4.05, % 5*=52.6)
+Row(state='IL', category='Desserts', #=1328, avg_stars=4.01, % 5*=52.7)
+Row(state='IN', category='Pilates', #=615, avg_stars=4.65, % 5*=80.5)
+Row(state='IN', category='Ethiopian', #=847, avg_stars=4.61, % 5*=72.8)
+Row(state='IN', category='Jewelry Repair', #=544, avg_stars=4.6, % 5*=83.1)
+Row(state='LA', category='Bike tours', #=1315, avg_stars=4.85, % 5*=91.5)
+Row(state='LA', category='Cooking Schools', #=826, avg_stars=4.76, % 5*=84.3)
+Row(state='LA', category='Rafting/Kayaking', #=570, avg_stars=4.76, % 5*=89.3)
+Row(state='MO', category='Botanical Gardens', #=727, avg_stars=4.68, % 5*=76.8)
+Row(state='MO', category='Zoos', #=1511, avg_stars=4.62, % 5*=75.9)
+Row(state='MO', category='Tennis', #=645, avg_stars=4.62, % 5*=73.6)
+Row(state='NJ', category='Botanical Gardens', #=536, avg_stars=4.65, % 5*=76.3)
+Row(state='NJ', category='Religious Organizations', #=606, avg_stars=4.48, % 5*=70.3)
+Row(state='NJ', category='Parks', #=1199, avg_stars=4.3, % 5*=60.3)
+Row(state='NV', category='Home Window Tinting', #=856, avg_stars=4.7, % 5*=90.7)
+Row(state='NV', category='Car Window Tinting', #=662, avg_stars=4.68, % 5*=90.3)
+Row(state='NV', category='Keys & Locksmiths', #=875, avg_stars=4.66, % 5*=89.8)
+Row(state='PA', category='Sugaring', #=810, avg_stars=4.64, % 5*=84.9)
+Row(state='PA', category='Public Markets', #=6169, avg_stars=4.58, % 5*=68.3)
+Row(state='PA', category='Jewelry Repair', #=1132, avg_stars=4.56, % 5*=84.6)
+Row(state='TN', category='Team Building Activities', #=803, avg_stars=4.77, % 5*=87.5)
+Row(state='TN', category='Escape Games', #=605, avg_stars=4.67, % 5*=82.0)
+Row(state='TN', category='Bike Rentals', #=699, avg_stars=4.6, % 5*=82.0)
+
+--- EXPLAIN QUERY 2 (DF) ---
+== Physical Plan ==
+AdaptiveSparkPlan (36)
++- Sort (35)
+   +- Exchange (34)
+      +- Project (33)
+         +- Filter (32)
+            +- Window (31)
+               +- WindowGroupLimit (30)
+                  +- Sort (29)
+                     +- Exchange (28)
+                        +- WindowGroupLimit (27)
+                           +- Sort (26)
+                              +- Filter (25)
+                                 +- HashAggregate (24)
+                                    +- Exchange (23)
+                                       +- HashAggregate (22)
+                                          +- Project (21)
+                                             +- BroadcastHashJoin Inner BuildLeft (20)
+                                                :- BroadcastExchange (16)
+                                                :  +- Project (15)
+                                                :     +- Filter (14)
+                                                :        +- Generate (13)
+                                                :           +- Project (12)
+                                                :              +- BroadcastHashJoin Inner BuildRight (11)
+                                                :                 :- Filter (2)
+                                                :                 :  +- Scan parquet  (1)
+                                                :                 +- BroadcastExchange (10)
+                                                :                    +- Project (9)
+                                                :                       +- Filter (8)
+                                                :                          +- HashAggregate (7)
+                                                :                             +- Exchange (6)
+                                                :                                +- HashAggregate (5)
+                                                :                                   +- Filter (4)
+                                                :                                      +- Scan parquet  (3)
+                                                +- Project (19)
+                                                   +- Filter (18)
+                                                      +- Scan parquet  (17)
+
+
+(1) Scan parquet 
+Output [3]: [business_id#0, state#3, categories#11]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(categories), IsNotNull(state), IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,state:string,categories:string>
+
+(2) Filter
+Input [3]: [business_id#0, state#3, categories#11]
+Condition : ((isnotnull(categories#11) AND isnotnull(state#3)) AND isnotnull(business_id#0))
+
+(3) Scan parquet 
+Output [2]: [business_id#39, state#42]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(state)]
+ReadSchema: struct<business_id:string,state:string>
+
+(4) Filter
+Input [2]: [business_id#39, state#42]
+Condition : isnotnull(state#42)
+
+(5) HashAggregate
+Input [2]: [business_id#39, state#42]
+Keys [1]: [state#42]
+Functions [1]: [partial_count(business_id#39)]
+Aggregate Attributes [1]: [count#85L]
+Results [2]: [state#42, count#86L]
+
+(6) Exchange
+Input [2]: [state#42, count#86L]
+Arguments: hashpartitioning(state#42, 200), ENSURE_REQUIREMENTS, [plan_id=121]
+
+(7) HashAggregate
+Input [2]: [state#42, count#86L]
+Keys [1]: [state#42]
+Functions [1]: [count(business_id#39)]
+Aggregate Attributes [1]: [count(business_id#39)#38L]
+Results [2]: [state#42, count(business_id#39)#38L AS bus_count#24L]
+
+(8) Filter
+Input [2]: [state#42, bus_count#24L]
+Condition : (bus_count#24L >= 1000)
+
+(9) Project
+Output [1]: [state#42]
+Input [2]: [state#42, bus_count#24L]
+
+(10) BroadcastExchange
+Input [1]: [state#42]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=126]
+
+(11) BroadcastHashJoin
+Left keys [1]: [state#3]
+Right keys [1]: [state#42]
+Join type: Inner
+Join condition: None
+
+(12) Project
+Output [3]: [state#3, business_id#0, categories#11]
+Input [4]: [business_id#0, state#3, categories#11, state#42]
+
+(13) Generate
+Input [3]: [state#3, business_id#0, categories#11]
+Arguments: explode(split(categories#11, ,, -1)), [state#3, business_id#0], false, [raw_cat#54]
+
+(14) Filter
+Input [3]: [state#3, business_id#0, raw_cat#54]
+Condition : NOT (trim(raw_cat#54, None) = )
+
+(15) Project
+Output [3]: [business_id#0, state#3, trim(raw_cat#54, None) AS category#55]
+Input [3]: [state#3, business_id#0, raw_cat#54]
+
+(16) BroadcastExchange
+Input [3]: [business_id#0, state#3, category#55]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=133]
+
+(17) Scan parquet 
+Output [3]: [business_id#15, stars#16, year#22]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PushedFilters: [IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,stars:double>
+
+(18) Filter
+Input [3]: [business_id#15, stars#16, year#22]
+Condition : isnotnull(business_id#15)
+
+(19) Project
+Output [2]: [business_id#15, stars#16]
+Input [3]: [business_id#15, stars#16, year#22]
+
+(20) BroadcastHashJoin
+Left keys [1]: [business_id#0]
+Right keys [1]: [business_id#15]
+Join type: Inner
+Join condition: None
+
+(21) Project
+Output [3]: [state#3, category#55, stars#16]
+Input [5]: [business_id#0, state#3, category#55, business_id#15, stars#16]
+
+(22) HashAggregate
+Input [3]: [state#3, category#55, stars#16]
+Keys [2]: [state#3, category#55]
+Functions [3]: [partial_count(1), partial_avg(stars#16), partial_count(CASE WHEN (stars#16 = 5.0) THEN 1 END)]
+Aggregate Attributes [4]: [count#77L, sum#78, count#79L, count#80L]
+Results [6]: [state#3, category#55, count#81L, sum#82, count#83L, count#84L]
+
+(23) Exchange
+Input [6]: [state#3, category#55, count#81L, sum#82, count#83L, count#84L]
+Arguments: hashpartitioning(state#3, category#55, 200), ENSURE_REQUIREMENTS, [plan_id=138]
+
+(24) HashAggregate
+Input [6]: [state#3, category#55, count#81L, sum#82, count#83L, count#84L]
+Keys [2]: [state#3, category#55]
+Functions [3]: [count(1), avg(stars#16), count(CASE WHEN (stars#16 = 5.0) THEN 1 END)]
+Aggregate Attributes [3]: [count(1)#65L, avg(stars#16)#67, count(CASE WHEN (stars#16 = 5.0) THEN 1 END)#68L]
+Results [5]: [state#3, category#55, count(1)#65L AS review_count#57L, round(avg(stars#16)#67, 2) AS avg_stars#58, round(((cast(count(CASE WHEN (stars#16 = 5.0) THEN 1 END)#68L as double) * 100.0) / cast(count(1)#65L as double)), 1) AS pct_5_stars#59]
+
+(25) Filter
+Input [5]: [state#3, category#55, review_count#57L, avg_stars#58, pct_5_stars#59]
+Condition : (review_count#57L >= 500)
+
+(26) Sort
+Input [5]: [state#3, category#55, review_count#57L, avg_stars#58, pct_5_stars#59]
+Arguments: [state#3 ASC NULLS FIRST, avg_stars#58 DESC NULLS LAST, review_count#57L DESC NULLS LAST], false, 0
+
+(27) WindowGroupLimit
+Input [5]: [state#3, category#55, review_count#57L, avg_stars#58, pct_5_stars#59]
+Arguments: [state#3], [avg_stars#58 DESC NULLS LAST, review_count#57L DESC NULLS LAST], row_number(), 3, Partial
+
+(28) Exchange
+Input [5]: [state#3, category#55, review_count#57L, avg_stars#58, pct_5_stars#59]
+Arguments: hashpartitioning(state#3, 200), ENSURE_REQUIREMENTS, [plan_id=145]
+
+(29) Sort
+Input [5]: [state#3, category#55, review_count#57L, avg_stars#58, pct_5_stars#59]
+Arguments: [state#3 ASC NULLS FIRST, avg_stars#58 DESC NULLS LAST, review_count#57L DESC NULLS LAST], false, 0
+
+(30) WindowGroupLimit
+Input [5]: [state#3, category#55, review_count#57L, avg_stars#58, pct_5_stars#59]
+Arguments: [state#3], [avg_stars#58 DESC NULLS LAST, review_count#57L DESC NULLS LAST], row_number(), 3, Final
+
+(31) Window
+Input [5]: [state#3, category#55, review_count#57L, avg_stars#58, pct_5_stars#59]
+Arguments: [row_number() windowspecdefinition(state#3, avg_stars#58 DESC NULLS LAST, review_count#57L DESC NULLS LAST, specifiedwindowframe(RowFrame, unboundedpreceding$(), currentrow$())) AS rn#69], [state#3], [avg_stars#58 DESC NULLS LAST, review_count#57L DESC NULLS LAST]
+
+(32) Filter
+Input [6]: [state#3, category#55, review_count#57L, avg_stars#58, pct_5_stars#59, rn#69]
+Condition : (rn#69 <= 3)
+
+(33) Project
+Output [5]: [state#3, category#55, review_count#57L AS ##71L, avg_stars#58, pct_5_stars#59 AS % 5*#72]
+Input [6]: [state#3, category#55, review_count#57L, avg_stars#58, pct_5_stars#59, rn#69]
+
+(34) Exchange
+Input [5]: [state#3, category#55, ##71L, avg_stars#58, % 5*#72]
+Arguments: rangepartitioning(state#3 ASC NULLS FIRST, avg_stars#58 DESC NULLS LAST, ##71L DESC NULLS LAST, 200), ENSURE_REQUIREMENTS, [plan_id=152]
+
+(35) Sort
+Input [5]: [state#3, category#55, ##71L, avg_stars#58, % 5*#72]
+Arguments: [state#3 ASC NULLS FIRST, avg_stars#58 DESC NULLS LAST, ##71L DESC NULLS LAST], true, 0
+
+(36) AdaptiveSparkPlan
+Output [5]: [state#3, category#55, ##71L, avg_stars#58, % 5*#72]
+Arguments: isFinalPlan=false
+
+
+
+[QUERY 2 - DF] Wall-clock time: 34.606 sec | Total rows: 42
+Row(state='AB', category='Patisserie/Cake Shop', #=808, avg_stars=4.42, % 5*=60.6)
+Row(state='AB', category='Performing Arts', #=513, avg_stars=4.22, % 5*=48.5)
+Row(state='AB', category='Food Trucks', #=1088, avg_stars=4.15, % 5*=49.5)
+Row(state='AZ', category='Landmarks & Historical Buildings', #=610, avg_stars=4.56, % 5*=72.1)
+Row(state='AZ', category='Bed & Breakfast', #=511, avg_stars=4.54, % 5*=77.9)
+Row(state='AZ', category='Serbo Croatian', #=503, avg_stars=4.54, % 5*=71.8)
+Row(state='CA', category='Event Photography', #=1195, avg_stars=4.94, % 5*=97.9)
+Row(state='CA', category='Session Photography', #=1184, avg_stars=4.94, % 5*=97.9)
+Row(state='CA', category='Photographers', #=1487, avg_stars=4.93, % 5*=97.3)
+Row(state='DE', category='Middle Eastern', #=522, avg_stars=4.25, % 5*=57.3)
+Row(state='DE', category='Vietnamese', #=1025, avg_stars=4.13, % 5*=55.0)
+Row(state='DE', category='Southern', #=541, avg_stars=4.12, % 5*=51.8)
+Row(state='FL', category='Cheese Shops', #=763, avg_stars=4.61, % 5*=78.4)
+Row(state='FL', category='Dog Walkers', #=585, avg_stars=4.6, % 5*=87.4)
+Row(state='FL', category='Escape Games', #=1064, avg_stars=4.58, % 5*=79.9)
+Row(state='ID', category='Empanadas', #=601, avg_stars=4.74, % 5*=79.5)
+Row(state='ID', category='Argentine', #=529, avg_stars=4.73, % 5*=78.4)
+Row(state='ID', category='Party & Event Planning', #=612, avg_stars=4.52, % 5*=80.2)
+Row(state='IL', category='Bakeries', #=1564, avg_stars=4.06, % 5*=57.6)
+Row(state='IL', category='Cafes', #=1192, avg_stars=4.05, % 5*=52.6)
+Row(state='IL', category='Desserts', #=1328, avg_stars=4.01, % 5*=52.7)
+Row(state='IN', category='Pilates', #=615, avg_stars=4.65, % 5*=80.5)
+Row(state='IN', category='Ethiopian', #=847, avg_stars=4.61, % 5*=72.8)
+Row(state='IN', category='Jewelry Repair', #=544, avg_stars=4.6, % 5*=83.1)
+Row(state='LA', category='Bike tours', #=1315, avg_stars=4.85, % 5*=91.5)
+Row(state='LA', category='Cooking Schools', #=826, avg_stars=4.76, % 5*=84.3)
+Row(state='LA', category='Rafting/Kayaking', #=570, avg_stars=4.76, % 5*=89.3)
+Row(state='MO', category='Botanical Gardens', #=727, avg_stars=4.68, % 5*=76.8)
+Row(state='MO', category='Zoos', #=1511, avg_stars=4.62, % 5*=75.9)
+Row(state='MO', category='Tennis', #=645, avg_stars=4.62, % 5*=73.6)
+Row(state='NJ', category='Botanical Gardens', #=536, avg_stars=4.65, % 5*=76.3)
+Row(state='NJ', category='Religious Organizations', #=606, avg_stars=4.48, % 5*=70.3)
+Row(state='NJ', category='Parks', #=1199, avg_stars=4.3, % 5*=60.3)
+Row(state='NV', category='Home Window Tinting', #=856, avg_stars=4.7, % 5*=90.7)
+Row(state='NV', category='Car Window Tinting', #=662, avg_stars=4.68, % 5*=90.3)
+Row(state='NV', category='Keys & Locksmiths', #=875, avg_stars=4.66, % 5*=89.8)
+Row(state='PA', category='Sugaring', #=810, avg_stars=4.64, % 5*=84.9)
+Row(state='PA', category='Public Markets', #=6169, avg_stars=4.58, % 5*=68.3)
+Row(state='PA', category='Jewelry Repair', #=1132, avg_stars=4.56, % 5*=84.6)
+Row(state='TN', category='Team Building Activities', #=803, avg_stars=4.77, % 5*=87.5)
+Row(state='TN', category='Escape Games', #=605, avg_stars=4.67, % 5*=82.0)
+Row(state='TN', category='Bike Rentals', #=699, avg_stars=4.6, % 5*=82.0)
+
+--- EXPLAIN QUERY 2 (DF) ---
+== Physical Plan ==
+AdaptiveSparkPlan (36)
++- Sort (35)
+   +- Exchange (34)
+      +- Project (33)
+         +- Filter (32)
+            +- Window (31)
+               +- WindowGroupLimit (30)
+                  +- Sort (29)
+                     +- Exchange (28)
+                        +- WindowGroupLimit (27)
+                           +- Sort (26)
+                              +- Filter (25)
+                                 +- HashAggregate (24)
+                                    +- Exchange (23)
+                                       +- HashAggregate (22)
+                                          +- Project (21)
+                                             +- BroadcastHashJoin Inner BuildLeft (20)
+                                                :- BroadcastExchange (16)
+                                                :  +- Project (15)
+                                                :     +- Filter (14)
+                                                :        +- Generate (13)
+                                                :           +- Project (12)
+                                                :              +- BroadcastHashJoin Inner BuildRight (11)
+                                                :                 :- Filter (2)
+                                                :                 :  +- Scan parquet  (1)
+                                                :                 +- BroadcastExchange (10)
+                                                :                    +- Project (9)
+                                                :                       +- Filter (8)
+                                                :                          +- HashAggregate (7)
+                                                :                             +- Exchange (6)
+                                                :                                +- HashAggregate (5)
+                                                :                                   +- Filter (4)
+                                                :                                      +- Scan parquet  (3)
+                                                +- Project (19)
+                                                   +- Filter (18)
+                                                      +- Scan parquet  (17)
+
+
+(1) Scan parquet 
+Output [3]: [business_id#0, state#3, categories#11]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(categories), IsNotNull(state), IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,state:string,categories:string>
+
+(2) Filter
+Input [3]: [business_id#0, state#3, categories#11]
+Condition : ((isnotnull(categories#11) AND isnotnull(state#3)) AND isnotnull(business_id#0))
+
+(3) Scan parquet 
+Output [2]: [business_id#39, state#42]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(state)]
+ReadSchema: struct<business_id:string,state:string>
+
+(4) Filter
+Input [2]: [business_id#39, state#42]
+Condition : isnotnull(state#42)
+
+(5) HashAggregate
+Input [2]: [business_id#39, state#42]
+Keys [1]: [state#42]
+Functions [1]: [partial_count(business_id#39)]
+Aggregate Attributes [1]: [count#85L]
+Results [2]: [state#42, count#86L]
+
+(6) Exchange
+Input [2]: [state#42, count#86L]
+Arguments: hashpartitioning(state#42, 200), ENSURE_REQUIREMENTS, [plan_id=121]
+
+(7) HashAggregate
+Input [2]: [state#42, count#86L]
+Keys [1]: [state#42]
+Functions [1]: [count(business_id#39)]
+Aggregate Attributes [1]: [count(business_id#39)#38L]
+Results [2]: [state#42, count(business_id#39)#38L AS bus_count#24L]
+
+(8) Filter
+Input [2]: [state#42, bus_count#24L]
+Condition : (bus_count#24L >= 1000)
+
+(9) Project
+Output [1]: [state#42]
+Input [2]: [state#42, bus_count#24L]
+
+(10) BroadcastExchange
+Input [1]: [state#42]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=126]
+
+(11) BroadcastHashJoin
+Left keys [1]: [state#3]
+Right keys [1]: [state#42]
+Join type: Inner
+Join condition: None
+
+(12) Project
+Output [3]: [state#3, business_id#0, categories#11]
+Input [4]: [business_id#0, state#3, categories#11, state#42]
+
+(13) Generate
+Input [3]: [state#3, business_id#0, categories#11]
+Arguments: explode(split(categories#11, ,, -1)), [state#3, business_id#0], false, [raw_cat#54]
+
+(14) Filter
+Input [3]: [state#3, business_id#0, raw_cat#54]
+Condition : NOT (trim(raw_cat#54, None) = )
+
+(15) Project
+Output [3]: [business_id#0, state#3, trim(raw_cat#54, None) AS category#55]
+Input [3]: [state#3, business_id#0, raw_cat#54]
+
+(16) BroadcastExchange
+Input [3]: [business_id#0, state#3, category#55]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=133]
+
+(17) Scan parquet 
+Output [3]: [business_id#15, stars#16, year#22]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PushedFilters: [IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,stars:double>
+
+(18) Filter
+Input [3]: [business_id#15, stars#16, year#22]
+Condition : isnotnull(business_id#15)
+
+(19) Project
+Output [2]: [business_id#15, stars#16]
+Input [3]: [business_id#15, stars#16, year#22]
+
+(20) BroadcastHashJoin
+Left keys [1]: [business_id#0]
+Right keys [1]: [business_id#15]
+Join type: Inner
+Join condition: None
+
+(21) Project
+Output [3]: [state#3, category#55, stars#16]
+Input [5]: [business_id#0, state#3, category#55, business_id#15, stars#16]
+
+(22) HashAggregate
+Input [3]: [state#3, category#55, stars#16]
+Keys [2]: [state#3, category#55]
+Functions [3]: [partial_count(1), partial_avg(stars#16), partial_count(CASE WHEN (stars#16 = 5.0) THEN 1 END)]
+Aggregate Attributes [4]: [count#77L, sum#78, count#79L, count#80L]
+Results [6]: [state#3, category#55, count#81L, sum#82, count#83L, count#84L]
+
+(23) Exchange
+Input [6]: [state#3, category#55, count#81L, sum#82, count#83L, count#84L]
+Arguments: hashpartitioning(state#3, category#55, 200), ENSURE_REQUIREMENTS, [plan_id=138]
+
+(24) HashAggregate
+Input [6]: [state#3, category#55, count#81L, sum#82, count#83L, count#84L]
+Keys [2]: [state#3, category#55]
+Functions [3]: [count(1), avg(stars#16), count(CASE WHEN (stars#16 = 5.0) THEN 1 END)]
+Aggregate Attributes [3]: [count(1)#65L, avg(stars#16)#67, count(CASE WHEN (stars#16 = 5.0) THEN 1 END)#68L]
+Results [5]: [state#3, category#55, count(1)#65L AS review_count#57L, round(avg(stars#16)#67, 2) AS avg_stars#58, round(((cast(count(CASE WHEN (stars#16 = 5.0) THEN 1 END)#68L as double) * 100.0) / cast(count(1)#65L as double)), 1) AS pct_5_stars#59]
+
+(25) Filter
+Input [5]: [state#3, category#55, review_count#57L, avg_stars#58, pct_5_stars#59]
+Condition : (review_count#57L >= 500)
+
+(26) Sort
+Input [5]: [state#3, category#55, review_count#57L, avg_stars#58, pct_5_stars#59]
+Arguments: [state#3 ASC NULLS FIRST, avg_stars#58 DESC NULLS LAST, review_count#57L DESC NULLS LAST], false, 0
+
+(27) WindowGroupLimit
+Input [5]: [state#3, category#55, review_count#57L, avg_stars#58, pct_5_stars#59]
+Arguments: [state#3], [avg_stars#58 DESC NULLS LAST, review_count#57L DESC NULLS LAST], row_number(), 3, Partial
+
+(28) Exchange
+Input [5]: [state#3, category#55, review_count#57L, avg_stars#58, pct_5_stars#59]
+Arguments: hashpartitioning(state#3, 200), ENSURE_REQUIREMENTS, [plan_id=145]
+
+(29) Sort
+Input [5]: [state#3, category#55, review_count#57L, avg_stars#58, pct_5_stars#59]
+Arguments: [state#3 ASC NULLS FIRST, avg_stars#58 DESC NULLS LAST, review_count#57L DESC NULLS LAST], false, 0
+
+(30) WindowGroupLimit
+Input [5]: [state#3, category#55, review_count#57L, avg_stars#58, pct_5_stars#59]
+Arguments: [state#3], [avg_stars#58 DESC NULLS LAST, review_count#57L DESC NULLS LAST], row_number(), 3, Final
+
+(31) Window
+Input [5]: [state#3, category#55, review_count#57L, avg_stars#58, pct_5_stars#59]
+Arguments: [row_number() windowspecdefinition(state#3, avg_stars#58 DESC NULLS LAST, review_count#57L DESC NULLS LAST, specifiedwindowframe(RowFrame, unboundedpreceding$(), currentrow$())) AS rn#69], [state#3], [avg_stars#58 DESC NULLS LAST, review_count#57L DESC NULLS LAST]
+
+(32) Filter
+Input [6]: [state#3, category#55, review_count#57L, avg_stars#58, pct_5_stars#59, rn#69]
+Condition : (rn#69 <= 3)
+
+(33) Project
+Output [5]: [state#3, category#55, review_count#57L AS ##71L, avg_stars#58, pct_5_stars#59 AS % 5*#72]
+Input [6]: [state#3, category#55, review_count#57L, avg_stars#58, pct_5_stars#59, rn#69]
+
+(34) Exchange
+Input [5]: [state#3, category#55, ##71L, avg_stars#58, % 5*#72]
+Arguments: rangepartitioning(state#3 ASC NULLS FIRST, avg_stars#58 DESC NULLS LAST, ##71L DESC NULLS LAST, 200), ENSURE_REQUIREMENTS, [plan_id=152]
+
+(35) Sort
+Input [5]: [state#3, category#55, ##71L, avg_stars#58, % 5*#72]
+Arguments: [state#3 ASC NULLS FIRST, avg_stars#58 DESC NULLS LAST, ##71L DESC NULLS LAST], true, 0
+
+(36) AdaptiveSparkPlan
+Output [5]: [state#3, category#55, ##71L, avg_stars#58, % 5*#72]
+Arguments: isFinalPlan=false
+
+
+
+[QUERY 2 - DF] Wall-clock time: 33.466 sec | Total rows: 42
+Row(state='AB', category='Patisserie/Cake Shop', #=808, avg_stars=4.42, % 5*=60.6)
+Row(state='AB', category='Performing Arts', #=513, avg_stars=4.22, % 5*=48.5)
+Row(state='AB', category='Food Trucks', #=1088, avg_stars=4.15, % 5*=49.5)
+Row(state='AZ', category='Landmarks & Historical Buildings', #=610, avg_stars=4.56, % 5*=72.1)
+Row(state='AZ', category='Bed & Breakfast', #=511, avg_stars=4.54, % 5*=77.9)
+Row(state='AZ', category='Turkish', #=503, avg_stars=4.54, % 5*=71.8)
+Row(state='CA', category='Event Photography', #=1195, avg_stars=4.94, % 5*=97.9)
+Row(state='CA', category='Session Photography', #=1184, avg_stars=4.94, % 5*=97.9)
+Row(state='CA', category='Photographers', #=1487, avg_stars=4.93, % 5*=97.3)
+Row(state='DE', category='Middle Eastern', #=522, avg_stars=4.25, % 5*=57.3)
+Row(state='DE', category='Vietnamese', #=1025, avg_stars=4.13, % 5*=55.0)
+Row(state='DE', category='Southern', #=541, avg_stars=4.12, % 5*=51.8)
+Row(state='FL', category='Cheese Shops', #=763, avg_stars=4.61, % 5*=78.4)
+Row(state='FL', category='Dog Walkers', #=585, avg_stars=4.6, % 5*=87.4)
+Row(state='FL', category='Escape Games', #=1064, avg_stars=4.58, % 5*=79.9)
+Row(state='ID', category='Empanadas', #=601, avg_stars=4.74, % 5*=79.5)
+Row(state='ID', category='Argentine', #=529, avg_stars=4.73, % 5*=78.4)
+Row(state='ID', category='Party & Event Planning', #=612, avg_stars=4.52, % 5*=80.2)
+Row(state='IL', category='Bakeries', #=1564, avg_stars=4.06, % 5*=57.6)
+Row(state='IL', category='Cafes', #=1192, avg_stars=4.05, % 5*=52.6)
+Row(state='IL', category='Desserts', #=1328, avg_stars=4.01, % 5*=52.7)
+Row(state='IN', category='Pilates', #=615, avg_stars=4.65, % 5*=80.5)
+Row(state='IN', category='Ethiopian', #=847, avg_stars=4.61, % 5*=72.8)
+Row(state='IN', category='Jewelry Repair', #=544, avg_stars=4.6, % 5*=83.1)
+Row(state='LA', category='Bike tours', #=1315, avg_stars=4.85, % 5*=91.5)
+Row(state='LA', category='Cooking Schools', #=826, avg_stars=4.76, % 5*=84.3)
+Row(state='LA', category='Rafting/Kayaking', #=570, avg_stars=4.76, % 5*=89.3)
+Row(state='MO', category='Botanical Gardens', #=727, avg_stars=4.68, % 5*=76.8)
+Row(state='MO', category='Zoos', #=1511, avg_stars=4.62, % 5*=75.9)
+Row(state='MO', category='Tennis', #=645, avg_stars=4.62, % 5*=73.6)
+Row(state='NJ', category='Botanical Gardens', #=536, avg_stars=4.65, % 5*=76.3)
+Row(state='NJ', category='Religious Organizations', #=606, avg_stars=4.48, % 5*=70.3)
+Row(state='NJ', category='Parks', #=1199, avg_stars=4.3, % 5*=60.3)
+Row(state='NV', category='Home Window Tinting', #=856, avg_stars=4.7, % 5*=90.7)
+Row(state='NV', category='Car Window Tinting', #=662, avg_stars=4.68, % 5*=90.3)
+Row(state='NV', category='Keys & Locksmiths', #=875, avg_stars=4.66, % 5*=89.8)
+Row(state='PA', category='Sugaring', #=810, avg_stars=4.64, % 5*=84.9)
+Row(state='PA', category='Public Markets', #=6169, avg_stars=4.58, % 5*=68.3)
+Row(state='PA', category='Jewelry Repair', #=1132, avg_stars=4.56, % 5*=84.6)
+Row(state='TN', category='Team Building Activities', #=803, avg_stars=4.77, % 5*=87.5)
+Row(state='TN', category='Escape Games', #=605, avg_stars=4.67, % 5*=82.0)
+Row(state='TN', category='Bike Rentals', #=699, avg_stars=4.6, % 5*=82.0)
+
+--- EXPLAIN QUERY 2 (SQL) ---
+== Physical Plan ==
+AdaptiveSparkPlan (36)
++- Sort (35)
+   +- Exchange (34)
+      +- Project (33)
+         +- Filter (32)
+            +- Window (31)
+               +- WindowGroupLimit (30)
+                  +- Sort (29)
+                     +- Exchange (28)
+                        +- WindowGroupLimit (27)
+                           +- Sort (26)
+                              +- Filter (25)
+                                 +- HashAggregate (24)
+                                    +- Exchange (23)
+                                       +- HashAggregate (22)
+                                          +- Project (21)
+                                             +- BroadcastHashJoin Inner BuildLeft (20)
+                                                :- BroadcastExchange (16)
+                                                :  +- Project (15)
+                                                :     +- Filter (14)
+                                                :        +- Generate (13)
+                                                :           +- Project (12)
+                                                :              +- BroadcastHashJoin Inner BuildRight (11)
+                                                :                 :- Filter (2)
+                                                :                 :  +- Scan parquet  (1)
+                                                :                 +- BroadcastExchange (10)
+                                                :                    +- Project (9)
+                                                :                       +- Filter (8)
+                                                :                          +- HashAggregate (7)
+                                                :                             +- Exchange (6)
+                                                :                                +- HashAggregate (5)
+                                                :                                   +- Filter (4)
+                                                :                                      +- Scan parquet  (3)
+                                                +- Project (19)
+                                                   +- Filter (18)
+                                                      +- Scan parquet  (17)
+
+
+(1) Scan parquet 
+Output [3]: [business_id#195, state#198, categories#206]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(categories), IsNotNull(state), IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,state:string,categories:string>
+
+(2) Filter
+Input [3]: [business_id#195, state#198, categories#206]
+Condition : ((isnotnull(categories#206) AND isnotnull(state#198)) AND isnotnull(business_id#195))
+
+(3) Scan parquet 
+Output [2]: [business_id#208, state#211]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(state)]
+ReadSchema: struct<business_id:string,state:string>
+
+(4) Filter
+Input [2]: [business_id#208, state#211]
+Condition : isnotnull(state#211)
+
+(5) HashAggregate
+Input [2]: [business_id#208, state#211]
+Keys [1]: [state#211]
+Functions [1]: [partial_count(business_id#208)]
+Aggregate Attributes [1]: [count#255L]
+Results [2]: [state#211, count#256L]
+
+(6) Exchange
+Input [2]: [state#211, count#256L]
+Arguments: hashpartitioning(state#211, 200), ENSURE_REQUIREMENTS, [plan_id=127]
+
+(7) HashAggregate
+Input [2]: [state#211, count#256L]
+Keys [1]: [state#211]
+Functions [1]: [count(business_id#208)]
+Aggregate Attributes [1]: [count(business_id#208)#43L]
+Results [2]: [state#211, count(business_id#208)#43L AS count(business_id)#221L]
+
+(8) Filter
+Input [2]: [state#211, count(business_id)#221L]
+Condition : (count(business_id)#221L >= 1000)
+
+(9) Project
+Output [1]: [state#211]
+Input [2]: [state#211, count(business_id)#221L]
+
+(10) BroadcastExchange
+Input [1]: [state#211]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=132]
+
+(11) BroadcastHashJoin
+Left keys [1]: [state#198]
+Right keys [1]: [state#211]
+Join type: Inner
+Join condition: None
+
+(12) Project
+Output [3]: [business_id#195, state#198, categories#206]
+Input [4]: [business_id#195, state#198, categories#206, state#211]
+
+(13) Generate
+Input [3]: [business_id#195, state#198, categories#206]
+Arguments: explode(split(categories#206, ,, -1)), [business_id#195, state#198], false, [cat#222]
+
+(14) Filter
+Input [3]: [business_id#195, state#198, cat#222]
+Condition : NOT (trim(cat#222, None) = )
+
+(15) Project
+Output [3]: [business_id#195, state#198, trim(cat#222, None) AS category#223]
+Input [3]: [business_id#195, state#198, cat#222]
+
+(16) BroadcastExchange
+Input [3]: [business_id#195, state#198, category#223]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=139]
+
+(17) Scan parquet 
+Output [3]: [business_id#226, stars#227, year#233]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PushedFilters: [IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,stars:double>
+
+(18) Filter
+Input [3]: [business_id#226, stars#227, year#233]
+Condition : isnotnull(business_id#226)
+
+(19) Project
+Output [2]: [business_id#226, stars#227]
+Input [3]: [business_id#226, stars#227, year#233]
+
+(20) BroadcastHashJoin
+Left keys [1]: [business_id#195]
+Right keys [1]: [business_id#226]
+Join type: Inner
+Join condition: None
+
+(21) Project
+Output [3]: [state#198, category#223, stars#227]
+Input [5]: [business_id#195, state#198, category#223, business_id#226, stars#227]
+
+(22) HashAggregate
+Input [3]: [state#198, category#223, stars#227]
+Keys [2]: [state#198, category#223]
+Functions [3]: [partial_count(1), partial_avg(stars#227), partial_sum(CASE WHEN (stars#227 = 5.0) THEN 1 ELSE 0 END)]
+Aggregate Attributes [4]: [count#247L, sum#248, count#249L, sum#250L]
+Results [6]: [state#198, category#223, count#251L, sum#252, count#253L, sum#254L]
+
+(23) Exchange
+Input [6]: [state#198, category#223, count#251L, sum#252, count#253L, sum#254L]
+Arguments: hashpartitioning(state#198, category#223, 200), ENSURE_REQUIREMENTS, [plan_id=144]
+
+(24) HashAggregate
+Input [6]: [state#198, category#223, count#251L, sum#252, count#253L, sum#254L]
+Keys [2]: [state#198, category#223]
+Functions [3]: [count(1), avg(stars#227), sum(CASE WHEN (stars#227 = 5.0) THEN 1 ELSE 0 END)]
+Aggregate Attributes [3]: [count(1)#44L, avg(stars#227)#50, sum(CASE WHEN (stars#227 = 5.0) THEN 1 ELSE 0 END)#51L]
+Results [5]: [state#198, category#223, count(1)#44L AS review_count#234L, round(avg(stars#227)#50, 2) AS avg_stars#235, round(((cast(sum(CASE WHEN (stars#227 = 5.0) THEN 1 ELSE 0 END)#51L as decimal(20,0)) * 100.0) / cast(count(1)#44L as decimal(20,0))), 1) AS pct_5_stars#236]
+
+(25) Filter
+Input [5]: [state#198, category#223, review_count#234L, avg_stars#235, pct_5_stars#236]
+Condition : (review_count#234L >= 500)
+
+(26) Sort
+Input [5]: [state#198, category#223, review_count#234L, avg_stars#235, pct_5_stars#236]
+Arguments: [state#198 ASC NULLS FIRST, avg_stars#235 DESC NULLS LAST, review_count#234L DESC NULLS LAST], false, 0
+
+(27) WindowGroupLimit
+Input [5]: [state#198, category#223, review_count#234L, avg_stars#235, pct_5_stars#236]
+Arguments: [state#198], [avg_stars#235 DESC NULLS LAST, review_count#234L DESC NULLS LAST], row_number(), 3, Partial
+
+(28) Exchange
+Input [5]: [state#198, category#223, review_count#234L, avg_stars#235, pct_5_stars#236]
+Arguments: hashpartitioning(state#198, 200), ENSURE_REQUIREMENTS, [plan_id=151]
+
+(29) Sort
+Input [5]: [state#198, category#223, review_count#234L, avg_stars#235, pct_5_stars#236]
+Arguments: [state#198 ASC NULLS FIRST, avg_stars#235 DESC NULLS LAST, review_count#234L DESC NULLS LAST], false, 0
+
+(30) WindowGroupLimit
+Input [5]: [state#198, category#223, review_count#234L, avg_stars#235, pct_5_stars#236]
+Arguments: [state#198], [avg_stars#235 DESC NULLS LAST, review_count#234L DESC NULLS LAST], row_number(), 3, Final
+
+(31) Window
+Input [5]: [state#198, category#223, review_count#234L, avg_stars#235, pct_5_stars#236]
+Arguments: [row_number() windowspecdefinition(state#198, avg_stars#235 DESC NULLS LAST, review_count#234L DESC NULLS LAST, specifiedwindowframe(RowFrame, unboundedpreceding$(), currentrow$())) AS rn#242], [state#198], [avg_stars#235 DESC NULLS LAST, review_count#234L DESC NULLS LAST]
+
+(32) Filter
+Input [6]: [state#198, category#223, review_count#234L, avg_stars#235, pct_5_stars#236, rn#242]
+Condition : (rn#242 <= 3)
+
+(33) Project
+Output [5]: [state#198, category#223, review_count#234L AS ##23L, avg_stars#235, pct_5_stars#236 AS % 5*#24]
+Input [6]: [state#198, category#223, review_count#234L, avg_stars#235, pct_5_stars#236, rn#242]
+
+(34) Exchange
+Input [5]: [state#198, category#223, ##23L, avg_stars#235, % 5*#24]
+Arguments: rangepartitioning(state#198 ASC NULLS FIRST, avg_stars#235 DESC NULLS LAST, ##23L DESC NULLS LAST, 200), ENSURE_REQUIREMENTS, [plan_id=158]
+
+(35) Sort
+Input [5]: [state#198, category#223, ##23L, avg_stars#235, % 5*#24]
+Arguments: [state#198 ASC NULLS FIRST, avg_stars#235 DESC NULLS LAST, ##23L DESC NULLS LAST], true, 0
+
+(36) AdaptiveSparkPlan
+Output [5]: [state#198, category#223, ##23L, avg_stars#235, % 5*#24]
+Arguments: isFinalPlan=false
+
+
+
+[QUERY 2 - SQL] Wall-clock time: 39.574 sec | Total rows: 42
+Row(state='AB', category='Patisserie/Cake Shop', #=808, avg_stars=4.42, % 5*=Decimal('60.6'))
+Row(state='AB', category='Performing Arts', #=513, avg_stars=4.22, % 5*=Decimal('48.5'))
+Row(state='AB', category='Food Trucks', #=1088, avg_stars=4.15, % 5*=Decimal('49.5'))
+Row(state='AZ', category='Landmarks & Historical Buildings', #=610, avg_stars=4.56, % 5*=Decimal('72.1'))
+Row(state='AZ', category='Bed & Breakfast', #=511, avg_stars=4.54, % 5*=Decimal('77.9'))
+Row(state='AZ', category='Turkish', #=503, avg_stars=4.54, % 5*=Decimal('71.8'))
+Row(state='CA', category='Event Photography', #=1195, avg_stars=4.94, % 5*=Decimal('97.9'))
+Row(state='CA', category='Session Photography', #=1184, avg_stars=4.94, % 5*=Decimal('97.9'))
+Row(state='CA', category='Photographers', #=1487, avg_stars=4.93, % 5*=Decimal('97.3'))
+Row(state='DE', category='Middle Eastern', #=522, avg_stars=4.25, % 5*=Decimal('57.3'))
+Row(state='DE', category='Vietnamese', #=1025, avg_stars=4.13, % 5*=Decimal('55.0'))
+Row(state='DE', category='Southern', #=541, avg_stars=4.12, % 5*=Decimal('51.8'))
+Row(state='FL', category='Cheese Shops', #=763, avg_stars=4.61, % 5*=Decimal('78.4'))
+Row(state='FL', category='Dog Walkers', #=585, avg_stars=4.6, % 5*=Decimal('87.4'))
+Row(state='FL', category='Escape Games', #=1064, avg_stars=4.58, % 5*=Decimal('79.9'))
+Row(state='ID', category='Empanadas', #=601, avg_stars=4.74, % 5*=Decimal('79.5'))
+Row(state='ID', category='Argentine', #=529, avg_stars=4.73, % 5*=Decimal('78.4'))
+Row(state='ID', category='Party & Event Planning', #=612, avg_stars=4.52, % 5*=Decimal('80.2'))
+Row(state='IL', category='Bakeries', #=1564, avg_stars=4.06, % 5*=Decimal('57.6'))
+Row(state='IL', category='Cafes', #=1192, avg_stars=4.05, % 5*=Decimal('52.6'))
+Row(state='IL', category='Desserts', #=1328, avg_stars=4.01, % 5*=Decimal('52.7'))
+Row(state='IN', category='Pilates', #=615, avg_stars=4.65, % 5*=Decimal('80.5'))
+Row(state='IN', category='Ethiopian', #=847, avg_stars=4.61, % 5*=Decimal('72.8'))
+Row(state='IN', category='Jewelry Repair', #=544, avg_stars=4.6, % 5*=Decimal('83.1'))
+Row(state='LA', category='Bike tours', #=1315, avg_stars=4.85, % 5*=Decimal('91.5'))
+Row(state='LA', category='Cooking Schools', #=826, avg_stars=4.76, % 5*=Decimal('84.3'))
+Row(state='LA', category='Rafting/Kayaking', #=570, avg_stars=4.76, % 5*=Decimal('89.3'))
+Row(state='MO', category='Botanical Gardens', #=727, avg_stars=4.68, % 5*=Decimal('76.8'))
+Row(state='MO', category='Zoos', #=1511, avg_stars=4.62, % 5*=Decimal('75.9'))
+Row(state='MO', category='Tennis', #=645, avg_stars=4.62, % 5*=Decimal('73.6'))
+Row(state='NJ', category='Botanical Gardens', #=536, avg_stars=4.65, % 5*=Decimal('76.3'))
+Row(state='NJ', category='Religious Organizations', #=606, avg_stars=4.48, % 5*=Decimal('70.3'))
+Row(state='NJ', category='Parks', #=1199, avg_stars=4.3, % 5*=Decimal('60.3'))
+Row(state='NV', category='Home Window Tinting', #=856, avg_stars=4.7, % 5*=Decimal('90.7'))
+Row(state='NV', category='Car Window Tinting', #=662, avg_stars=4.68, % 5*=Decimal('90.3'))
+Row(state='NV', category='Keys & Locksmiths', #=875, avg_stars=4.66, % 5*=Decimal('89.8'))
+Row(state='PA', category='Sugaring', #=810, avg_stars=4.64, % 5*=Decimal('84.9'))
+Row(state='PA', category='Public Markets', #=6169, avg_stars=4.58, % 5*=Decimal('68.3'))
+Row(state='PA', category='Jewelry Repair', #=1132, avg_stars=4.56, % 5*=Decimal('84.6'))
+Row(state='TN', category='Team Building Activities', #=803, avg_stars=4.77, % 5*=Decimal('87.5'))
+Row(state='TN', category='Escape Games', #=605, avg_stars=4.67, % 5*=Decimal('82.0'))
+Row(state='TN', category='Bike Rentals', #=699, avg_stars=4.6, % 5*=Decimal('82.0'))
+
+--- EXPLAIN QUERY 2 (SQL) ---
+== Physical Plan ==
+AdaptiveSparkPlan (36)
++- Sort (35)
+   +- Exchange (34)
+      +- Project (33)
+         +- Filter (32)
+            +- Window (31)
+               +- WindowGroupLimit (30)
+                  +- Sort (29)
+                     +- Exchange (28)
+                        +- WindowGroupLimit (27)
+                           +- Sort (26)
+                              +- Filter (25)
+                                 +- HashAggregate (24)
+                                    +- Exchange (23)
+                                       +- HashAggregate (22)
+                                          +- Project (21)
+                                             +- BroadcastHashJoin Inner BuildLeft (20)
+                                                :- BroadcastExchange (16)
+                                                :  +- Project (15)
+                                                :     +- Filter (14)
+                                                :        +- Generate (13)
+                                                :           +- Project (12)
+                                                :              +- BroadcastHashJoin Inner BuildRight (11)
+                                                :                 :- Filter (2)
+                                                :                 :  +- Scan parquet  (1)
+                                                :                 +- BroadcastExchange (10)
+                                                :                    +- Project (9)
+                                                :                       +- Filter (8)
+                                                :                          +- HashAggregate (7)
+                                                :                             +- Exchange (6)
+                                                :                                +- HashAggregate (5)
+                                                :                                   +- Filter (4)
+                                                :                                      +- Scan parquet  (3)
+                                                +- Project (19)
+                                                   +- Filter (18)
+                                                      +- Scan parquet  (17)
+
+
+(1) Scan parquet 
+Output [3]: [business_id#195, state#198, categories#206]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(categories), IsNotNull(state), IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,state:string,categories:string>
+
+(2) Filter
+Input [3]: [business_id#195, state#198, categories#206]
+Condition : ((isnotnull(categories#206) AND isnotnull(state#198)) AND isnotnull(business_id#195))
+
+(3) Scan parquet 
+Output [2]: [business_id#208, state#211]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(state)]
+ReadSchema: struct<business_id:string,state:string>
+
+(4) Filter
+Input [2]: [business_id#208, state#211]
+Condition : isnotnull(state#211)
+
+(5) HashAggregate
+Input [2]: [business_id#208, state#211]
+Keys [1]: [state#211]
+Functions [1]: [partial_count(business_id#208)]
+Aggregate Attributes [1]: [count#255L]
+Results [2]: [state#211, count#256L]
+
+(6) Exchange
+Input [2]: [state#211, count#256L]
+Arguments: hashpartitioning(state#211, 200), ENSURE_REQUIREMENTS, [plan_id=127]
+
+(7) HashAggregate
+Input [2]: [state#211, count#256L]
+Keys [1]: [state#211]
+Functions [1]: [count(business_id#208)]
+Aggregate Attributes [1]: [count(business_id#208)#43L]
+Results [2]: [state#211, count(business_id#208)#43L AS count(business_id)#221L]
+
+(8) Filter
+Input [2]: [state#211, count(business_id)#221L]
+Condition : (count(business_id)#221L >= 1000)
+
+(9) Project
+Output [1]: [state#211]
+Input [2]: [state#211, count(business_id)#221L]
+
+(10) BroadcastExchange
+Input [1]: [state#211]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=132]
+
+(11) BroadcastHashJoin
+Left keys [1]: [state#198]
+Right keys [1]: [state#211]
+Join type: Inner
+Join condition: None
+
+(12) Project
+Output [3]: [business_id#195, state#198, categories#206]
+Input [4]: [business_id#195, state#198, categories#206, state#211]
+
+(13) Generate
+Input [3]: [business_id#195, state#198, categories#206]
+Arguments: explode(split(categories#206, ,, -1)), [business_id#195, state#198], false, [cat#222]
+
+(14) Filter
+Input [3]: [business_id#195, state#198, cat#222]
+Condition : NOT (trim(cat#222, None) = )
+
+(15) Project
+Output [3]: [business_id#195, state#198, trim(cat#222, None) AS category#223]
+Input [3]: [business_id#195, state#198, cat#222]
+
+(16) BroadcastExchange
+Input [3]: [business_id#195, state#198, category#223]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=139]
+
+(17) Scan parquet 
+Output [3]: [business_id#226, stars#227, year#233]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PushedFilters: [IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,stars:double>
+
+(18) Filter
+Input [3]: [business_id#226, stars#227, year#233]
+Condition : isnotnull(business_id#226)
+
+(19) Project
+Output [2]: [business_id#226, stars#227]
+Input [3]: [business_id#226, stars#227, year#233]
+
+(20) BroadcastHashJoin
+Left keys [1]: [business_id#195]
+Right keys [1]: [business_id#226]
+Join type: Inner
+Join condition: None
+
+(21) Project
+Output [3]: [state#198, category#223, stars#227]
+Input [5]: [business_id#195, state#198, category#223, business_id#226, stars#227]
+
+(22) HashAggregate
+Input [3]: [state#198, category#223, stars#227]
+Keys [2]: [state#198, category#223]
+Functions [3]: [partial_count(1), partial_avg(stars#227), partial_sum(CASE WHEN (stars#227 = 5.0) THEN 1 ELSE 0 END)]
+Aggregate Attributes [4]: [count#247L, sum#248, count#249L, sum#250L]
+Results [6]: [state#198, category#223, count#251L, sum#252, count#253L, sum#254L]
+
+(23) Exchange
+Input [6]: [state#198, category#223, count#251L, sum#252, count#253L, sum#254L]
+Arguments: hashpartitioning(state#198, category#223, 200), ENSURE_REQUIREMENTS, [plan_id=144]
+
+(24) HashAggregate
+Input [6]: [state#198, category#223, count#251L, sum#252, count#253L, sum#254L]
+Keys [2]: [state#198, category#223]
+Functions [3]: [count(1), avg(stars#227), sum(CASE WHEN (stars#227 = 5.0) THEN 1 ELSE 0 END)]
+Aggregate Attributes [3]: [count(1)#44L, avg(stars#227)#50, sum(CASE WHEN (stars#227 = 5.0) THEN 1 ELSE 0 END)#51L]
+Results [5]: [state#198, category#223, count(1)#44L AS review_count#234L, round(avg(stars#227)#50, 2) AS avg_stars#235, round(((cast(sum(CASE WHEN (stars#227 = 5.0) THEN 1 ELSE 0 END)#51L as decimal(20,0)) * 100.0) / cast(count(1)#44L as decimal(20,0))), 1) AS pct_5_stars#236]
+
+(25) Filter
+Input [5]: [state#198, category#223, review_count#234L, avg_stars#235, pct_5_stars#236]
+Condition : (review_count#234L >= 500)
+
+(26) Sort
+Input [5]: [state#198, category#223, review_count#234L, avg_stars#235, pct_5_stars#236]
+Arguments: [state#198 ASC NULLS FIRST, avg_stars#235 DESC NULLS LAST, review_count#234L DESC NULLS LAST], false, 0
+
+(27) WindowGroupLimit
+Input [5]: [state#198, category#223, review_count#234L, avg_stars#235, pct_5_stars#236]
+Arguments: [state#198], [avg_stars#235 DESC NULLS LAST, review_count#234L DESC NULLS LAST], row_number(), 3, Partial
+
+(28) Exchange
+Input [5]: [state#198, category#223, review_count#234L, avg_stars#235, pct_5_stars#236]
+Arguments: hashpartitioning(state#198, 200), ENSURE_REQUIREMENTS, [plan_id=151]
+
+(29) Sort
+Input [5]: [state#198, category#223, review_count#234L, avg_stars#235, pct_5_stars#236]
+Arguments: [state#198 ASC NULLS FIRST, avg_stars#235 DESC NULLS LAST, review_count#234L DESC NULLS LAST], false, 0
+
+(30) WindowGroupLimit
+Input [5]: [state#198, category#223, review_count#234L, avg_stars#235, pct_5_stars#236]
+Arguments: [state#198], [avg_stars#235 DESC NULLS LAST, review_count#234L DESC NULLS LAST], row_number(), 3, Final
+
+(31) Window
+Input [5]: [state#198, category#223, review_count#234L, avg_stars#235, pct_5_stars#236]
+Arguments: [row_number() windowspecdefinition(state#198, avg_stars#235 DESC NULLS LAST, review_count#234L DESC NULLS LAST, specifiedwindowframe(RowFrame, unboundedpreceding$(), currentrow$())) AS rn#242], [state#198], [avg_stars#235 DESC NULLS LAST, review_count#234L DESC NULLS LAST]
+
+(32) Filter
+Input [6]: [state#198, category#223, review_count#234L, avg_stars#235, pct_5_stars#236, rn#242]
+Condition : (rn#242 <= 3)
+
+(33) Project
+Output [5]: [state#198, category#223, review_count#234L AS ##23L, avg_stars#235, pct_5_stars#236 AS % 5*#24]
+Input [6]: [state#198, category#223, review_count#234L, avg_stars#235, pct_5_stars#236, rn#242]
+
+(34) Exchange
+Input [5]: [state#198, category#223, ##23L, avg_stars#235, % 5*#24]
+Arguments: rangepartitioning(state#198 ASC NULLS FIRST, avg_stars#235 DESC NULLS LAST, ##23L DESC NULLS LAST, 200), ENSURE_REQUIREMENTS, [plan_id=158]
+
+(35) Sort
+Input [5]: [state#198, category#223, ##23L, avg_stars#235, % 5*#24]
+Arguments: [state#198 ASC NULLS FIRST, avg_stars#235 DESC NULLS LAST, ##23L DESC NULLS LAST], true, 0
+
+(36) AdaptiveSparkPlan
+Output [5]: [state#198, category#223, ##23L, avg_stars#235, % 5*#24]
+Arguments: isFinalPlan=false
+
+
+
+[QUERY 2 - SQL] Wall-clock time: 36.857 sec | Total rows: 42
+Row(state='AB', category='Patisserie/Cake Shop', #=808, avg_stars=4.42, % 5*=Decimal('60.6'))
+Row(state='AB', category='Performing Arts', #=513, avg_stars=4.22, % 5*=Decimal('48.5'))
+Row(state='AB', category='Food Trucks', #=1088, avg_stars=4.15, % 5*=Decimal('49.5'))
+Row(state='AZ', category='Landmarks & Historical Buildings', #=610, avg_stars=4.56, % 5*=Decimal('72.1'))
+Row(state='AZ', category='Bed & Breakfast', #=511, avg_stars=4.54, % 5*=Decimal('77.9'))
+Row(state='AZ', category='Turkish', #=503, avg_stars=4.54, % 5*=Decimal('71.8'))
+Row(state='CA', category='Event Photography', #=1195, avg_stars=4.94, % 5*=Decimal('97.9'))
+Row(state='CA', category='Session Photography', #=1184, avg_stars=4.94, % 5*=Decimal('97.9'))
+Row(state='CA', category='Photographers', #=1487, avg_stars=4.93, % 5*=Decimal('97.3'))
+Row(state='DE', category='Middle Eastern', #=522, avg_stars=4.25, % 5*=Decimal('57.3'))
+Row(state='DE', category='Vietnamese', #=1025, avg_stars=4.13, % 5*=Decimal('55.0'))
+Row(state='DE', category='Southern', #=541, avg_stars=4.12, % 5*=Decimal('51.8'))
+Row(state='FL', category='Cheese Shops', #=763, avg_stars=4.61, % 5*=Decimal('78.4'))
+Row(state='FL', category='Dog Walkers', #=585, avg_stars=4.6, % 5*=Decimal('87.4'))
+Row(state='FL', category='Escape Games', #=1064, avg_stars=4.58, % 5*=Decimal('79.9'))
+Row(state='ID', category='Empanadas', #=601, avg_stars=4.74, % 5*=Decimal('79.5'))
+Row(state='ID', category='Argentine', #=529, avg_stars=4.73, % 5*=Decimal('78.4'))
+Row(state='ID', category='Party & Event Planning', #=612, avg_stars=4.52, % 5*=Decimal('80.2'))
+Row(state='IL', category='Bakeries', #=1564, avg_stars=4.06, % 5*=Decimal('57.6'))
+Row(state='IL', category='Cafes', #=1192, avg_stars=4.05, % 5*=Decimal('52.6'))
+Row(state='IL', category='Desserts', #=1328, avg_stars=4.01, % 5*=Decimal('52.7'))
+Row(state='IN', category='Pilates', #=615, avg_stars=4.65, % 5*=Decimal('80.5'))
+Row(state='IN', category='Ethiopian', #=847, avg_stars=4.61, % 5*=Decimal('72.8'))
+Row(state='IN', category='Jewelry Repair', #=544, avg_stars=4.6, % 5*=Decimal('83.1'))
+Row(state='LA', category='Bike tours', #=1315, avg_stars=4.85, % 5*=Decimal('91.5'))
+Row(state='LA', category='Cooking Schools', #=826, avg_stars=4.76, % 5*=Decimal('84.3'))
+Row(state='LA', category='Rafting/Kayaking', #=570, avg_stars=4.76, % 5*=Decimal('89.3'))
+Row(state='MO', category='Botanical Gardens', #=727, avg_stars=4.68, % 5*=Decimal('76.8'))
+Row(state='MO', category='Zoos', #=1511, avg_stars=4.62, % 5*=Decimal('75.9'))
+Row(state='MO', category='Tennis', #=645, avg_stars=4.62, % 5*=Decimal('73.6'))
+Row(state='NJ', category='Botanical Gardens', #=536, avg_stars=4.65, % 5*=Decimal('76.3'))
+Row(state='NJ', category='Religious Organizations', #=606, avg_stars=4.48, % 5*=Decimal('70.3'))
+Row(state='NJ', category='Parks', #=1199, avg_stars=4.3, % 5*=Decimal('60.3'))
+Row(state='NV', category='Home Window Tinting', #=856, avg_stars=4.7, % 5*=Decimal('90.7'))
+Row(state='NV', category='Car Window Tinting', #=662, avg_stars=4.68, % 5*=Decimal('90.3'))
+Row(state='NV', category='Keys & Locksmiths', #=875, avg_stars=4.66, % 5*=Decimal('89.8'))
+Row(state='PA', category='Sugaring', #=810, avg_stars=4.64, % 5*=Decimal('84.9'))
+Row(state='PA', category='Public Markets', #=6169, avg_stars=4.58, % 5*=Decimal('68.3'))
+Row(state='PA', category='Jewelry Repair', #=1132, avg_stars=4.56, % 5*=Decimal('84.6'))
+Row(state='TN', category='Team Building Activities', #=803, avg_stars=4.77, % 5*=Decimal('87.5'))
+Row(state='TN', category='Escape Games', #=605, avg_stars=4.67, % 5*=Decimal('82.0'))
+Row(state='TN', category='Bike Rentals', #=699, avg_stars=4.6, % 5*=Decimal('82.0'))
+
+--- EXPLAIN QUERY 2 (SQL) ---
+== Physical Plan ==
+AdaptiveSparkPlan (36)
++- Sort (35)
+   +- Exchange (34)
+      +- Project (33)
+         +- Filter (32)
+            +- Window (31)
+               +- WindowGroupLimit (30)
+                  +- Sort (29)
+                     +- Exchange (28)
+                        +- WindowGroupLimit (27)
+                           +- Sort (26)
+                              +- Filter (25)
+                                 +- HashAggregate (24)
+                                    +- Exchange (23)
+                                       +- HashAggregate (22)
+                                          +- Project (21)
+                                             +- BroadcastHashJoin Inner BuildLeft (20)
+                                                :- BroadcastExchange (16)
+                                                :  +- Project (15)
+                                                :     +- Filter (14)
+                                                :        +- Generate (13)
+                                                :           +- Project (12)
+                                                :              +- BroadcastHashJoin Inner BuildRight (11)
+                                                :                 :- Filter (2)
+                                                :                 :  +- Scan parquet  (1)
+                                                :                 +- BroadcastExchange (10)
+                                                :                    +- Project (9)
+                                                :                       +- Filter (8)
+                                                :                          +- HashAggregate (7)
+                                                :                             +- Exchange (6)
+                                                :                                +- HashAggregate (5)
+                                                :                                   +- Filter (4)
+                                                :                                      +- Scan parquet  (3)
+                                                +- Project (19)
+                                                   +- Filter (18)
+                                                      +- Scan parquet  (17)
+
+
+(1) Scan parquet 
+Output [3]: [business_id#195, state#198, categories#206]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(categories), IsNotNull(state), IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,state:string,categories:string>
+
+(2) Filter
+Input [3]: [business_id#195, state#198, categories#206]
+Condition : ((isnotnull(categories#206) AND isnotnull(state#198)) AND isnotnull(business_id#195))
+
+(3) Scan parquet 
+Output [2]: [business_id#208, state#211]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(state)]
+ReadSchema: struct<business_id:string,state:string>
+
+(4) Filter
+Input [2]: [business_id#208, state#211]
+Condition : isnotnull(state#211)
+
+(5) HashAggregate
+Input [2]: [business_id#208, state#211]
+Keys [1]: [state#211]
+Functions [1]: [partial_count(business_id#208)]
+Aggregate Attributes [1]: [count#255L]
+Results [2]: [state#211, count#256L]
+
+(6) Exchange
+Input [2]: [state#211, count#256L]
+Arguments: hashpartitioning(state#211, 200), ENSURE_REQUIREMENTS, [plan_id=127]
+
+(7) HashAggregate
+Input [2]: [state#211, count#256L]
+Keys [1]: [state#211]
+Functions [1]: [count(business_id#208)]
+Aggregate Attributes [1]: [count(business_id#208)#43L]
+Results [2]: [state#211, count(business_id#208)#43L AS count(business_id)#221L]
+
+(8) Filter
+Input [2]: [state#211, count(business_id)#221L]
+Condition : (count(business_id)#221L >= 1000)
+
+(9) Project
+Output [1]: [state#211]
+Input [2]: [state#211, count(business_id)#221L]
+
+(10) BroadcastExchange
+Input [1]: [state#211]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=132]
+
+(11) BroadcastHashJoin
+Left keys [1]: [state#198]
+Right keys [1]: [state#211]
+Join type: Inner
+Join condition: None
+
+(12) Project
+Output [3]: [business_id#195, state#198, categories#206]
+Input [4]: [business_id#195, state#198, categories#206, state#211]
+
+(13) Generate
+Input [3]: [business_id#195, state#198, categories#206]
+Arguments: explode(split(categories#206, ,, -1)), [business_id#195, state#198], false, [cat#222]
+
+(14) Filter
+Input [3]: [business_id#195, state#198, cat#222]
+Condition : NOT (trim(cat#222, None) = )
+
+(15) Project
+Output [3]: [business_id#195, state#198, trim(cat#222, None) AS category#223]
+Input [3]: [business_id#195, state#198, cat#222]
+
+(16) BroadcastExchange
+Input [3]: [business_id#195, state#198, category#223]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=139]
+
+(17) Scan parquet 
+Output [3]: [business_id#226, stars#227, year#233]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PushedFilters: [IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,stars:double>
+
+(18) Filter
+Input [3]: [business_id#226, stars#227, year#233]
+Condition : isnotnull(business_id#226)
+
+(19) Project
+Output [2]: [business_id#226, stars#227]
+Input [3]: [business_id#226, stars#227, year#233]
+
+(20) BroadcastHashJoin
+Left keys [1]: [business_id#195]
+Right keys [1]: [business_id#226]
+Join type: Inner
+Join condition: None
+
+(21) Project
+Output [3]: [state#198, category#223, stars#227]
+Input [5]: [business_id#195, state#198, category#223, business_id#226, stars#227]
+
+(22) HashAggregate
+Input [3]: [state#198, category#223, stars#227]
+Keys [2]: [state#198, category#223]
+Functions [3]: [partial_count(1), partial_avg(stars#227), partial_sum(CASE WHEN (stars#227 = 5.0) THEN 1 ELSE 0 END)]
+Aggregate Attributes [4]: [count#247L, sum#248, count#249L, sum#250L]
+Results [6]: [state#198, category#223, count#251L, sum#252, count#253L, sum#254L]
+
+(23) Exchange
+Input [6]: [state#198, category#223, count#251L, sum#252, count#253L, sum#254L]
+Arguments: hashpartitioning(state#198, category#223, 200), ENSURE_REQUIREMENTS, [plan_id=144]
+
+(24) HashAggregate
+Input [6]: [state#198, category#223, count#251L, sum#252, count#253L, sum#254L]
+Keys [2]: [state#198, category#223]
+Functions [3]: [count(1), avg(stars#227), sum(CASE WHEN (stars#227 = 5.0) THEN 1 ELSE 0 END)]
+Aggregate Attributes [3]: [count(1)#44L, avg(stars#227)#50, sum(CASE WHEN (stars#227 = 5.0) THEN 1 ELSE 0 END)#51L]
+Results [5]: [state#198, category#223, count(1)#44L AS review_count#234L, round(avg(stars#227)#50, 2) AS avg_stars#235, round(((cast(sum(CASE WHEN (stars#227 = 5.0) THEN 1 ELSE 0 END)#51L as decimal(20,0)) * 100.0) / cast(count(1)#44L as decimal(20,0))), 1) AS pct_5_stars#236]
+
+(25) Filter
+Input [5]: [state#198, category#223, review_count#234L, avg_stars#235, pct_5_stars#236]
+Condition : (review_count#234L >= 500)
+
+(26) Sort
+Input [5]: [state#198, category#223, review_count#234L, avg_stars#235, pct_5_stars#236]
+Arguments: [state#198 ASC NULLS FIRST, avg_stars#235 DESC NULLS LAST, review_count#234L DESC NULLS LAST], false, 0
+
+(27) WindowGroupLimit
+Input [5]: [state#198, category#223, review_count#234L, avg_stars#235, pct_5_stars#236]
+Arguments: [state#198], [avg_stars#235 DESC NULLS LAST, review_count#234L DESC NULLS LAST], row_number(), 3, Partial
+
+(28) Exchange
+Input [5]: [state#198, category#223, review_count#234L, avg_stars#235, pct_5_stars#236]
+Arguments: hashpartitioning(state#198, 200), ENSURE_REQUIREMENTS, [plan_id=151]
+
+(29) Sort
+Input [5]: [state#198, category#223, review_count#234L, avg_stars#235, pct_5_stars#236]
+Arguments: [state#198 ASC NULLS FIRST, avg_stars#235 DESC NULLS LAST, review_count#234L DESC NULLS LAST], false, 0
+
+(30) WindowGroupLimit
+Input [5]: [state#198, category#223, review_count#234L, avg_stars#235, pct_5_stars#236]
+Arguments: [state#198], [avg_stars#235 DESC NULLS LAST, review_count#234L DESC NULLS LAST], row_number(), 3, Final
+
+(31) Window
+Input [5]: [state#198, category#223, review_count#234L, avg_stars#235, pct_5_stars#236]
+Arguments: [row_number() windowspecdefinition(state#198, avg_stars#235 DESC NULLS LAST, review_count#234L DESC NULLS LAST, specifiedwindowframe(RowFrame, unboundedpreceding$(), currentrow$())) AS rn#242], [state#198], [avg_stars#235 DESC NULLS LAST, review_count#234L DESC NULLS LAST]
+
+(32) Filter
+Input [6]: [state#198, category#223, review_count#234L, avg_stars#235, pct_5_stars#236, rn#242]
+Condition : (rn#242 <= 3)
+
+(33) Project
+Output [5]: [state#198, category#223, review_count#234L AS ##23L, avg_stars#235, pct_5_stars#236 AS % 5*#24]
+Input [6]: [state#198, category#223, review_count#234L, avg_stars#235, pct_5_stars#236, rn#242]
+
+(34) Exchange
+Input [5]: [state#198, category#223, ##23L, avg_stars#235, % 5*#24]
+Arguments: rangepartitioning(state#198 ASC NULLS FIRST, avg_stars#235 DESC NULLS LAST, ##23L DESC NULLS LAST, 200), ENSURE_REQUIREMENTS, [plan_id=158]
+
+(35) Sort
+Input [5]: [state#198, category#223, ##23L, avg_stars#235, % 5*#24]
+Arguments: [state#198 ASC NULLS FIRST, avg_stars#235 DESC NULLS LAST, ##23L DESC NULLS LAST], true, 0
+
+(36) AdaptiveSparkPlan
+Output [5]: [state#198, category#223, ##23L, avg_stars#235, % 5*#24]
+Arguments: isFinalPlan=false
+
+
+
+[QUERY 2 - SQL] Wall-clock time: 36.685 sec | Total rows: 42
+Row(state='AB', category='Patisserie/Cake Shop', #=808, avg_stars=4.42, % 5*=Decimal('60.6'))
+Row(state='AB', category='Performing Arts', #=513, avg_stars=4.22, % 5*=Decimal('48.5'))
+Row(state='AB', category='Food Trucks', #=1088, avg_stars=4.15, % 5*=Decimal('49.5'))
+Row(state='AZ', category='Landmarks & Historical Buildings', #=610, avg_stars=4.56, % 5*=Decimal('72.1'))
+Row(state='AZ', category='Bed & Breakfast', #=511, avg_stars=4.54, % 5*=Decimal('77.9'))
+Row(state='AZ', category='Serbo Croatian', #=503, avg_stars=4.54, % 5*=Decimal('71.8'))
+Row(state='CA', category='Event Photography', #=1195, avg_stars=4.94, % 5*=Decimal('97.9'))
+Row(state='CA', category='Session Photography', #=1184, avg_stars=4.94, % 5*=Decimal('97.9'))
+Row(state='CA', category='Photographers', #=1487, avg_stars=4.93, % 5*=Decimal('97.3'))
+Row(state='DE', category='Middle Eastern', #=522, avg_stars=4.25, % 5*=Decimal('57.3'))
+Row(state='DE', category='Vietnamese', #=1025, avg_stars=4.13, % 5*=Decimal('55.0'))
+Row(state='DE', category='Southern', #=541, avg_stars=4.12, % 5*=Decimal('51.8'))
+Row(state='FL', category='Cheese Shops', #=763, avg_stars=4.61, % 5*=Decimal('78.4'))
+Row(state='FL', category='Dog Walkers', #=585, avg_stars=4.6, % 5*=Decimal('87.4'))
+Row(state='FL', category='Escape Games', #=1064, avg_stars=4.58, % 5*=Decimal('79.9'))
+Row(state='ID', category='Empanadas', #=601, avg_stars=4.74, % 5*=Decimal('79.5'))
+Row(state='ID', category='Argentine', #=529, avg_stars=4.73, % 5*=Decimal('78.4'))
+Row(state='ID', category='Party & Event Planning', #=612, avg_stars=4.52, % 5*=Decimal('80.2'))
+Row(state='IL', category='Bakeries', #=1564, avg_stars=4.06, % 5*=Decimal('57.6'))
+Row(state='IL', category='Cafes', #=1192, avg_stars=4.05, % 5*=Decimal('52.6'))
+Row(state='IL', category='Desserts', #=1328, avg_stars=4.01, % 5*=Decimal('52.7'))
+Row(state='IN', category='Pilates', #=615, avg_stars=4.65, % 5*=Decimal('80.5'))
+Row(state='IN', category='Ethiopian', #=847, avg_stars=4.61, % 5*=Decimal('72.8'))
+Row(state='IN', category='Jewelry Repair', #=544, avg_stars=4.6, % 5*=Decimal('83.1'))
+Row(state='LA', category='Bike tours', #=1315, avg_stars=4.85, % 5*=Decimal('91.5'))
+Row(state='LA', category='Cooking Schools', #=826, avg_stars=4.76, % 5*=Decimal('84.3'))
+Row(state='LA', category='Rafting/Kayaking', #=570, avg_stars=4.76, % 5*=Decimal('89.3'))
+Row(state='MO', category='Botanical Gardens', #=727, avg_stars=4.68, % 5*=Decimal('76.8'))
+Row(state='MO', category='Zoos', #=1511, avg_stars=4.62, % 5*=Decimal('75.9'))
+Row(state='MO', category='Tennis', #=645, avg_stars=4.62, % 5*=Decimal('73.6'))
+Row(state='NJ', category='Botanical Gardens', #=536, avg_stars=4.65, % 5*=Decimal('76.3'))
+Row(state='NJ', category='Religious Organizations', #=606, avg_stars=4.48, % 5*=Decimal('70.3'))
+Row(state='NJ', category='Parks', #=1199, avg_stars=4.3, % 5*=Decimal('60.3'))
+Row(state='NV', category='Home Window Tinting', #=856, avg_stars=4.7, % 5*=Decimal('90.7'))
+Row(state='NV', category='Car Window Tinting', #=662, avg_stars=4.68, % 5*=Decimal('90.3'))
+Row(state='NV', category='Keys & Locksmiths', #=875, avg_stars=4.66, % 5*=Decimal('89.8'))
+Row(state='PA', category='Sugaring', #=810, avg_stars=4.64, % 5*=Decimal('84.9'))
+Row(state='PA', category='Public Markets', #=6169, avg_stars=4.58, % 5*=Decimal('68.3'))
+Row(state='PA', category='Jewelry Repair', #=1132, avg_stars=4.56, % 5*=Decimal('84.6'))
+Row(state='TN', category='Team Building Activities', #=803, avg_stars=4.77, % 5*=Decimal('87.5'))
+Row(state='TN', category='Escape Games', #=605, avg_stars=4.67, % 5*=Decimal('82.0'))
+Row(state='TN', category='Bike Rentals', #=699, avg_stars=4.6, % 5*=Decimal('82.0'))
