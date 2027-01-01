@@ -1,0 +1,26 @@
+# Σύγκριση εκδοχών (α) no_nb και (β) nb
+for mode in no_nb nb; do
+  for run in 1 2 3; do
+    echo "=== Running Query 4: $mode (Run $run) ==="
+    spark-submit \
+      --master spark://$(hostname):7077 \
+      --executor-cores 2 \
+      --executor-memory 3g \
+      --total-executor-cores 4 \
+      query4_z4_2c.py $mode >> results_z4_2c.log
+  done
+done
+
+# Κλιμάκωση πυρήνων στην ταχύτερη εκδοχή (2 executors x 3 GB, cores = 1, 4)
+for cores in 1 4; do
+  total_cores=$((2 * cores))
+  for run in 1 2 3; do
+    echo "=== Scaling Query 4: 2 executors x (${cores} cores, 3g) [Run $run] ==="
+    spark-submit \
+      --master spark://$(hostname):7077 \
+      --executor-cores "$cores" \
+      --executor-memory 3g \
+      --total-executor-cores "$total_cores" \
+      query4_z4.py no_nb >> "results_z4_${cores}c.log"
+  done
+done

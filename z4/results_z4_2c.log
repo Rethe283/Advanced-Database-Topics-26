@@ -1,0 +1,2166 @@
+
+--- EXPLAIN QUERY 4 (NO_NB) - BY POSTAL CODE ---
+== Physical Plan ==
+AdaptiveSparkPlan (25)
++- Sort (24)
+   +- Exchange (23)
+      +- HashAggregate (22)
+         +- Exchange (21)
+            +- HashAggregate (20)
+               +- HashAggregate (19)
+                  +- HashAggregate (18)
+                     +- Project (17)
+                        +- Filter (16)
+                           +- Window (15)
+                              +- WindowGroupLimit (14)
+                                 +- Sort (13)
+                                    +- Exchange (12)
+                                       +- WindowGroupLimit (11)
+                                          +- Sort (10)
+                                             +- Project (9)
+                                                +- BroadcastNestedLoopJoin Inner BuildRight (8)
+                                                   :- Project (3)
+                                                   :  +- Filter (2)
+                                                   :     +- Scan parquet  (1)
+                                                   +- BroadcastExchange (7)
+                                                      +- Project (6)
+                                                         +- Filter (5)
+                                                            +- Scan parquet  (4)
+
+
+(1) Scan parquet 
+Output [8]: [business_id#0, state#3, postal_code#4, latitude#5, longitude#6, stars#7, is_open#9, categories#11]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(state), IsNotNull(is_open), EqualTo(state,PA), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(latitude), IsNotNull(longitude), IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,state:string,postal_code:string,latitude:double,longitude:double,stars:double,is_open:int,categories:string>
+
+(2) Filter
+Input [8]: [business_id#0, state#3, postal_code#4, latitude#5, longitude#6, stars#7, is_open#9, categories#11]
+Condition : ((((((((isnotnull(state#3) AND isnotnull(is_open#9)) AND (state#3 = PA)) AND (is_open#9 = 1)) AND isnotnull(categories#11)) AND isnotnull(latitude#5)) AND isnotnull(longitude#6)) AND array_contains(transform(split(categories#11, ,, -1), lambdafunction(trim(lambda x_1#13, None), lambda x_1#13, false)), Restaurants)) AND isnotnull(business_id#0))
+
+(3) Project
+Output [5]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7]
+Input [8]: [business_id#0, state#3, postal_code#4, latitude#5, longitude#6, stars#7, is_open#9, categories#11]
+
+(4) Scan parquet 
+Output [7]: [business_id#15, state#18, latitude#20, longitude#21, stars#22, is_open#24, categories#26]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(state), IsNotNull(is_open), EqualTo(state,PA), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(latitude), IsNotNull(longitude), IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,state:string,latitude:double,longitude:double,stars:double,is_open:int,categories:string>
+
+(5) Filter
+Input [7]: [business_id#15, state#18, latitude#20, longitude#21, stars#22, is_open#24, categories#26]
+Condition : ((((((((isnotnull(state#18) AND isnotnull(is_open#24)) AND (state#18 = PA)) AND (is_open#24 = 1)) AND isnotnull(categories#26)) AND isnotnull(latitude#20)) AND isnotnull(longitude#21)) AND array_contains(transform(split(categories#26, ,, -1), lambdafunction(trim(lambda x_1#13, None), lambda x_1#13, false)), Restaurants)) AND isnotnull(business_id#15))
+
+(6) Project
+Output [4]: [business_id#15, latitude#20, longitude#21, stars#22]
+Input [7]: [business_id#15, state#18, latitude#20, longitude#21, stars#22, is_open#24, categories#26]
+
+(7) BroadcastExchange
+Input [4]: [business_id#15, latitude#20, longitude#21, stars#22]
+Arguments: IdentityBroadcastMode, [plan_id=61]
+
+(8) BroadcastNestedLoopJoin
+Join type: Inner
+Join condition: NOT (business_id#0 = business_id#15)
+
+(9) Project
+Output [6]: [business_id#0, postal_code#4, stars#7, business_id#15 AS neighbor_id#32, stars#22 AS neighbor_stars#33, (ASIN(SQRT((POWER(SIN((RADIANS((latitude#20 - latitude#5)) / 2.0)), 2.0) + ((COS(RADIANS(latitude#5)) * COS(RADIANS(latitude#20))) * POWER(SIN((RADIANS((longitude#21 - longitude#6)) / 2.0)), 2.0))))) * 12742.0) AS dist_km#34]
+Input [9]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, business_id#15, latitude#20, longitude#21, stars#22]
+
+(10) Sort
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0 ASC NULLS FIRST, dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], false, 0
+
+(11) WindowGroupLimit
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0], [dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], row_number(), 5, Partial
+
+(12) Exchange
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: hashpartitioning(business_id#0, 200), ENSURE_REQUIREMENTS, [plan_id=68]
+
+(13) Sort
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0 ASC NULLS FIRST, dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], false, 0
+
+(14) WindowGroupLimit
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0], [dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], row_number(), 5, Final
+
+(15) Window
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [row_number() windowspecdefinition(business_id#0, dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST, specifiedwindowframe(RowFrame, unboundedpreceding$(), currentrow$())) AS rn#35], [business_id#0], [dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST]
+
+(16) Filter
+Input [7]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34, rn#35]
+Condition : (rn#35 <= 5)
+
+(17) Project
+Output [5]: [business_id#0, postal_code#4, stars#7, neighbor_stars#33, dist_km#34]
+Input [7]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34, rn#35]
+
+(18) HashAggregate
+Input [5]: [business_id#0, postal_code#4, stars#7, neighbor_stars#33, dist_km#34]
+Keys [3]: [business_id#0, postal_code#4, knownfloatingpointnormalized(normalizenanandzero(stars#7)) AS stars#7]
+Functions [2]: [partial_avg(dist_km#34), partial_avg(neighbor_stars#33)]
+Aggregate Attributes [4]: [sum#93, count#94L, sum#95, count#96L]
+Results [7]: [business_id#0, postal_code#4, stars#7, sum#97, count#98L, sum#99, count#100L]
+
+(19) HashAggregate
+Input [7]: [business_id#0, postal_code#4, stars#7, sum#97, count#98L, sum#99, count#100L]
+Keys [3]: [business_id#0, postal_code#4, stars#7]
+Functions [2]: [avg(dist_km#34), avg(neighbor_stars#33)]
+Aggregate Attributes [2]: [avg(dist_km#34)#46, avg(neighbor_stars#33)#47]
+Results [4]: [postal_code#4, stars#7, avg(dist_km#34)#46 AS nb_avg_dist_km#37, avg(neighbor_stars#33)#47 AS nb_avg_stars#38]
+
+(20) HashAggregate
+Input [4]: [postal_code#4, stars#7, nb_avg_dist_km#37, nb_avg_stars#38]
+Keys [1]: [postal_code#4]
+Functions [4]: [partial_count(1), partial_avg(nb_avg_dist_km#37), partial_avg(stars#7), partial_avg(nb_avg_stars#38)]
+Aggregate Attributes [7]: [count#79L, sum#80, count#81L, sum#82, count#83L, sum#84, count#85L]
+Results [8]: [postal_code#4, count#86L, sum#87, count#88L, sum#89, count#90L, sum#91, count#92L]
+
+(21) Exchange
+Input [8]: [postal_code#4, count#86L, sum#87, count#88L, sum#89, count#90L, sum#91, count#92L]
+Arguments: hashpartitioning(postal_code#4, 200), ENSURE_REQUIREMENTS, [plan_id=78]
+
+(22) HashAggregate
+Input [8]: [postal_code#4, count#86L, sum#87, count#88L, sum#89, count#90L, sum#91, count#92L]
+Keys [1]: [postal_code#4]
+Functions [4]: [count(1), avg(nb_avg_dist_km#37), avg(stars#7), avg(nb_avg_stars#38)]
+Aggregate Attributes [4]: [count(1)#57L, avg(nb_avg_dist_km#37)#58, avg(stars#7)#59, avg(nb_avg_stars#38)#60]
+Results [5]: [postal_code#4, count(1)#57L AS ##48L, round(avg(nb_avg_dist_km#37)#58, 3) AS avg_nb_distance_km#49, round(avg(stars#7)#59, 2) AS avg_stars#50, round(avg(nb_avg_stars#38)#60, 2) AS avg_nb_stars#51]
+
+(23) Exchange
+Input [5]: [postal_code#4, ##48L, avg_nb_distance_km#49, avg_stars#50, avg_nb_stars#51]
+Arguments: rangepartitioning(##48L DESC NULLS LAST, postal_code#4 ASC NULLS FIRST, 200), ENSURE_REQUIREMENTS, [plan_id=81]
+
+(24) Sort
+Input [5]: [postal_code#4, ##48L, avg_nb_distance_km#49, avg_stars#50, avg_nb_stars#51]
+Arguments: [##48L DESC NULLS LAST, postal_code#4 ASC NULLS FIRST], true, 0
+
+(25) AdaptiveSparkPlan
+Output [5]: [postal_code#4, ##48L, avg_nb_distance_km#49, avg_stars#50, avg_nb_stars#51]
+Arguments: isFinalPlan=false
+
+
+
+--- EXPLAIN QUERY 4 (NO_NB) - PEARSON ---
+== Physical Plan ==
+AdaptiveSparkPlan (23)
++- HashAggregate (22)
+   +- Exchange (21)
+      +- HashAggregate (20)
+         +- HashAggregate (19)
+            +- HashAggregate (18)
+               +- Project (17)
+                  +- Filter (16)
+                     +- Window (15)
+                        +- WindowGroupLimit (14)
+                           +- Sort (13)
+                              +- Exchange (12)
+                                 +- WindowGroupLimit (11)
+                                    +- Sort (10)
+                                       +- Project (9)
+                                          +- BroadcastNestedLoopJoin Inner BuildRight (8)
+                                             :- Project (3)
+                                             :  +- Filter (2)
+                                             :     +- Scan parquet  (1)
+                                             +- BroadcastExchange (7)
+                                                +- Project (6)
+                                                   +- Filter (5)
+                                                      +- Scan parquet  (4)
+
+
+(1) Scan parquet 
+Output [8]: [business_id#0, state#3, postal_code#4, latitude#5, longitude#6, stars#7, is_open#9, categories#11]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(state), IsNotNull(is_open), EqualTo(state,PA), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(latitude), IsNotNull(longitude), IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,state:string,postal_code:string,latitude:double,longitude:double,stars:double,is_open:int,categories:string>
+
+(2) Filter
+Input [8]: [business_id#0, state#3, postal_code#4, latitude#5, longitude#6, stars#7, is_open#9, categories#11]
+Condition : ((((((((isnotnull(state#3) AND isnotnull(is_open#9)) AND (state#3 = PA)) AND (is_open#9 = 1)) AND isnotnull(categories#11)) AND isnotnull(latitude#5)) AND isnotnull(longitude#6)) AND array_contains(transform(split(categories#11, ,, -1), lambdafunction(trim(lambda x_1#13, None), lambda x_1#13, false)), Restaurants)) AND isnotnull(business_id#0))
+
+(3) Project
+Output [5]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7]
+Input [8]: [business_id#0, state#3, postal_code#4, latitude#5, longitude#6, stars#7, is_open#9, categories#11]
+
+(4) Scan parquet 
+Output [7]: [business_id#15, state#18, latitude#20, longitude#21, stars#22, is_open#24, categories#26]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(state), IsNotNull(is_open), EqualTo(state,PA), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(latitude), IsNotNull(longitude), IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,state:string,latitude:double,longitude:double,stars:double,is_open:int,categories:string>
+
+(5) Filter
+Input [7]: [business_id#15, state#18, latitude#20, longitude#21, stars#22, is_open#24, categories#26]
+Condition : ((((((((isnotnull(state#18) AND isnotnull(is_open#24)) AND (state#18 = PA)) AND (is_open#24 = 1)) AND isnotnull(categories#26)) AND isnotnull(latitude#20)) AND isnotnull(longitude#21)) AND array_contains(transform(split(categories#26, ,, -1), lambdafunction(trim(lambda x_1#13, None), lambda x_1#13, false)), Restaurants)) AND isnotnull(business_id#15))
+
+(6) Project
+Output [4]: [business_id#15, latitude#20, longitude#21, stars#22]
+Input [7]: [business_id#15, state#18, latitude#20, longitude#21, stars#22, is_open#24, categories#26]
+
+(7) BroadcastExchange
+Input [4]: [business_id#15, latitude#20, longitude#21, stars#22]
+Arguments: IdentityBroadcastMode, [plan_id=140]
+
+(8) BroadcastNestedLoopJoin
+Join type: Inner
+Join condition: NOT (business_id#0 = business_id#15)
+
+(9) Project
+Output [6]: [business_id#0, postal_code#4, stars#7, business_id#15 AS neighbor_id#32, stars#22 AS neighbor_stars#33, (ASIN(SQRT((POWER(SIN((RADIANS((latitude#20 - latitude#5)) / 2.0)), 2.0) + ((COS(RADIANS(latitude#5)) * COS(RADIANS(latitude#20))) * POWER(SIN((RADIANS((longitude#21 - longitude#6)) / 2.0)), 2.0))))) * 12742.0) AS dist_km#34]
+Input [9]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, business_id#15, latitude#20, longitude#21, stars#22]
+
+(10) Sort
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0 ASC NULLS FIRST, dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], false, 0
+
+(11) WindowGroupLimit
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0], [dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], row_number(), 5, Partial
+
+(12) Exchange
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: hashpartitioning(business_id#0, 200), ENSURE_REQUIREMENTS, [plan_id=147]
+
+(13) Sort
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0 ASC NULLS FIRST, dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], false, 0
+
+(14) WindowGroupLimit
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0], [dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], row_number(), 5, Final
+
+(15) Window
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [row_number() windowspecdefinition(business_id#0, dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST, specifiedwindowframe(RowFrame, unboundedpreceding$(), currentrow$())) AS rn#35], [business_id#0], [dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST]
+
+(16) Filter
+Input [7]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34, rn#35]
+Condition : (rn#35 <= 5)
+
+(17) Project
+Output [4]: [business_id#0, postal_code#4, stars#7, neighbor_stars#33]
+Input [7]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34, rn#35]
+
+(18) HashAggregate
+Input [4]: [business_id#0, postal_code#4, stars#7, neighbor_stars#33]
+Keys [3]: [business_id#0, postal_code#4, knownfloatingpointnormalized(normalizenanandzero(stars#7)) AS stars#7]
+Functions [1]: [partial_avg(neighbor_stars#33)]
+Aggregate Attributes [2]: [sum#95, count#96L]
+Results [5]: [business_id#0, postal_code#4, stars#7, sum#99, count#100L]
+
+(19) HashAggregate
+Input [5]: [business_id#0, postal_code#4, stars#7, sum#99, count#100L]
+Keys [3]: [business_id#0, postal_code#4, stars#7]
+Functions [1]: [avg(neighbor_stars#33)]
+Aggregate Attributes [1]: [avg(neighbor_stars#33)#47]
+Results [2]: [stars#7, avg(neighbor_stars#33)#47 AS nb_avg_stars#38]
+
+(20) HashAggregate
+Input [2]: [stars#7, nb_avg_stars#38]
+Keys: []
+Functions [1]: [partial_corr(stars#7, nb_avg_stars#38)]
+Aggregate Attributes [6]: [n#101, xAvg#102, yAvg#103, ck#104, xMk#105, yMk#106]
+Results [6]: [n#107, xAvg#108, yAvg#109, ck#110, xMk#111, yMk#112]
+
+(21) Exchange
+Input [6]: [n#107, xAvg#108, yAvg#109, ck#110, xMk#111, yMk#112]
+Arguments: SinglePartition, ENSURE_REQUIREMENTS, [plan_id=157]
+
+(22) HashAggregate
+Input [6]: [n#107, xAvg#108, yAvg#109, ck#110, xMk#111, yMk#112]
+Keys: []
+Functions [1]: [corr(stars#7, nb_avg_stars#38)]
+Aggregate Attributes [1]: [corr(stars#7, nb_avg_stars#38)#74]
+Results [1]: [corr(stars#7, nb_avg_stars#38)#74 AS pearson_r#61]
+
+(23) AdaptiveSparkPlan
+Output [1]: [pearson_r#61]
+Arguments: isFinalPlan=false
+
+
+
+[QUERY 4 - NO_NB] Wall-clock time: 46.813 sec | Postal codes: 226 | Pearson r: 0.298562
+Row(postal_code='19107', #=323, avg_nb_distance_km=0.044, avg_stars=3.76, avg_nb_stars=3.77)
+Row(postal_code='19147', #=260, avg_nb_distance_km=0.079, avg_stars=3.97, avg_nb_stars=3.93)
+Row(postal_code='19104', #=247, avg_nb_distance_km=0.093, avg_stars=3.57, avg_nb_stars=3.6)
+Row(postal_code='19103', #=240, avg_nb_distance_km=0.055, avg_stars=3.81, avg_nb_stars=3.8)
+Row(postal_code='19148', #=181, avg_nb_distance_km=0.128, avg_stars=3.71, avg_nb_stars=3.7)
+Row(postal_code='19106', #=139, avg_nb_distance_km=0.072, avg_stars=3.76, avg_nb_stars=3.73)
+Row(postal_code='19123', #=130, avg_nb_distance_km=0.094, avg_stars=3.78, avg_nb_stars=3.88)
+Row(postal_code='19020', #=119, avg_nb_distance_km=0.356, avg_stars=3.3, avg_nb_stars=3.24)
+Row(postal_code='19406', #=116, avg_nb_distance_km=0.214, avg_stars=3.31, avg_nb_stars=3.28)
+Row(postal_code='19102', #=105, avg_nb_distance_km=0.053, avg_stars=3.56, avg_nb_stars=3.63)
+Row(postal_code='19130', #=105, avg_nb_distance_km=0.12, avg_stars=3.88, avg_nb_stars=3.86)
+Row(postal_code='19145', #=96, avg_nb_distance_km=0.148, avg_stars=3.69, avg_nb_stars=3.71)
+Row(postal_code='19380', #=96, avg_nb_distance_km=0.344, avg_stars=3.61, avg_nb_stars=3.59)
+Row(postal_code='19125', #=95, avg_nb_distance_km=0.146, avg_stars=3.96, avg_nb_stars=3.9)
+Row(postal_code='19146', #=95, avg_nb_distance_km=0.144, avg_stars=3.84, avg_nb_stars=3.9)
+Row(postal_code='18901', #=91, avg_nb_distance_km=0.286, avg_stars=3.63, avg_nb_stars=3.66)
+Row(postal_code='19382', #=91, avg_nb_distance_km=0.441, avg_stars=3.58, avg_nb_stars=3.61)
+Row(postal_code='19063', #=90, avg_nb_distance_km=0.27, avg_stars=3.69, avg_nb_stars=3.66)
+Row(postal_code='19446', #=90, avg_nb_distance_km=0.25, avg_stars=3.63, avg_nb_stars=3.59)
+Row(postal_code='19401', #=88, avg_nb_distance_km=0.231, avg_stars=3.68, avg_nb_stars=3.63)
+
+--- EXPLAIN QUERY 4 (NO_NB) - BY POSTAL CODE ---
+== Physical Plan ==
+AdaptiveSparkPlan (25)
++- Sort (24)
+   +- Exchange (23)
+      +- HashAggregate (22)
+         +- Exchange (21)
+            +- HashAggregate (20)
+               +- HashAggregate (19)
+                  +- HashAggregate (18)
+                     +- Project (17)
+                        +- Filter (16)
+                           +- Window (15)
+                              +- WindowGroupLimit (14)
+                                 +- Sort (13)
+                                    +- Exchange (12)
+                                       +- WindowGroupLimit (11)
+                                          +- Sort (10)
+                                             +- Project (9)
+                                                +- BroadcastNestedLoopJoin Inner BuildRight (8)
+                                                   :- Project (3)
+                                                   :  +- Filter (2)
+                                                   :     +- Scan parquet  (1)
+                                                   +- BroadcastExchange (7)
+                                                      +- Project (6)
+                                                         +- Filter (5)
+                                                            +- Scan parquet  (4)
+
+
+(1) Scan parquet 
+Output [8]: [business_id#0, state#3, postal_code#4, latitude#5, longitude#6, stars#7, is_open#9, categories#11]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(state), IsNotNull(is_open), EqualTo(state,PA), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(latitude), IsNotNull(longitude), IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,state:string,postal_code:string,latitude:double,longitude:double,stars:double,is_open:int,categories:string>
+
+(2) Filter
+Input [8]: [business_id#0, state#3, postal_code#4, latitude#5, longitude#6, stars#7, is_open#9, categories#11]
+Condition : ((((((((isnotnull(state#3) AND isnotnull(is_open#9)) AND (state#3 = PA)) AND (is_open#9 = 1)) AND isnotnull(categories#11)) AND isnotnull(latitude#5)) AND isnotnull(longitude#6)) AND array_contains(transform(split(categories#11, ,, -1), lambdafunction(trim(lambda x_1#13, None), lambda x_1#13, false)), Restaurants)) AND isnotnull(business_id#0))
+
+(3) Project
+Output [5]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7]
+Input [8]: [business_id#0, state#3, postal_code#4, latitude#5, longitude#6, stars#7, is_open#9, categories#11]
+
+(4) Scan parquet 
+Output [7]: [business_id#15, state#18, latitude#20, longitude#21, stars#22, is_open#24, categories#26]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(state), IsNotNull(is_open), EqualTo(state,PA), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(latitude), IsNotNull(longitude), IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,state:string,latitude:double,longitude:double,stars:double,is_open:int,categories:string>
+
+(5) Filter
+Input [7]: [business_id#15, state#18, latitude#20, longitude#21, stars#22, is_open#24, categories#26]
+Condition : ((((((((isnotnull(state#18) AND isnotnull(is_open#24)) AND (state#18 = PA)) AND (is_open#24 = 1)) AND isnotnull(categories#26)) AND isnotnull(latitude#20)) AND isnotnull(longitude#21)) AND array_contains(transform(split(categories#26, ,, -1), lambdafunction(trim(lambda x_1#13, None), lambda x_1#13, false)), Restaurants)) AND isnotnull(business_id#15))
+
+(6) Project
+Output [4]: [business_id#15, latitude#20, longitude#21, stars#22]
+Input [7]: [business_id#15, state#18, latitude#20, longitude#21, stars#22, is_open#24, categories#26]
+
+(7) BroadcastExchange
+Input [4]: [business_id#15, latitude#20, longitude#21, stars#22]
+Arguments: IdentityBroadcastMode, [plan_id=61]
+
+(8) BroadcastNestedLoopJoin
+Join type: Inner
+Join condition: NOT (business_id#0 = business_id#15)
+
+(9) Project
+Output [6]: [business_id#0, postal_code#4, stars#7, business_id#15 AS neighbor_id#32, stars#22 AS neighbor_stars#33, (ASIN(SQRT((POWER(SIN((RADIANS((latitude#20 - latitude#5)) / 2.0)), 2.0) + ((COS(RADIANS(latitude#5)) * COS(RADIANS(latitude#20))) * POWER(SIN((RADIANS((longitude#21 - longitude#6)) / 2.0)), 2.0))))) * 12742.0) AS dist_km#34]
+Input [9]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, business_id#15, latitude#20, longitude#21, stars#22]
+
+(10) Sort
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0 ASC NULLS FIRST, dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], false, 0
+
+(11) WindowGroupLimit
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0], [dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], row_number(), 5, Partial
+
+(12) Exchange
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: hashpartitioning(business_id#0, 200), ENSURE_REQUIREMENTS, [plan_id=68]
+
+(13) Sort
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0 ASC NULLS FIRST, dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], false, 0
+
+(14) WindowGroupLimit
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0], [dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], row_number(), 5, Final
+
+(15) Window
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [row_number() windowspecdefinition(business_id#0, dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST, specifiedwindowframe(RowFrame, unboundedpreceding$(), currentrow$())) AS rn#35], [business_id#0], [dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST]
+
+(16) Filter
+Input [7]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34, rn#35]
+Condition : (rn#35 <= 5)
+
+(17) Project
+Output [5]: [business_id#0, postal_code#4, stars#7, neighbor_stars#33, dist_km#34]
+Input [7]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34, rn#35]
+
+(18) HashAggregate
+Input [5]: [business_id#0, postal_code#4, stars#7, neighbor_stars#33, dist_km#34]
+Keys [3]: [business_id#0, postal_code#4, knownfloatingpointnormalized(normalizenanandzero(stars#7)) AS stars#7]
+Functions [2]: [partial_avg(dist_km#34), partial_avg(neighbor_stars#33)]
+Aggregate Attributes [4]: [sum#93, count#94L, sum#95, count#96L]
+Results [7]: [business_id#0, postal_code#4, stars#7, sum#97, count#98L, sum#99, count#100L]
+
+(19) HashAggregate
+Input [7]: [business_id#0, postal_code#4, stars#7, sum#97, count#98L, sum#99, count#100L]
+Keys [3]: [business_id#0, postal_code#4, stars#7]
+Functions [2]: [avg(dist_km#34), avg(neighbor_stars#33)]
+Aggregate Attributes [2]: [avg(dist_km#34)#46, avg(neighbor_stars#33)#47]
+Results [4]: [postal_code#4, stars#7, avg(dist_km#34)#46 AS nb_avg_dist_km#37, avg(neighbor_stars#33)#47 AS nb_avg_stars#38]
+
+(20) HashAggregate
+Input [4]: [postal_code#4, stars#7, nb_avg_dist_km#37, nb_avg_stars#38]
+Keys [1]: [postal_code#4]
+Functions [4]: [partial_count(1), partial_avg(nb_avg_dist_km#37), partial_avg(stars#7), partial_avg(nb_avg_stars#38)]
+Aggregate Attributes [7]: [count#79L, sum#80, count#81L, sum#82, count#83L, sum#84, count#85L]
+Results [8]: [postal_code#4, count#86L, sum#87, count#88L, sum#89, count#90L, sum#91, count#92L]
+
+(21) Exchange
+Input [8]: [postal_code#4, count#86L, sum#87, count#88L, sum#89, count#90L, sum#91, count#92L]
+Arguments: hashpartitioning(postal_code#4, 200), ENSURE_REQUIREMENTS, [plan_id=78]
+
+(22) HashAggregate
+Input [8]: [postal_code#4, count#86L, sum#87, count#88L, sum#89, count#90L, sum#91, count#92L]
+Keys [1]: [postal_code#4]
+Functions [4]: [count(1), avg(nb_avg_dist_km#37), avg(stars#7), avg(nb_avg_stars#38)]
+Aggregate Attributes [4]: [count(1)#57L, avg(nb_avg_dist_km#37)#58, avg(stars#7)#59, avg(nb_avg_stars#38)#60]
+Results [5]: [postal_code#4, count(1)#57L AS ##48L, round(avg(nb_avg_dist_km#37)#58, 3) AS avg_nb_distance_km#49, round(avg(stars#7)#59, 2) AS avg_stars#50, round(avg(nb_avg_stars#38)#60, 2) AS avg_nb_stars#51]
+
+(23) Exchange
+Input [5]: [postal_code#4, ##48L, avg_nb_distance_km#49, avg_stars#50, avg_nb_stars#51]
+Arguments: rangepartitioning(##48L DESC NULLS LAST, postal_code#4 ASC NULLS FIRST, 200), ENSURE_REQUIREMENTS, [plan_id=81]
+
+(24) Sort
+Input [5]: [postal_code#4, ##48L, avg_nb_distance_km#49, avg_stars#50, avg_nb_stars#51]
+Arguments: [##48L DESC NULLS LAST, postal_code#4 ASC NULLS FIRST], true, 0
+
+(25) AdaptiveSparkPlan
+Output [5]: [postal_code#4, ##48L, avg_nb_distance_km#49, avg_stars#50, avg_nb_stars#51]
+Arguments: isFinalPlan=false
+
+
+
+--- EXPLAIN QUERY 4 (NO_NB) - PEARSON ---
+== Physical Plan ==
+AdaptiveSparkPlan (23)
++- HashAggregate (22)
+   +- Exchange (21)
+      +- HashAggregate (20)
+         +- HashAggregate (19)
+            +- HashAggregate (18)
+               +- Project (17)
+                  +- Filter (16)
+                     +- Window (15)
+                        +- WindowGroupLimit (14)
+                           +- Sort (13)
+                              +- Exchange (12)
+                                 +- WindowGroupLimit (11)
+                                    +- Sort (10)
+                                       +- Project (9)
+                                          +- BroadcastNestedLoopJoin Inner BuildRight (8)
+                                             :- Project (3)
+                                             :  +- Filter (2)
+                                             :     +- Scan parquet  (1)
+                                             +- BroadcastExchange (7)
+                                                +- Project (6)
+                                                   +- Filter (5)
+                                                      +- Scan parquet  (4)
+
+
+(1) Scan parquet 
+Output [8]: [business_id#0, state#3, postal_code#4, latitude#5, longitude#6, stars#7, is_open#9, categories#11]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(state), IsNotNull(is_open), EqualTo(state,PA), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(latitude), IsNotNull(longitude), IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,state:string,postal_code:string,latitude:double,longitude:double,stars:double,is_open:int,categories:string>
+
+(2) Filter
+Input [8]: [business_id#0, state#3, postal_code#4, latitude#5, longitude#6, stars#7, is_open#9, categories#11]
+Condition : ((((((((isnotnull(state#3) AND isnotnull(is_open#9)) AND (state#3 = PA)) AND (is_open#9 = 1)) AND isnotnull(categories#11)) AND isnotnull(latitude#5)) AND isnotnull(longitude#6)) AND array_contains(transform(split(categories#11, ,, -1), lambdafunction(trim(lambda x_1#13, None), lambda x_1#13, false)), Restaurants)) AND isnotnull(business_id#0))
+
+(3) Project
+Output [5]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7]
+Input [8]: [business_id#0, state#3, postal_code#4, latitude#5, longitude#6, stars#7, is_open#9, categories#11]
+
+(4) Scan parquet 
+Output [7]: [business_id#15, state#18, latitude#20, longitude#21, stars#22, is_open#24, categories#26]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(state), IsNotNull(is_open), EqualTo(state,PA), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(latitude), IsNotNull(longitude), IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,state:string,latitude:double,longitude:double,stars:double,is_open:int,categories:string>
+
+(5) Filter
+Input [7]: [business_id#15, state#18, latitude#20, longitude#21, stars#22, is_open#24, categories#26]
+Condition : ((((((((isnotnull(state#18) AND isnotnull(is_open#24)) AND (state#18 = PA)) AND (is_open#24 = 1)) AND isnotnull(categories#26)) AND isnotnull(latitude#20)) AND isnotnull(longitude#21)) AND array_contains(transform(split(categories#26, ,, -1), lambdafunction(trim(lambda x_1#13, None), lambda x_1#13, false)), Restaurants)) AND isnotnull(business_id#15))
+
+(6) Project
+Output [4]: [business_id#15, latitude#20, longitude#21, stars#22]
+Input [7]: [business_id#15, state#18, latitude#20, longitude#21, stars#22, is_open#24, categories#26]
+
+(7) BroadcastExchange
+Input [4]: [business_id#15, latitude#20, longitude#21, stars#22]
+Arguments: IdentityBroadcastMode, [plan_id=140]
+
+(8) BroadcastNestedLoopJoin
+Join type: Inner
+Join condition: NOT (business_id#0 = business_id#15)
+
+(9) Project
+Output [6]: [business_id#0, postal_code#4, stars#7, business_id#15 AS neighbor_id#32, stars#22 AS neighbor_stars#33, (ASIN(SQRT((POWER(SIN((RADIANS((latitude#20 - latitude#5)) / 2.0)), 2.0) + ((COS(RADIANS(latitude#5)) * COS(RADIANS(latitude#20))) * POWER(SIN((RADIANS((longitude#21 - longitude#6)) / 2.0)), 2.0))))) * 12742.0) AS dist_km#34]
+Input [9]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, business_id#15, latitude#20, longitude#21, stars#22]
+
+(10) Sort
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0 ASC NULLS FIRST, dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], false, 0
+
+(11) WindowGroupLimit
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0], [dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], row_number(), 5, Partial
+
+(12) Exchange
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: hashpartitioning(business_id#0, 200), ENSURE_REQUIREMENTS, [plan_id=147]
+
+(13) Sort
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0 ASC NULLS FIRST, dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], false, 0
+
+(14) WindowGroupLimit
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0], [dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], row_number(), 5, Final
+
+(15) Window
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [row_number() windowspecdefinition(business_id#0, dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST, specifiedwindowframe(RowFrame, unboundedpreceding$(), currentrow$())) AS rn#35], [business_id#0], [dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST]
+
+(16) Filter
+Input [7]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34, rn#35]
+Condition : (rn#35 <= 5)
+
+(17) Project
+Output [4]: [business_id#0, postal_code#4, stars#7, neighbor_stars#33]
+Input [7]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34, rn#35]
+
+(18) HashAggregate
+Input [4]: [business_id#0, postal_code#4, stars#7, neighbor_stars#33]
+Keys [3]: [business_id#0, postal_code#4, knownfloatingpointnormalized(normalizenanandzero(stars#7)) AS stars#7]
+Functions [1]: [partial_avg(neighbor_stars#33)]
+Aggregate Attributes [2]: [sum#95, count#96L]
+Results [5]: [business_id#0, postal_code#4, stars#7, sum#99, count#100L]
+
+(19) HashAggregate
+Input [5]: [business_id#0, postal_code#4, stars#7, sum#99, count#100L]
+Keys [3]: [business_id#0, postal_code#4, stars#7]
+Functions [1]: [avg(neighbor_stars#33)]
+Aggregate Attributes [1]: [avg(neighbor_stars#33)#47]
+Results [2]: [stars#7, avg(neighbor_stars#33)#47 AS nb_avg_stars#38]
+
+(20) HashAggregate
+Input [2]: [stars#7, nb_avg_stars#38]
+Keys: []
+Functions [1]: [partial_corr(stars#7, nb_avg_stars#38)]
+Aggregate Attributes [6]: [n#101, xAvg#102, yAvg#103, ck#104, xMk#105, yMk#106]
+Results [6]: [n#107, xAvg#108, yAvg#109, ck#110, xMk#111, yMk#112]
+
+(21) Exchange
+Input [6]: [n#107, xAvg#108, yAvg#109, ck#110, xMk#111, yMk#112]
+Arguments: SinglePartition, ENSURE_REQUIREMENTS, [plan_id=157]
+
+(22) HashAggregate
+Input [6]: [n#107, xAvg#108, yAvg#109, ck#110, xMk#111, yMk#112]
+Keys: []
+Functions [1]: [corr(stars#7, nb_avg_stars#38)]
+Aggregate Attributes [1]: [corr(stars#7, nb_avg_stars#38)#74]
+Results [1]: [corr(stars#7, nb_avg_stars#38)#74 AS pearson_r#61]
+
+(23) AdaptiveSparkPlan
+Output [1]: [pearson_r#61]
+Arguments: isFinalPlan=false
+
+
+
+[QUERY 4 - NO_NB] Wall-clock time: 45.324 sec | Postal codes: 226 | Pearson r: 0.298562
+Row(postal_code='19107', #=323, avg_nb_distance_km=0.044, avg_stars=3.76, avg_nb_stars=3.77)
+Row(postal_code='19147', #=260, avg_nb_distance_km=0.079, avg_stars=3.97, avg_nb_stars=3.93)
+Row(postal_code='19104', #=247, avg_nb_distance_km=0.093, avg_stars=3.57, avg_nb_stars=3.6)
+Row(postal_code='19103', #=240, avg_nb_distance_km=0.055, avg_stars=3.81, avg_nb_stars=3.8)
+Row(postal_code='19148', #=181, avg_nb_distance_km=0.128, avg_stars=3.71, avg_nb_stars=3.7)
+Row(postal_code='19106', #=139, avg_nb_distance_km=0.072, avg_stars=3.76, avg_nb_stars=3.73)
+Row(postal_code='19123', #=130, avg_nb_distance_km=0.094, avg_stars=3.78, avg_nb_stars=3.88)
+Row(postal_code='19020', #=119, avg_nb_distance_km=0.356, avg_stars=3.3, avg_nb_stars=3.24)
+Row(postal_code='19406', #=116, avg_nb_distance_km=0.214, avg_stars=3.31, avg_nb_stars=3.28)
+Row(postal_code='19102', #=105, avg_nb_distance_km=0.053, avg_stars=3.56, avg_nb_stars=3.63)
+Row(postal_code='19130', #=105, avg_nb_distance_km=0.12, avg_stars=3.88, avg_nb_stars=3.86)
+Row(postal_code='19145', #=96, avg_nb_distance_km=0.148, avg_stars=3.69, avg_nb_stars=3.71)
+Row(postal_code='19380', #=96, avg_nb_distance_km=0.344, avg_stars=3.61, avg_nb_stars=3.59)
+Row(postal_code='19125', #=95, avg_nb_distance_km=0.146, avg_stars=3.96, avg_nb_stars=3.9)
+Row(postal_code='19146', #=95, avg_nb_distance_km=0.144, avg_stars=3.84, avg_nb_stars=3.9)
+Row(postal_code='18901', #=91, avg_nb_distance_km=0.286, avg_stars=3.63, avg_nb_stars=3.66)
+Row(postal_code='19382', #=91, avg_nb_distance_km=0.441, avg_stars=3.58, avg_nb_stars=3.61)
+Row(postal_code='19063', #=90, avg_nb_distance_km=0.27, avg_stars=3.69, avg_nb_stars=3.66)
+Row(postal_code='19446', #=90, avg_nb_distance_km=0.25, avg_stars=3.63, avg_nb_stars=3.59)
+Row(postal_code='19401', #=88, avg_nb_distance_km=0.231, avg_stars=3.68, avg_nb_stars=3.63)
+
+--- EXPLAIN QUERY 4 (NO_NB) - BY POSTAL CODE ---
+== Physical Plan ==
+AdaptiveSparkPlan (25)
++- Sort (24)
+   +- Exchange (23)
+      +- HashAggregate (22)
+         +- Exchange (21)
+            +- HashAggregate (20)
+               +- HashAggregate (19)
+                  +- HashAggregate (18)
+                     +- Project (17)
+                        +- Filter (16)
+                           +- Window (15)
+                              +- WindowGroupLimit (14)
+                                 +- Sort (13)
+                                    +- Exchange (12)
+                                       +- WindowGroupLimit (11)
+                                          +- Sort (10)
+                                             +- Project (9)
+                                                +- BroadcastNestedLoopJoin Inner BuildRight (8)
+                                                   :- Project (3)
+                                                   :  +- Filter (2)
+                                                   :     +- Scan parquet  (1)
+                                                   +- BroadcastExchange (7)
+                                                      +- Project (6)
+                                                         +- Filter (5)
+                                                            +- Scan parquet  (4)
+
+
+(1) Scan parquet 
+Output [8]: [business_id#0, state#3, postal_code#4, latitude#5, longitude#6, stars#7, is_open#9, categories#11]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(state), IsNotNull(is_open), EqualTo(state,PA), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(latitude), IsNotNull(longitude), IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,state:string,postal_code:string,latitude:double,longitude:double,stars:double,is_open:int,categories:string>
+
+(2) Filter
+Input [8]: [business_id#0, state#3, postal_code#4, latitude#5, longitude#6, stars#7, is_open#9, categories#11]
+Condition : ((((((((isnotnull(state#3) AND isnotnull(is_open#9)) AND (state#3 = PA)) AND (is_open#9 = 1)) AND isnotnull(categories#11)) AND isnotnull(latitude#5)) AND isnotnull(longitude#6)) AND array_contains(transform(split(categories#11, ,, -1), lambdafunction(trim(lambda x_1#13, None), lambda x_1#13, false)), Restaurants)) AND isnotnull(business_id#0))
+
+(3) Project
+Output [5]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7]
+Input [8]: [business_id#0, state#3, postal_code#4, latitude#5, longitude#6, stars#7, is_open#9, categories#11]
+
+(4) Scan parquet 
+Output [7]: [business_id#15, state#18, latitude#20, longitude#21, stars#22, is_open#24, categories#26]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(state), IsNotNull(is_open), EqualTo(state,PA), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(latitude), IsNotNull(longitude), IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,state:string,latitude:double,longitude:double,stars:double,is_open:int,categories:string>
+
+(5) Filter
+Input [7]: [business_id#15, state#18, latitude#20, longitude#21, stars#22, is_open#24, categories#26]
+Condition : ((((((((isnotnull(state#18) AND isnotnull(is_open#24)) AND (state#18 = PA)) AND (is_open#24 = 1)) AND isnotnull(categories#26)) AND isnotnull(latitude#20)) AND isnotnull(longitude#21)) AND array_contains(transform(split(categories#26, ,, -1), lambdafunction(trim(lambda x_1#13, None), lambda x_1#13, false)), Restaurants)) AND isnotnull(business_id#15))
+
+(6) Project
+Output [4]: [business_id#15, latitude#20, longitude#21, stars#22]
+Input [7]: [business_id#15, state#18, latitude#20, longitude#21, stars#22, is_open#24, categories#26]
+
+(7) BroadcastExchange
+Input [4]: [business_id#15, latitude#20, longitude#21, stars#22]
+Arguments: IdentityBroadcastMode, [plan_id=61]
+
+(8) BroadcastNestedLoopJoin
+Join type: Inner
+Join condition: NOT (business_id#0 = business_id#15)
+
+(9) Project
+Output [6]: [business_id#0, postal_code#4, stars#7, business_id#15 AS neighbor_id#32, stars#22 AS neighbor_stars#33, (ASIN(SQRT((POWER(SIN((RADIANS((latitude#20 - latitude#5)) / 2.0)), 2.0) + ((COS(RADIANS(latitude#5)) * COS(RADIANS(latitude#20))) * POWER(SIN((RADIANS((longitude#21 - longitude#6)) / 2.0)), 2.0))))) * 12742.0) AS dist_km#34]
+Input [9]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, business_id#15, latitude#20, longitude#21, stars#22]
+
+(10) Sort
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0 ASC NULLS FIRST, dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], false, 0
+
+(11) WindowGroupLimit
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0], [dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], row_number(), 5, Partial
+
+(12) Exchange
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: hashpartitioning(business_id#0, 200), ENSURE_REQUIREMENTS, [plan_id=68]
+
+(13) Sort
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0 ASC NULLS FIRST, dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], false, 0
+
+(14) WindowGroupLimit
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0], [dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], row_number(), 5, Final
+
+(15) Window
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [row_number() windowspecdefinition(business_id#0, dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST, specifiedwindowframe(RowFrame, unboundedpreceding$(), currentrow$())) AS rn#35], [business_id#0], [dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST]
+
+(16) Filter
+Input [7]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34, rn#35]
+Condition : (rn#35 <= 5)
+
+(17) Project
+Output [5]: [business_id#0, postal_code#4, stars#7, neighbor_stars#33, dist_km#34]
+Input [7]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34, rn#35]
+
+(18) HashAggregate
+Input [5]: [business_id#0, postal_code#4, stars#7, neighbor_stars#33, dist_km#34]
+Keys [3]: [business_id#0, postal_code#4, knownfloatingpointnormalized(normalizenanandzero(stars#7)) AS stars#7]
+Functions [2]: [partial_avg(dist_km#34), partial_avg(neighbor_stars#33)]
+Aggregate Attributes [4]: [sum#93, count#94L, sum#95, count#96L]
+Results [7]: [business_id#0, postal_code#4, stars#7, sum#97, count#98L, sum#99, count#100L]
+
+(19) HashAggregate
+Input [7]: [business_id#0, postal_code#4, stars#7, sum#97, count#98L, sum#99, count#100L]
+Keys [3]: [business_id#0, postal_code#4, stars#7]
+Functions [2]: [avg(dist_km#34), avg(neighbor_stars#33)]
+Aggregate Attributes [2]: [avg(dist_km#34)#46, avg(neighbor_stars#33)#47]
+Results [4]: [postal_code#4, stars#7, avg(dist_km#34)#46 AS nb_avg_dist_km#37, avg(neighbor_stars#33)#47 AS nb_avg_stars#38]
+
+(20) HashAggregate
+Input [4]: [postal_code#4, stars#7, nb_avg_dist_km#37, nb_avg_stars#38]
+Keys [1]: [postal_code#4]
+Functions [4]: [partial_count(1), partial_avg(nb_avg_dist_km#37), partial_avg(stars#7), partial_avg(nb_avg_stars#38)]
+Aggregate Attributes [7]: [count#79L, sum#80, count#81L, sum#82, count#83L, sum#84, count#85L]
+Results [8]: [postal_code#4, count#86L, sum#87, count#88L, sum#89, count#90L, sum#91, count#92L]
+
+(21) Exchange
+Input [8]: [postal_code#4, count#86L, sum#87, count#88L, sum#89, count#90L, sum#91, count#92L]
+Arguments: hashpartitioning(postal_code#4, 200), ENSURE_REQUIREMENTS, [plan_id=78]
+
+(22) HashAggregate
+Input [8]: [postal_code#4, count#86L, sum#87, count#88L, sum#89, count#90L, sum#91, count#92L]
+Keys [1]: [postal_code#4]
+Functions [4]: [count(1), avg(nb_avg_dist_km#37), avg(stars#7), avg(nb_avg_stars#38)]
+Aggregate Attributes [4]: [count(1)#57L, avg(nb_avg_dist_km#37)#58, avg(stars#7)#59, avg(nb_avg_stars#38)#60]
+Results [5]: [postal_code#4, count(1)#57L AS ##48L, round(avg(nb_avg_dist_km#37)#58, 3) AS avg_nb_distance_km#49, round(avg(stars#7)#59, 2) AS avg_stars#50, round(avg(nb_avg_stars#38)#60, 2) AS avg_nb_stars#51]
+
+(23) Exchange
+Input [5]: [postal_code#4, ##48L, avg_nb_distance_km#49, avg_stars#50, avg_nb_stars#51]
+Arguments: rangepartitioning(##48L DESC NULLS LAST, postal_code#4 ASC NULLS FIRST, 200), ENSURE_REQUIREMENTS, [plan_id=81]
+
+(24) Sort
+Input [5]: [postal_code#4, ##48L, avg_nb_distance_km#49, avg_stars#50, avg_nb_stars#51]
+Arguments: [##48L DESC NULLS LAST, postal_code#4 ASC NULLS FIRST], true, 0
+
+(25) AdaptiveSparkPlan
+Output [5]: [postal_code#4, ##48L, avg_nb_distance_km#49, avg_stars#50, avg_nb_stars#51]
+Arguments: isFinalPlan=false
+
+
+
+--- EXPLAIN QUERY 4 (NO_NB) - PEARSON ---
+== Physical Plan ==
+AdaptiveSparkPlan (23)
++- HashAggregate (22)
+   +- Exchange (21)
+      +- HashAggregate (20)
+         +- HashAggregate (19)
+            +- HashAggregate (18)
+               +- Project (17)
+                  +- Filter (16)
+                     +- Window (15)
+                        +- WindowGroupLimit (14)
+                           +- Sort (13)
+                              +- Exchange (12)
+                                 +- WindowGroupLimit (11)
+                                    +- Sort (10)
+                                       +- Project (9)
+                                          +- BroadcastNestedLoopJoin Inner BuildRight (8)
+                                             :- Project (3)
+                                             :  +- Filter (2)
+                                             :     +- Scan parquet  (1)
+                                             +- BroadcastExchange (7)
+                                                +- Project (6)
+                                                   +- Filter (5)
+                                                      +- Scan parquet  (4)
+
+
+(1) Scan parquet 
+Output [8]: [business_id#0, state#3, postal_code#4, latitude#5, longitude#6, stars#7, is_open#9, categories#11]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(state), IsNotNull(is_open), EqualTo(state,PA), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(latitude), IsNotNull(longitude), IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,state:string,postal_code:string,latitude:double,longitude:double,stars:double,is_open:int,categories:string>
+
+(2) Filter
+Input [8]: [business_id#0, state#3, postal_code#4, latitude#5, longitude#6, stars#7, is_open#9, categories#11]
+Condition : ((((((((isnotnull(state#3) AND isnotnull(is_open#9)) AND (state#3 = PA)) AND (is_open#9 = 1)) AND isnotnull(categories#11)) AND isnotnull(latitude#5)) AND isnotnull(longitude#6)) AND array_contains(transform(split(categories#11, ,, -1), lambdafunction(trim(lambda x_1#13, None), lambda x_1#13, false)), Restaurants)) AND isnotnull(business_id#0))
+
+(3) Project
+Output [5]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7]
+Input [8]: [business_id#0, state#3, postal_code#4, latitude#5, longitude#6, stars#7, is_open#9, categories#11]
+
+(4) Scan parquet 
+Output [7]: [business_id#15, state#18, latitude#20, longitude#21, stars#22, is_open#24, categories#26]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(state), IsNotNull(is_open), EqualTo(state,PA), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(latitude), IsNotNull(longitude), IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,state:string,latitude:double,longitude:double,stars:double,is_open:int,categories:string>
+
+(5) Filter
+Input [7]: [business_id#15, state#18, latitude#20, longitude#21, stars#22, is_open#24, categories#26]
+Condition : ((((((((isnotnull(state#18) AND isnotnull(is_open#24)) AND (state#18 = PA)) AND (is_open#24 = 1)) AND isnotnull(categories#26)) AND isnotnull(latitude#20)) AND isnotnull(longitude#21)) AND array_contains(transform(split(categories#26, ,, -1), lambdafunction(trim(lambda x_1#13, None), lambda x_1#13, false)), Restaurants)) AND isnotnull(business_id#15))
+
+(6) Project
+Output [4]: [business_id#15, latitude#20, longitude#21, stars#22]
+Input [7]: [business_id#15, state#18, latitude#20, longitude#21, stars#22, is_open#24, categories#26]
+
+(7) BroadcastExchange
+Input [4]: [business_id#15, latitude#20, longitude#21, stars#22]
+Arguments: IdentityBroadcastMode, [plan_id=140]
+
+(8) BroadcastNestedLoopJoin
+Join type: Inner
+Join condition: NOT (business_id#0 = business_id#15)
+
+(9) Project
+Output [6]: [business_id#0, postal_code#4, stars#7, business_id#15 AS neighbor_id#32, stars#22 AS neighbor_stars#33, (ASIN(SQRT((POWER(SIN((RADIANS((latitude#20 - latitude#5)) / 2.0)), 2.0) + ((COS(RADIANS(latitude#5)) * COS(RADIANS(latitude#20))) * POWER(SIN((RADIANS((longitude#21 - longitude#6)) / 2.0)), 2.0))))) * 12742.0) AS dist_km#34]
+Input [9]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, business_id#15, latitude#20, longitude#21, stars#22]
+
+(10) Sort
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0 ASC NULLS FIRST, dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], false, 0
+
+(11) WindowGroupLimit
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0], [dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], row_number(), 5, Partial
+
+(12) Exchange
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: hashpartitioning(business_id#0, 200), ENSURE_REQUIREMENTS, [plan_id=147]
+
+(13) Sort
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0 ASC NULLS FIRST, dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], false, 0
+
+(14) WindowGroupLimit
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0], [dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], row_number(), 5, Final
+
+(15) Window
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [row_number() windowspecdefinition(business_id#0, dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST, specifiedwindowframe(RowFrame, unboundedpreceding$(), currentrow$())) AS rn#35], [business_id#0], [dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST]
+
+(16) Filter
+Input [7]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34, rn#35]
+Condition : (rn#35 <= 5)
+
+(17) Project
+Output [4]: [business_id#0, postal_code#4, stars#7, neighbor_stars#33]
+Input [7]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34, rn#35]
+
+(18) HashAggregate
+Input [4]: [business_id#0, postal_code#4, stars#7, neighbor_stars#33]
+Keys [3]: [business_id#0, postal_code#4, knownfloatingpointnormalized(normalizenanandzero(stars#7)) AS stars#7]
+Functions [1]: [partial_avg(neighbor_stars#33)]
+Aggregate Attributes [2]: [sum#95, count#96L]
+Results [5]: [business_id#0, postal_code#4, stars#7, sum#99, count#100L]
+
+(19) HashAggregate
+Input [5]: [business_id#0, postal_code#4, stars#7, sum#99, count#100L]
+Keys [3]: [business_id#0, postal_code#4, stars#7]
+Functions [1]: [avg(neighbor_stars#33)]
+Aggregate Attributes [1]: [avg(neighbor_stars#33)#47]
+Results [2]: [stars#7, avg(neighbor_stars#33)#47 AS nb_avg_stars#38]
+
+(20) HashAggregate
+Input [2]: [stars#7, nb_avg_stars#38]
+Keys: []
+Functions [1]: [partial_corr(stars#7, nb_avg_stars#38)]
+Aggregate Attributes [6]: [n#101, xAvg#102, yAvg#103, ck#104, xMk#105, yMk#106]
+Results [6]: [n#107, xAvg#108, yAvg#109, ck#110, xMk#111, yMk#112]
+
+(21) Exchange
+Input [6]: [n#107, xAvg#108, yAvg#109, ck#110, xMk#111, yMk#112]
+Arguments: SinglePartition, ENSURE_REQUIREMENTS, [plan_id=157]
+
+(22) HashAggregate
+Input [6]: [n#107, xAvg#108, yAvg#109, ck#110, xMk#111, yMk#112]
+Keys: []
+Functions [1]: [corr(stars#7, nb_avg_stars#38)]
+Aggregate Attributes [1]: [corr(stars#7, nb_avg_stars#38)#74]
+Results [1]: [corr(stars#7, nb_avg_stars#38)#74 AS pearson_r#61]
+
+(23) AdaptiveSparkPlan
+Output [1]: [pearson_r#61]
+Arguments: isFinalPlan=false
+
+
+
+[QUERY 4 - NO_NB] Wall-clock time: 44.058 sec | Postal codes: 226 | Pearson r: 0.298562
+Row(postal_code='19107', #=323, avg_nb_distance_km=0.044, avg_stars=3.76, avg_nb_stars=3.77)
+Row(postal_code='19147', #=260, avg_nb_distance_km=0.079, avg_stars=3.97, avg_nb_stars=3.93)
+Row(postal_code='19104', #=247, avg_nb_distance_km=0.093, avg_stars=3.57, avg_nb_stars=3.6)
+Row(postal_code='19103', #=240, avg_nb_distance_km=0.055, avg_stars=3.81, avg_nb_stars=3.8)
+Row(postal_code='19148', #=181, avg_nb_distance_km=0.128, avg_stars=3.71, avg_nb_stars=3.7)
+Row(postal_code='19106', #=139, avg_nb_distance_km=0.072, avg_stars=3.76, avg_nb_stars=3.73)
+Row(postal_code='19123', #=130, avg_nb_distance_km=0.094, avg_stars=3.78, avg_nb_stars=3.88)
+Row(postal_code='19020', #=119, avg_nb_distance_km=0.356, avg_stars=3.3, avg_nb_stars=3.24)
+Row(postal_code='19406', #=116, avg_nb_distance_km=0.214, avg_stars=3.31, avg_nb_stars=3.28)
+Row(postal_code='19102', #=105, avg_nb_distance_km=0.053, avg_stars=3.56, avg_nb_stars=3.63)
+Row(postal_code='19130', #=105, avg_nb_distance_km=0.12, avg_stars=3.88, avg_nb_stars=3.86)
+Row(postal_code='19145', #=96, avg_nb_distance_km=0.148, avg_stars=3.69, avg_nb_stars=3.71)
+Row(postal_code='19380', #=96, avg_nb_distance_km=0.344, avg_stars=3.61, avg_nb_stars=3.59)
+Row(postal_code='19125', #=95, avg_nb_distance_km=0.146, avg_stars=3.96, avg_nb_stars=3.9)
+Row(postal_code='19146', #=95, avg_nb_distance_km=0.144, avg_stars=3.84, avg_nb_stars=3.9)
+Row(postal_code='18901', #=91, avg_nb_distance_km=0.286, avg_stars=3.63, avg_nb_stars=3.66)
+Row(postal_code='19382', #=91, avg_nb_distance_km=0.441, avg_stars=3.58, avg_nb_stars=3.61)
+Row(postal_code='19063', #=90, avg_nb_distance_km=0.27, avg_stars=3.69, avg_nb_stars=3.66)
+Row(postal_code='19446', #=90, avg_nb_distance_km=0.25, avg_stars=3.63, avg_nb_stars=3.59)
+Row(postal_code='19401', #=88, avg_nb_distance_km=0.231, avg_stars=3.68, avg_nb_stars=3.63)
+
+--- EXPLAIN QUERY 4 (NB) - BY POSTAL CODE ---
+== Physical Plan ==
+AdaptiveSparkPlan (34)
++- Sort (33)
+   +- Exchange (32)
+      +- HashAggregate (31)
+         +- Exchange (30)
+            +- HashAggregate (29)
+               +- HashAggregate (28)
+                  +- HashAggregate (27)
+                     +- Project (26)
+                        +- Filter (25)
+                           +- Window (24)
+                              +- WindowGroupLimit (23)
+                                 +- Sort (22)
+                                    +- Exchange (21)
+                                       +- WindowGroupLimit (20)
+                                          +- Sort (19)
+                                             +- Project (18)
+                                                +- Filter (17)
+                                                   +- Generate (16)
+                                                      +- Filter (15)
+                                                         +- SortAggregate (14)
+                                                            +- Sort (13)
+                                                               +- Exchange (12)
+                                                                  +- SortAggregate (11)
+                                                                     +- Sort (10)
+                                                                        +- BroadcastNestedLoopJoin Inner BuildRight (9)
+                                                                           :- Filter (4)
+                                                                           :  +- Project (3)
+                                                                           :     +- Filter (2)
+                                                                           :        +- Scan parquet  (1)
+                                                                           +- BroadcastExchange (8)
+                                                                              +- Project (7)
+                                                                                 +- Filter (6)
+                                                                                    +- Scan parquet  (5)
+
+
+(1) Scan parquet 
+Output [8]: [business_id#0, state#3, postal_code#4, latitude#5, longitude#6, stars#7, is_open#9, categories#11]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(state), IsNotNull(is_open), EqualTo(state,PA), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(latitude), IsNotNull(longitude)]
+ReadSchema: struct<business_id:string,state:string,postal_code:string,latitude:double,longitude:double,stars:double,is_open:int,categories:string>
+
+(2) Filter
+Input [8]: [business_id#0, state#3, postal_code#4, latitude#5, longitude#6, stars#7, is_open#9, categories#11]
+Condition : (((((((isnotnull(state#3) AND isnotnull(is_open#9)) AND (state#3 = PA)) AND (is_open#9 = 1)) AND isnotnull(categories#11)) AND isnotnull(latitude#5)) AND isnotnull(longitude#6)) AND array_contains(transform(split(categories#11, ,, -1), lambdafunction(trim(lambda x_1#13, None), lambda x_1#13, false)), Restaurants))
+
+(3) Project
+Output [6]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, uuid(Some(3018005957138831509)) AS __qid#75]
+Input [8]: [business_id#0, state#3, postal_code#4, latitude#5, longitude#6, stars#7, is_open#9, categories#11]
+
+(4) Filter
+Input [6]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, __qid#75]
+Condition : isnotnull(business_id#0)
+
+(5) Scan parquet 
+Output [8]: [business_id#15, state#18, postal_code#19, latitude#20, longitude#21, stars#22, is_open#24, categories#26]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(state), IsNotNull(is_open), EqualTo(state,PA), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(latitude), IsNotNull(longitude)]
+ReadSchema: struct<business_id:string,state:string,postal_code:string,latitude:double,longitude:double,stars:double,is_open:int,categories:string>
+
+(6) Filter
+Input [8]: [business_id#15, state#18, postal_code#19, latitude#20, longitude#21, stars#22, is_open#24, categories#26]
+Condition : (((((((isnotnull(state#18) AND isnotnull(is_open#24)) AND (state#18 = PA)) AND (is_open#24 = 1)) AND isnotnull(categories#26)) AND isnotnull(latitude#20)) AND isnotnull(longitude#21)) AND array_contains(transform(split(categories#26, ,, -1), lambdafunction(trim(lambda x_1#13, None), lambda x_1#13, false)), Restaurants))
+
+(7) Project
+Output [5]: [business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+Input [8]: [business_id#15, state#18, postal_code#19, latitude#20, longitude#21, stars#22, is_open#24, categories#26]
+
+(8) BroadcastExchange
+Input [5]: [business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+Arguments: IdentityBroadcastMode, [plan_id=84]
+
+(9) BroadcastNestedLoopJoin
+Join type: Inner
+Join condition: None
+
+(10) Sort
+Input [11]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, __qid#75, business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+Arguments: [__qid#75 ASC NULLS FIRST], false, 0
+
+(11) SortAggregate
+Input [11]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, __qid#75, business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+Keys [1]: [__qid#75]
+Functions [6]: [partial_first(business_id#0, false), partial_first(postal_code#4, false), partial_first(latitude#5, false), partial_first(longitude#6, false), partial_first(stars#7, false), partial_min_by(named_struct(business_id, business_id#15, postal_code, postal_code#19, latitude, latitude#20, longitude, longitude#21, stars, stars#22), (ASIN(SQRT((POWER(SIN((RADIANS((latitude#20 - latitude#5)) / 2.0)), 2.0) + ((COS(RADIANS(latitude#5)) * COS(RADIANS(latitude#20))) * POWER(SIN((RADIANS((longitude#21 - longitude#6)) / 2.0)), 2.0))))) * 12742.0), 6, true, 0, 0)]
+Aggregate Attributes [13]: [first#109, valueSet#110, first#111, valueSet#112, first#113, valueSet#114, first#115, valueSet#116, first#117, valueSet#118, values#119, orderings#120, heapIndices#121]
+Results [14]: [__qid#75, first#122, valueSet#123, first#124, valueSet#125, first#126, valueSet#127, first#128, valueSet#129, first#130, valueSet#131, values#132, orderings#133, heapIndices#134]
+
+(12) Exchange
+Input [14]: [__qid#75, first#122, valueSet#123, first#124, valueSet#125, first#126, valueSet#127, first#128, valueSet#129, first#130, valueSet#131, values#132, orderings#133, heapIndices#134]
+Arguments: hashpartitioning(__qid#75, 200), ENSURE_REQUIREMENTS, [plan_id=90]
+
+(13) Sort
+Input [14]: [__qid#75, first#122, valueSet#123, first#124, valueSet#125, first#126, valueSet#127, first#128, valueSet#129, first#130, valueSet#131, values#132, orderings#133, heapIndices#134]
+Arguments: [__qid#75 ASC NULLS FIRST], false, 0
+
+(14) SortAggregate
+Input [14]: [__qid#75, first#122, valueSet#123, first#124, valueSet#125, first#126, valueSet#127, first#128, valueSet#129, first#130, valueSet#131, values#132, orderings#133, heapIndices#134]
+Keys [1]: [__qid#75]
+Functions [6]: [first(business_id#0, false), first(postal_code#4, false), first(latitude#5, false), first(longitude#6, false), first(stars#7, false), min_by(named_struct(business_id, business_id#15, postal_code, postal_code#19, latitude, latitude#20, longitude, longitude#21, stars, stars#22), (ASIN(SQRT((POWER(SIN((RADIANS((latitude#20 - latitude#5)) / 2.0)), 2.0) + ((COS(RADIANS(latitude#5)) * COS(RADIANS(latitude#20))) * POWER(SIN((RADIANS((longitude#21 - longitude#6)) / 2.0)), 2.0))))) * 12742.0), 6, true, 0, 0)]
+Aggregate Attributes [6]: [first(business_id#0)()#78, first(postal_code#4)()#79, first(latitude#5)()#80, first(longitude#6)()#81, first(stars#7)()#82, min_by(named_struct(business_id, business_id#15, postal_code, postal_code#19, latitude, latitude#20, longitude, longitude#21, stars, stars#22), (ASIN(SQRT((POWER(SIN((RADIANS((latitude#20 - latitude#5)) / 2.0)), 2.0) + ((COS(RADIANS(latitude#5)) * COS(RADIANS(latitude#20))) * POWER(SIN((RADIANS((longitude#21 - longitude#6)) / 2.0)), 2.0))))) * 12742.0), 6, true, 0, 0)#76]
+Results [6]: [first(business_id#0)()#78 AS business_id#0, first(postal_code#4)()#79 AS postal_code#4, first(latitude#5)()#80 AS latitude#5, first(longitude#6)()#81 AS longitude#6, first(stars#7)()#82 AS stars#7, min_by(named_struct(business_id, business_id#15, postal_code, postal_code#19, latitude, latitude#20, longitude, longitude#21, stars, stars#22), (ASIN(SQRT((POWER(SIN((RADIANS((latitude#20 - latitude#5)) / 2.0)), 2.0) + ((COS(RADIANS(latitude#5)) * COS(RADIANS(latitude#20))) * POWER(SIN((RADIANS((longitude#21 - longitude#6)) / 2.0)), 2.0))))) * 12742.0), 6, true, 0, 0)#76 AS __nearest_matches__#77]
+
+(15) Filter
+Input [6]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, __nearest_matches__#77]
+Condition : ((size(__nearest_matches__#77, false) > 0) AND isnotnull(__nearest_matches__#77))
+
+(16) Generate
+Input [6]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, __nearest_matches__#77]
+Arguments: inline(__nearest_matches__#77), [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7], false, [business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+
+(17) Filter
+Input [10]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+Condition : (isnotnull(business_id#15) AND NOT (business_id#0 = business_id#15))
+
+(18) Project
+Output [6]: [business_id#0, postal_code#4, stars#7, business_id#15 AS neighbor_id#32, stars#22 AS neighbor_stars#33, (ASIN(SQRT((POWER(SIN((RADIANS((latitude#20 - latitude#5)) / 2.0)), 2.0) + ((COS(RADIANS(latitude#5)) * COS(RADIANS(latitude#20))) * POWER(SIN((RADIANS((longitude#21 - longitude#6)) / 2.0)), 2.0))))) * 12742.0) AS dist_km#34]
+Input [10]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+
+(19) Sort
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0 ASC NULLS FIRST, dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], false, 0
+
+(20) WindowGroupLimit
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0], [dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], row_number(), 5, Partial
+
+(21) Exchange
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: hashpartitioning(business_id#0, 200), ENSURE_REQUIREMENTS, [plan_id=101]
+
+(22) Sort
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0 ASC NULLS FIRST, dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], false, 0
+
+(23) WindowGroupLimit
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0], [dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], row_number(), 5, Final
+
+(24) Window
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [row_number() windowspecdefinition(business_id#0, dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST, specifiedwindowframe(RowFrame, unboundedpreceding$(), currentrow$())) AS rn#35], [business_id#0], [dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST]
+
+(25) Filter
+Input [7]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34, rn#35]
+Condition : (rn#35 <= 5)
+
+(26) Project
+Output [5]: [business_id#0, postal_code#4, stars#7, neighbor_stars#33, dist_km#34]
+Input [7]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34, rn#35]
+
+(27) HashAggregate
+Input [5]: [business_id#0, postal_code#4, stars#7, neighbor_stars#33, dist_km#34]
+Keys [3]: [business_id#0, postal_code#4, knownfloatingpointnormalized(normalizenanandzero(stars#7)) AS stars#7]
+Functions [2]: [partial_avg(dist_km#34), partial_avg(neighbor_stars#33)]
+Aggregate Attributes [4]: [sum#101, count#102L, sum#103, count#104L]
+Results [7]: [business_id#0, postal_code#4, stars#7, sum#105, count#106L, sum#107, count#108L]
+
+(28) HashAggregate
+Input [7]: [business_id#0, postal_code#4, stars#7, sum#105, count#106L, sum#107, count#108L]
+Keys [3]: [business_id#0, postal_code#4, stars#7]
+Functions [2]: [avg(dist_km#34), avg(neighbor_stars#33)]
+Aggregate Attributes [2]: [avg(dist_km#34)#46, avg(neighbor_stars#33)#47]
+Results [4]: [postal_code#4, stars#7, avg(dist_km#34)#46 AS nb_avg_dist_km#37, avg(neighbor_stars#33)#47 AS nb_avg_stars#38]
+
+(29) HashAggregate
+Input [4]: [postal_code#4, stars#7, nb_avg_dist_km#37, nb_avg_stars#38]
+Keys [1]: [postal_code#4]
+Functions [4]: [partial_count(1), partial_avg(nb_avg_dist_km#37), partial_avg(stars#7), partial_avg(nb_avg_stars#38)]
+Aggregate Attributes [7]: [count#87L, sum#88, count#89L, sum#90, count#91L, sum#92, count#93L]
+Results [8]: [postal_code#4, count#94L, sum#95, count#96L, sum#97, count#98L, sum#99, count#100L]
+
+(30) Exchange
+Input [8]: [postal_code#4, count#94L, sum#95, count#96L, sum#97, count#98L, sum#99, count#100L]
+Arguments: hashpartitioning(postal_code#4, 200), ENSURE_REQUIREMENTS, [plan_id=111]
+
+(31) HashAggregate
+Input [8]: [postal_code#4, count#94L, sum#95, count#96L, sum#97, count#98L, sum#99, count#100L]
+Keys [1]: [postal_code#4]
+Functions [4]: [count(1), avg(nb_avg_dist_km#37), avg(stars#7), avg(nb_avg_stars#38)]
+Aggregate Attributes [4]: [count(1)#57L, avg(nb_avg_dist_km#37)#58, avg(stars#7)#59, avg(nb_avg_stars#38)#60]
+Results [5]: [postal_code#4, count(1)#57L AS ##48L, round(avg(nb_avg_dist_km#37)#58, 3) AS avg_nb_distance_km#49, round(avg(stars#7)#59, 2) AS avg_stars#50, round(avg(nb_avg_stars#38)#60, 2) AS avg_nb_stars#51]
+
+(32) Exchange
+Input [5]: [postal_code#4, ##48L, avg_nb_distance_km#49, avg_stars#50, avg_nb_stars#51]
+Arguments: rangepartitioning(##48L DESC NULLS LAST, postal_code#4 ASC NULLS FIRST, 200), ENSURE_REQUIREMENTS, [plan_id=114]
+
+(33) Sort
+Input [5]: [postal_code#4, ##48L, avg_nb_distance_km#49, avg_stars#50, avg_nb_stars#51]
+Arguments: [##48L DESC NULLS LAST, postal_code#4 ASC NULLS FIRST], true, 0
+
+(34) AdaptiveSparkPlan
+Output [5]: [postal_code#4, ##48L, avg_nb_distance_km#49, avg_stars#50, avg_nb_stars#51]
+Arguments: isFinalPlan=false
+
+
+
+--- EXPLAIN QUERY 4 (NB) - PEARSON ---
+== Physical Plan ==
+AdaptiveSparkPlan (32)
++- HashAggregate (31)
+   +- Exchange (30)
+      +- HashAggregate (29)
+         +- HashAggregate (28)
+            +- HashAggregate (27)
+               +- Project (26)
+                  +- Filter (25)
+                     +- Window (24)
+                        +- WindowGroupLimit (23)
+                           +- Sort (22)
+                              +- Exchange (21)
+                                 +- WindowGroupLimit (20)
+                                    +- Sort (19)
+                                       +- Project (18)
+                                          +- Filter (17)
+                                             +- Generate (16)
+                                                +- Filter (15)
+                                                   +- SortAggregate (14)
+                                                      +- Sort (13)
+                                                         +- Exchange (12)
+                                                            +- SortAggregate (11)
+                                                               +- Sort (10)
+                                                                  +- BroadcastNestedLoopJoin Inner BuildRight (9)
+                                                                     :- Filter (4)
+                                                                     :  +- Project (3)
+                                                                     :     +- Filter (2)
+                                                                     :        +- Scan parquet  (1)
+                                                                     +- BroadcastExchange (8)
+                                                                        +- Project (7)
+                                                                           +- Filter (6)
+                                                                              +- Scan parquet  (5)
+
+
+(1) Scan parquet 
+Output [8]: [business_id#0, state#3, postal_code#4, latitude#5, longitude#6, stars#7, is_open#9, categories#11]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(state), IsNotNull(is_open), EqualTo(state,PA), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(latitude), IsNotNull(longitude)]
+ReadSchema: struct<business_id:string,state:string,postal_code:string,latitude:double,longitude:double,stars:double,is_open:int,categories:string>
+
+(2) Filter
+Input [8]: [business_id#0, state#3, postal_code#4, latitude#5, longitude#6, stars#7, is_open#9, categories#11]
+Condition : (((((((isnotnull(state#3) AND isnotnull(is_open#9)) AND (state#3 = PA)) AND (is_open#9 = 1)) AND isnotnull(categories#11)) AND isnotnull(latitude#5)) AND isnotnull(longitude#6)) AND array_contains(transform(split(categories#11, ,, -1), lambdafunction(trim(lambda x_1#13, None), lambda x_1#13, false)), Restaurants))
+
+(3) Project
+Output [6]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, uuid(Some(6034369972917644005)) AS __qid#135]
+Input [8]: [business_id#0, state#3, postal_code#4, latitude#5, longitude#6, stars#7, is_open#9, categories#11]
+
+(4) Filter
+Input [6]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, __qid#135]
+Condition : isnotnull(business_id#0)
+
+(5) Scan parquet 
+Output [8]: [business_id#15, state#18, postal_code#19, latitude#20, longitude#21, stars#22, is_open#24, categories#26]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(state), IsNotNull(is_open), EqualTo(state,PA), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(latitude), IsNotNull(longitude)]
+ReadSchema: struct<business_id:string,state:string,postal_code:string,latitude:double,longitude:double,stars:double,is_open:int,categories:string>
+
+(6) Filter
+Input [8]: [business_id#15, state#18, postal_code#19, latitude#20, longitude#21, stars#22, is_open#24, categories#26]
+Condition : (((((((isnotnull(state#18) AND isnotnull(is_open#24)) AND (state#18 = PA)) AND (is_open#24 = 1)) AND isnotnull(categories#26)) AND isnotnull(latitude#20)) AND isnotnull(longitude#21)) AND array_contains(transform(split(categories#26, ,, -1), lambdafunction(trim(lambda x_1#13, None), lambda x_1#13, false)), Restaurants))
+
+(7) Project
+Output [5]: [business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+Input [8]: [business_id#15, state#18, postal_code#19, latitude#20, longitude#21, stars#22, is_open#24, categories#26]
+
+(8) BroadcastExchange
+Input [5]: [business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+Arguments: IdentityBroadcastMode, [plan_id=196]
+
+(9) BroadcastNestedLoopJoin
+Join type: Inner
+Join condition: None
+
+(10) Sort
+Input [11]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, __qid#135, business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+Arguments: [__qid#135 ASC NULLS FIRST], false, 0
+
+(11) SortAggregate
+Input [11]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, __qid#135, business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+Keys [1]: [__qid#135]
+Functions [6]: [partial_first(business_id#0, false), partial_first(postal_code#4, false), partial_first(latitude#5, false), partial_first(longitude#6, false), partial_first(stars#7, false), partial_min_by(named_struct(business_id, business_id#15, postal_code, postal_code#19, latitude, latitude#20, longitude, longitude#21, stars, stars#22), (ASIN(SQRT((POWER(SIN((RADIANS((latitude#20 - latitude#5)) / 2.0)), 2.0) + ((COS(RADIANS(latitude#5)) * COS(RADIANS(latitude#20))) * POWER(SIN((RADIANS((longitude#21 - longitude#6)) / 2.0)), 2.0))))) * 12742.0), 6, true, 0, 0)]
+Aggregate Attributes [13]: [first#171, valueSet#172, first#173, valueSet#174, first#175, valueSet#176, first#177, valueSet#178, first#179, valueSet#180, values#181, orderings#182, heapIndices#183]
+Results [14]: [__qid#135, first#184, valueSet#185, first#186, valueSet#187, first#188, valueSet#189, first#190, valueSet#191, first#192, valueSet#193, values#194, orderings#195, heapIndices#196]
+
+(12) Exchange
+Input [14]: [__qid#135, first#184, valueSet#185, first#186, valueSet#187, first#188, valueSet#189, first#190, valueSet#191, first#192, valueSet#193, values#194, orderings#195, heapIndices#196]
+Arguments: hashpartitioning(__qid#135, 200), ENSURE_REQUIREMENTS, [plan_id=202]
+
+(13) Sort
+Input [14]: [__qid#135, first#184, valueSet#185, first#186, valueSet#187, first#188, valueSet#189, first#190, valueSet#191, first#192, valueSet#193, values#194, orderings#195, heapIndices#196]
+Arguments: [__qid#135 ASC NULLS FIRST], false, 0
+
+(14) SortAggregate
+Input [14]: [__qid#135, first#184, valueSet#185, first#186, valueSet#187, first#188, valueSet#189, first#190, valueSet#191, first#192, valueSet#193, values#194, orderings#195, heapIndices#196]
+Keys [1]: [__qid#135]
+Functions [6]: [first(business_id#0, false), first(postal_code#4, false), first(latitude#5, false), first(longitude#6, false), first(stars#7, false), min_by(named_struct(business_id, business_id#15, postal_code, postal_code#19, latitude, latitude#20, longitude, longitude#21, stars, stars#22), (ASIN(SQRT((POWER(SIN((RADIANS((latitude#20 - latitude#5)) / 2.0)), 2.0) + ((COS(RADIANS(latitude#5)) * COS(RADIANS(latitude#20))) * POWER(SIN((RADIANS((longitude#21 - longitude#6)) / 2.0)), 2.0))))) * 12742.0), 6, true, 0, 0)]
+Aggregate Attributes [6]: [first(business_id#0)()#138, first(postal_code#4)()#139, first(latitude#5)()#140, first(longitude#6)()#141, first(stars#7)()#142, min_by(named_struct(business_id, business_id#15, postal_code, postal_code#19, latitude, latitude#20, longitude, longitude#21, stars, stars#22), (ASIN(SQRT((POWER(SIN((RADIANS((latitude#20 - latitude#5)) / 2.0)), 2.0) + ((COS(RADIANS(latitude#5)) * COS(RADIANS(latitude#20))) * POWER(SIN((RADIANS((longitude#21 - longitude#6)) / 2.0)), 2.0))))) * 12742.0), 6, true, 0, 0)#136]
+Results [6]: [first(business_id#0)()#138 AS business_id#0, first(postal_code#4)()#139 AS postal_code#4, first(latitude#5)()#140 AS latitude#5, first(longitude#6)()#141 AS longitude#6, first(stars#7)()#142 AS stars#7, min_by(named_struct(business_id, business_id#15, postal_code, postal_code#19, latitude, latitude#20, longitude, longitude#21, stars, stars#22), (ASIN(SQRT((POWER(SIN((RADIANS((latitude#20 - latitude#5)) / 2.0)), 2.0) + ((COS(RADIANS(latitude#5)) * COS(RADIANS(latitude#20))) * POWER(SIN((RADIANS((longitude#21 - longitude#6)) / 2.0)), 2.0))))) * 12742.0), 6, true, 0, 0)#136 AS __nearest_matches__#137]
+
+(15) Filter
+Input [6]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, __nearest_matches__#137]
+Condition : ((size(__nearest_matches__#137, false) > 0) AND isnotnull(__nearest_matches__#137))
+
+(16) Generate
+Input [6]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, __nearest_matches__#137]
+Arguments: inline(__nearest_matches__#137), [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7], false, [business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+
+(17) Filter
+Input [10]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+Condition : (isnotnull(business_id#15) AND NOT (business_id#0 = business_id#15))
+
+(18) Project
+Output [6]: [business_id#0, postal_code#4, stars#7, business_id#15 AS neighbor_id#32, stars#22 AS neighbor_stars#33, (ASIN(SQRT((POWER(SIN((RADIANS((latitude#20 - latitude#5)) / 2.0)), 2.0) + ((COS(RADIANS(latitude#5)) * COS(RADIANS(latitude#20))) * POWER(SIN((RADIANS((longitude#21 - longitude#6)) / 2.0)), 2.0))))) * 12742.0) AS dist_km#34]
+Input [10]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+
+(19) Sort
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0 ASC NULLS FIRST, dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], false, 0
+
+(20) WindowGroupLimit
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0], [dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], row_number(), 5, Partial
+
+(21) Exchange
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: hashpartitioning(business_id#0, 200), ENSURE_REQUIREMENTS, [plan_id=213]
+
+(22) Sort
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0 ASC NULLS FIRST, dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], false, 0
+
+(23) WindowGroupLimit
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0], [dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], row_number(), 5, Final
+
+(24) Window
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [row_number() windowspecdefinition(business_id#0, dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST, specifiedwindowframe(RowFrame, unboundedpreceding$(), currentrow$())) AS rn#35], [business_id#0], [dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST]
+
+(25) Filter
+Input [7]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34, rn#35]
+Condition : (rn#35 <= 5)
+
+(26) Project
+Output [4]: [business_id#0, postal_code#4, stars#7, neighbor_stars#33]
+Input [7]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34, rn#35]
+
+(27) HashAggregate
+Input [4]: [business_id#0, postal_code#4, stars#7, neighbor_stars#33]
+Keys [3]: [business_id#0, postal_code#4, knownfloatingpointnormalized(normalizenanandzero(stars#7)) AS stars#7]
+Functions [1]: [partial_avg(neighbor_stars#33)]
+Aggregate Attributes [2]: [sum#103, count#104L]
+Results [5]: [business_id#0, postal_code#4, stars#7, sum#107, count#108L]
+
+(28) HashAggregate
+Input [5]: [business_id#0, postal_code#4, stars#7, sum#107, count#108L]
+Keys [3]: [business_id#0, postal_code#4, stars#7]
+Functions [1]: [avg(neighbor_stars#33)]
+Aggregate Attributes [1]: [avg(neighbor_stars#33)#47]
+Results [2]: [stars#7, avg(neighbor_stars#33)#47 AS nb_avg_stars#38]
+
+(29) HashAggregate
+Input [2]: [stars#7, nb_avg_stars#38]
+Keys: []
+Functions [1]: [partial_corr(stars#7, nb_avg_stars#38)]
+Aggregate Attributes [6]: [n#143, xAvg#144, yAvg#145, ck#146, xMk#147, yMk#148]
+Results [6]: [n#149, xAvg#150, yAvg#151, ck#152, xMk#153, yMk#154]
+
+(30) Exchange
+Input [6]: [n#149, xAvg#150, yAvg#151, ck#152, xMk#153, yMk#154]
+Arguments: SinglePartition, ENSURE_REQUIREMENTS, [plan_id=223]
+
+(31) HashAggregate
+Input [6]: [n#149, xAvg#150, yAvg#151, ck#152, xMk#153, yMk#154]
+Keys: []
+Functions [1]: [corr(stars#7, nb_avg_stars#38)]
+Aggregate Attributes [1]: [corr(stars#7, nb_avg_stars#38)#74]
+Results [1]: [corr(stars#7, nb_avg_stars#38)#74 AS pearson_r#61]
+
+(32) AdaptiveSparkPlan
+Output [1]: [pearson_r#61]
+Arguments: isFinalPlan=false
+
+
+
+[QUERY 4 - NB] Wall-clock time: 46.501 sec | Postal codes: 226 | Pearson r: 0.298810
+Row(postal_code='19107', #=323, avg_nb_distance_km=0.044, avg_stars=3.76, avg_nb_stars=3.77)
+Row(postal_code='19147', #=260, avg_nb_distance_km=0.079, avg_stars=3.97, avg_nb_stars=3.93)
+Row(postal_code='19104', #=247, avg_nb_distance_km=0.093, avg_stars=3.57, avg_nb_stars=3.6)
+Row(postal_code='19103', #=240, avg_nb_distance_km=0.055, avg_stars=3.81, avg_nb_stars=3.8)
+Row(postal_code='19148', #=181, avg_nb_distance_km=0.128, avg_stars=3.71, avg_nb_stars=3.7)
+Row(postal_code='19106', #=139, avg_nb_distance_km=0.072, avg_stars=3.76, avg_nb_stars=3.75)
+Row(postal_code='19123', #=130, avg_nb_distance_km=0.094, avg_stars=3.78, avg_nb_stars=3.88)
+Row(postal_code='19020', #=119, avg_nb_distance_km=0.356, avg_stars=3.3, avg_nb_stars=3.24)
+Row(postal_code='19406', #=116, avg_nb_distance_km=0.214, avg_stars=3.31, avg_nb_stars=3.28)
+Row(postal_code='19102', #=105, avg_nb_distance_km=0.053, avg_stars=3.56, avg_nb_stars=3.62)
+Row(postal_code='19130', #=105, avg_nb_distance_km=0.12, avg_stars=3.88, avg_nb_stars=3.86)
+Row(postal_code='19145', #=96, avg_nb_distance_km=0.148, avg_stars=3.69, avg_nb_stars=3.71)
+Row(postal_code='19380', #=96, avg_nb_distance_km=0.344, avg_stars=3.61, avg_nb_stars=3.59)
+Row(postal_code='19125', #=95, avg_nb_distance_km=0.146, avg_stars=3.96, avg_nb_stars=3.9)
+Row(postal_code='19146', #=95, avg_nb_distance_km=0.144, avg_stars=3.84, avg_nb_stars=3.9)
+Row(postal_code='18901', #=91, avg_nb_distance_km=0.286, avg_stars=3.63, avg_nb_stars=3.66)
+Row(postal_code='19382', #=91, avg_nb_distance_km=0.441, avg_stars=3.58, avg_nb_stars=3.61)
+Row(postal_code='19063', #=90, avg_nb_distance_km=0.27, avg_stars=3.69, avg_nb_stars=3.66)
+Row(postal_code='19446', #=90, avg_nb_distance_km=0.25, avg_stars=3.63, avg_nb_stars=3.59)
+Row(postal_code='19401', #=88, avg_nb_distance_km=0.231, avg_stars=3.68, avg_nb_stars=3.63)
+
+--- EXPLAIN QUERY 4 (NB) - BY POSTAL CODE ---
+== Physical Plan ==
+AdaptiveSparkPlan (34)
++- Sort (33)
+   +- Exchange (32)
+      +- HashAggregate (31)
+         +- Exchange (30)
+            +- HashAggregate (29)
+               +- HashAggregate (28)
+                  +- HashAggregate (27)
+                     +- Project (26)
+                        +- Filter (25)
+                           +- Window (24)
+                              +- WindowGroupLimit (23)
+                                 +- Sort (22)
+                                    +- Exchange (21)
+                                       +- WindowGroupLimit (20)
+                                          +- Sort (19)
+                                             +- Project (18)
+                                                +- Filter (17)
+                                                   +- Generate (16)
+                                                      +- Filter (15)
+                                                         +- SortAggregate (14)
+                                                            +- Sort (13)
+                                                               +- Exchange (12)
+                                                                  +- SortAggregate (11)
+                                                                     +- Sort (10)
+                                                                        +- BroadcastNestedLoopJoin Inner BuildRight (9)
+                                                                           :- Filter (4)
+                                                                           :  +- Project (3)
+                                                                           :     +- Filter (2)
+                                                                           :        +- Scan parquet  (1)
+                                                                           +- BroadcastExchange (8)
+                                                                              +- Project (7)
+                                                                                 +- Filter (6)
+                                                                                    +- Scan parquet  (5)
+
+
+(1) Scan parquet 
+Output [8]: [business_id#0, state#3, postal_code#4, latitude#5, longitude#6, stars#7, is_open#9, categories#11]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(state), IsNotNull(is_open), EqualTo(state,PA), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(latitude), IsNotNull(longitude)]
+ReadSchema: struct<business_id:string,state:string,postal_code:string,latitude:double,longitude:double,stars:double,is_open:int,categories:string>
+
+(2) Filter
+Input [8]: [business_id#0, state#3, postal_code#4, latitude#5, longitude#6, stars#7, is_open#9, categories#11]
+Condition : (((((((isnotnull(state#3) AND isnotnull(is_open#9)) AND (state#3 = PA)) AND (is_open#9 = 1)) AND isnotnull(categories#11)) AND isnotnull(latitude#5)) AND isnotnull(longitude#6)) AND array_contains(transform(split(categories#11, ,, -1), lambdafunction(trim(lambda x_1#13, None), lambda x_1#13, false)), Restaurants))
+
+(3) Project
+Output [6]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, uuid(Some(-2240170371395099663)) AS __qid#75]
+Input [8]: [business_id#0, state#3, postal_code#4, latitude#5, longitude#6, stars#7, is_open#9, categories#11]
+
+(4) Filter
+Input [6]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, __qid#75]
+Condition : isnotnull(business_id#0)
+
+(5) Scan parquet 
+Output [8]: [business_id#15, state#18, postal_code#19, latitude#20, longitude#21, stars#22, is_open#24, categories#26]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(state), IsNotNull(is_open), EqualTo(state,PA), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(latitude), IsNotNull(longitude)]
+ReadSchema: struct<business_id:string,state:string,postal_code:string,latitude:double,longitude:double,stars:double,is_open:int,categories:string>
+
+(6) Filter
+Input [8]: [business_id#15, state#18, postal_code#19, latitude#20, longitude#21, stars#22, is_open#24, categories#26]
+Condition : (((((((isnotnull(state#18) AND isnotnull(is_open#24)) AND (state#18 = PA)) AND (is_open#24 = 1)) AND isnotnull(categories#26)) AND isnotnull(latitude#20)) AND isnotnull(longitude#21)) AND array_contains(transform(split(categories#26, ,, -1), lambdafunction(trim(lambda x_1#13, None), lambda x_1#13, false)), Restaurants))
+
+(7) Project
+Output [5]: [business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+Input [8]: [business_id#15, state#18, postal_code#19, latitude#20, longitude#21, stars#22, is_open#24, categories#26]
+
+(8) BroadcastExchange
+Input [5]: [business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+Arguments: IdentityBroadcastMode, [plan_id=84]
+
+(9) BroadcastNestedLoopJoin
+Join type: Inner
+Join condition: None
+
+(10) Sort
+Input [11]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, __qid#75, business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+Arguments: [__qid#75 ASC NULLS FIRST], false, 0
+
+(11) SortAggregate
+Input [11]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, __qid#75, business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+Keys [1]: [__qid#75]
+Functions [6]: [partial_first(business_id#0, false), partial_first(postal_code#4, false), partial_first(latitude#5, false), partial_first(longitude#6, false), partial_first(stars#7, false), partial_min_by(named_struct(business_id, business_id#15, postal_code, postal_code#19, latitude, latitude#20, longitude, longitude#21, stars, stars#22), (ASIN(SQRT((POWER(SIN((RADIANS((latitude#20 - latitude#5)) / 2.0)), 2.0) + ((COS(RADIANS(latitude#5)) * COS(RADIANS(latitude#20))) * POWER(SIN((RADIANS((longitude#21 - longitude#6)) / 2.0)), 2.0))))) * 12742.0), 6, true, 0, 0)]
+Aggregate Attributes [13]: [first#109, valueSet#110, first#111, valueSet#112, first#113, valueSet#114, first#115, valueSet#116, first#117, valueSet#118, values#119, orderings#120, heapIndices#121]
+Results [14]: [__qid#75, first#122, valueSet#123, first#124, valueSet#125, first#126, valueSet#127, first#128, valueSet#129, first#130, valueSet#131, values#132, orderings#133, heapIndices#134]
+
+(12) Exchange
+Input [14]: [__qid#75, first#122, valueSet#123, first#124, valueSet#125, first#126, valueSet#127, first#128, valueSet#129, first#130, valueSet#131, values#132, orderings#133, heapIndices#134]
+Arguments: hashpartitioning(__qid#75, 200), ENSURE_REQUIREMENTS, [plan_id=90]
+
+(13) Sort
+Input [14]: [__qid#75, first#122, valueSet#123, first#124, valueSet#125, first#126, valueSet#127, first#128, valueSet#129, first#130, valueSet#131, values#132, orderings#133, heapIndices#134]
+Arguments: [__qid#75 ASC NULLS FIRST], false, 0
+
+(14) SortAggregate
+Input [14]: [__qid#75, first#122, valueSet#123, first#124, valueSet#125, first#126, valueSet#127, first#128, valueSet#129, first#130, valueSet#131, values#132, orderings#133, heapIndices#134]
+Keys [1]: [__qid#75]
+Functions [6]: [first(business_id#0, false), first(postal_code#4, false), first(latitude#5, false), first(longitude#6, false), first(stars#7, false), min_by(named_struct(business_id, business_id#15, postal_code, postal_code#19, latitude, latitude#20, longitude, longitude#21, stars, stars#22), (ASIN(SQRT((POWER(SIN((RADIANS((latitude#20 - latitude#5)) / 2.0)), 2.0) + ((COS(RADIANS(latitude#5)) * COS(RADIANS(latitude#20))) * POWER(SIN((RADIANS((longitude#21 - longitude#6)) / 2.0)), 2.0))))) * 12742.0), 6, true, 0, 0)]
+Aggregate Attributes [6]: [first(business_id#0)()#78, first(postal_code#4)()#79, first(latitude#5)()#80, first(longitude#6)()#81, first(stars#7)()#82, min_by(named_struct(business_id, business_id#15, postal_code, postal_code#19, latitude, latitude#20, longitude, longitude#21, stars, stars#22), (ASIN(SQRT((POWER(SIN((RADIANS((latitude#20 - latitude#5)) / 2.0)), 2.0) + ((COS(RADIANS(latitude#5)) * COS(RADIANS(latitude#20))) * POWER(SIN((RADIANS((longitude#21 - longitude#6)) / 2.0)), 2.0))))) * 12742.0), 6, true, 0, 0)#76]
+Results [6]: [first(business_id#0)()#78 AS business_id#0, first(postal_code#4)()#79 AS postal_code#4, first(latitude#5)()#80 AS latitude#5, first(longitude#6)()#81 AS longitude#6, first(stars#7)()#82 AS stars#7, min_by(named_struct(business_id, business_id#15, postal_code, postal_code#19, latitude, latitude#20, longitude, longitude#21, stars, stars#22), (ASIN(SQRT((POWER(SIN((RADIANS((latitude#20 - latitude#5)) / 2.0)), 2.0) + ((COS(RADIANS(latitude#5)) * COS(RADIANS(latitude#20))) * POWER(SIN((RADIANS((longitude#21 - longitude#6)) / 2.0)), 2.0))))) * 12742.0), 6, true, 0, 0)#76 AS __nearest_matches__#77]
+
+(15) Filter
+Input [6]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, __nearest_matches__#77]
+Condition : ((size(__nearest_matches__#77, false) > 0) AND isnotnull(__nearest_matches__#77))
+
+(16) Generate
+Input [6]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, __nearest_matches__#77]
+Arguments: inline(__nearest_matches__#77), [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7], false, [business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+
+(17) Filter
+Input [10]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+Condition : (isnotnull(business_id#15) AND NOT (business_id#0 = business_id#15))
+
+(18) Project
+Output [6]: [business_id#0, postal_code#4, stars#7, business_id#15 AS neighbor_id#32, stars#22 AS neighbor_stars#33, (ASIN(SQRT((POWER(SIN((RADIANS((latitude#20 - latitude#5)) / 2.0)), 2.0) + ((COS(RADIANS(latitude#5)) * COS(RADIANS(latitude#20))) * POWER(SIN((RADIANS((longitude#21 - longitude#6)) / 2.0)), 2.0))))) * 12742.0) AS dist_km#34]
+Input [10]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+
+(19) Sort
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0 ASC NULLS FIRST, dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], false, 0
+
+(20) WindowGroupLimit
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0], [dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], row_number(), 5, Partial
+
+(21) Exchange
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: hashpartitioning(business_id#0, 200), ENSURE_REQUIREMENTS, [plan_id=101]
+
+(22) Sort
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0 ASC NULLS FIRST, dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], false, 0
+
+(23) WindowGroupLimit
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0], [dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], row_number(), 5, Final
+
+(24) Window
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [row_number() windowspecdefinition(business_id#0, dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST, specifiedwindowframe(RowFrame, unboundedpreceding$(), currentrow$())) AS rn#35], [business_id#0], [dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST]
+
+(25) Filter
+Input [7]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34, rn#35]
+Condition : (rn#35 <= 5)
+
+(26) Project
+Output [5]: [business_id#0, postal_code#4, stars#7, neighbor_stars#33, dist_km#34]
+Input [7]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34, rn#35]
+
+(27) HashAggregate
+Input [5]: [business_id#0, postal_code#4, stars#7, neighbor_stars#33, dist_km#34]
+Keys [3]: [business_id#0, postal_code#4, knownfloatingpointnormalized(normalizenanandzero(stars#7)) AS stars#7]
+Functions [2]: [partial_avg(dist_km#34), partial_avg(neighbor_stars#33)]
+Aggregate Attributes [4]: [sum#101, count#102L, sum#103, count#104L]
+Results [7]: [business_id#0, postal_code#4, stars#7, sum#105, count#106L, sum#107, count#108L]
+
+(28) HashAggregate
+Input [7]: [business_id#0, postal_code#4, stars#7, sum#105, count#106L, sum#107, count#108L]
+Keys [3]: [business_id#0, postal_code#4, stars#7]
+Functions [2]: [avg(dist_km#34), avg(neighbor_stars#33)]
+Aggregate Attributes [2]: [avg(dist_km#34)#46, avg(neighbor_stars#33)#47]
+Results [4]: [postal_code#4, stars#7, avg(dist_km#34)#46 AS nb_avg_dist_km#37, avg(neighbor_stars#33)#47 AS nb_avg_stars#38]
+
+(29) HashAggregate
+Input [4]: [postal_code#4, stars#7, nb_avg_dist_km#37, nb_avg_stars#38]
+Keys [1]: [postal_code#4]
+Functions [4]: [partial_count(1), partial_avg(nb_avg_dist_km#37), partial_avg(stars#7), partial_avg(nb_avg_stars#38)]
+Aggregate Attributes [7]: [count#87L, sum#88, count#89L, sum#90, count#91L, sum#92, count#93L]
+Results [8]: [postal_code#4, count#94L, sum#95, count#96L, sum#97, count#98L, sum#99, count#100L]
+
+(30) Exchange
+Input [8]: [postal_code#4, count#94L, sum#95, count#96L, sum#97, count#98L, sum#99, count#100L]
+Arguments: hashpartitioning(postal_code#4, 200), ENSURE_REQUIREMENTS, [plan_id=111]
+
+(31) HashAggregate
+Input [8]: [postal_code#4, count#94L, sum#95, count#96L, sum#97, count#98L, sum#99, count#100L]
+Keys [1]: [postal_code#4]
+Functions [4]: [count(1), avg(nb_avg_dist_km#37), avg(stars#7), avg(nb_avg_stars#38)]
+Aggregate Attributes [4]: [count(1)#57L, avg(nb_avg_dist_km#37)#58, avg(stars#7)#59, avg(nb_avg_stars#38)#60]
+Results [5]: [postal_code#4, count(1)#57L AS ##48L, round(avg(nb_avg_dist_km#37)#58, 3) AS avg_nb_distance_km#49, round(avg(stars#7)#59, 2) AS avg_stars#50, round(avg(nb_avg_stars#38)#60, 2) AS avg_nb_stars#51]
+
+(32) Exchange
+Input [5]: [postal_code#4, ##48L, avg_nb_distance_km#49, avg_stars#50, avg_nb_stars#51]
+Arguments: rangepartitioning(##48L DESC NULLS LAST, postal_code#4 ASC NULLS FIRST, 200), ENSURE_REQUIREMENTS, [plan_id=114]
+
+(33) Sort
+Input [5]: [postal_code#4, ##48L, avg_nb_distance_km#49, avg_stars#50, avg_nb_stars#51]
+Arguments: [##48L DESC NULLS LAST, postal_code#4 ASC NULLS FIRST], true, 0
+
+(34) AdaptiveSparkPlan
+Output [5]: [postal_code#4, ##48L, avg_nb_distance_km#49, avg_stars#50, avg_nb_stars#51]
+Arguments: isFinalPlan=false
+
+
+
+--- EXPLAIN QUERY 4 (NB) - PEARSON ---
+== Physical Plan ==
+AdaptiveSparkPlan (32)
++- HashAggregate (31)
+   +- Exchange (30)
+      +- HashAggregate (29)
+         +- HashAggregate (28)
+            +- HashAggregate (27)
+               +- Project (26)
+                  +- Filter (25)
+                     +- Window (24)
+                        +- WindowGroupLimit (23)
+                           +- Sort (22)
+                              +- Exchange (21)
+                                 +- WindowGroupLimit (20)
+                                    +- Sort (19)
+                                       +- Project (18)
+                                          +- Filter (17)
+                                             +- Generate (16)
+                                                +- Filter (15)
+                                                   +- SortAggregate (14)
+                                                      +- Sort (13)
+                                                         +- Exchange (12)
+                                                            +- SortAggregate (11)
+                                                               +- Sort (10)
+                                                                  +- BroadcastNestedLoopJoin Inner BuildRight (9)
+                                                                     :- Filter (4)
+                                                                     :  +- Project (3)
+                                                                     :     +- Filter (2)
+                                                                     :        +- Scan parquet  (1)
+                                                                     +- BroadcastExchange (8)
+                                                                        +- Project (7)
+                                                                           +- Filter (6)
+                                                                              +- Scan parquet  (5)
+
+
+(1) Scan parquet 
+Output [8]: [business_id#0, state#3, postal_code#4, latitude#5, longitude#6, stars#7, is_open#9, categories#11]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(state), IsNotNull(is_open), EqualTo(state,PA), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(latitude), IsNotNull(longitude)]
+ReadSchema: struct<business_id:string,state:string,postal_code:string,latitude:double,longitude:double,stars:double,is_open:int,categories:string>
+
+(2) Filter
+Input [8]: [business_id#0, state#3, postal_code#4, latitude#5, longitude#6, stars#7, is_open#9, categories#11]
+Condition : (((((((isnotnull(state#3) AND isnotnull(is_open#9)) AND (state#3 = PA)) AND (is_open#9 = 1)) AND isnotnull(categories#11)) AND isnotnull(latitude#5)) AND isnotnull(longitude#6)) AND array_contains(transform(split(categories#11, ,, -1), lambdafunction(trim(lambda x_1#13, None), lambda x_1#13, false)), Restaurants))
+
+(3) Project
+Output [6]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, uuid(Some(8155090927567784083)) AS __qid#135]
+Input [8]: [business_id#0, state#3, postal_code#4, latitude#5, longitude#6, stars#7, is_open#9, categories#11]
+
+(4) Filter
+Input [6]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, __qid#135]
+Condition : isnotnull(business_id#0)
+
+(5) Scan parquet 
+Output [8]: [business_id#15, state#18, postal_code#19, latitude#20, longitude#21, stars#22, is_open#24, categories#26]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(state), IsNotNull(is_open), EqualTo(state,PA), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(latitude), IsNotNull(longitude)]
+ReadSchema: struct<business_id:string,state:string,postal_code:string,latitude:double,longitude:double,stars:double,is_open:int,categories:string>
+
+(6) Filter
+Input [8]: [business_id#15, state#18, postal_code#19, latitude#20, longitude#21, stars#22, is_open#24, categories#26]
+Condition : (((((((isnotnull(state#18) AND isnotnull(is_open#24)) AND (state#18 = PA)) AND (is_open#24 = 1)) AND isnotnull(categories#26)) AND isnotnull(latitude#20)) AND isnotnull(longitude#21)) AND array_contains(transform(split(categories#26, ,, -1), lambdafunction(trim(lambda x_1#13, None), lambda x_1#13, false)), Restaurants))
+
+(7) Project
+Output [5]: [business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+Input [8]: [business_id#15, state#18, postal_code#19, latitude#20, longitude#21, stars#22, is_open#24, categories#26]
+
+(8) BroadcastExchange
+Input [5]: [business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+Arguments: IdentityBroadcastMode, [plan_id=196]
+
+(9) BroadcastNestedLoopJoin
+Join type: Inner
+Join condition: None
+
+(10) Sort
+Input [11]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, __qid#135, business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+Arguments: [__qid#135 ASC NULLS FIRST], false, 0
+
+(11) SortAggregate
+Input [11]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, __qid#135, business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+Keys [1]: [__qid#135]
+Functions [6]: [partial_first(business_id#0, false), partial_first(postal_code#4, false), partial_first(latitude#5, false), partial_first(longitude#6, false), partial_first(stars#7, false), partial_min_by(named_struct(business_id, business_id#15, postal_code, postal_code#19, latitude, latitude#20, longitude, longitude#21, stars, stars#22), (ASIN(SQRT((POWER(SIN((RADIANS((latitude#20 - latitude#5)) / 2.0)), 2.0) + ((COS(RADIANS(latitude#5)) * COS(RADIANS(latitude#20))) * POWER(SIN((RADIANS((longitude#21 - longitude#6)) / 2.0)), 2.0))))) * 12742.0), 6, true, 0, 0)]
+Aggregate Attributes [13]: [first#171, valueSet#172, first#173, valueSet#174, first#175, valueSet#176, first#177, valueSet#178, first#179, valueSet#180, values#181, orderings#182, heapIndices#183]
+Results [14]: [__qid#135, first#184, valueSet#185, first#186, valueSet#187, first#188, valueSet#189, first#190, valueSet#191, first#192, valueSet#193, values#194, orderings#195, heapIndices#196]
+
+(12) Exchange
+Input [14]: [__qid#135, first#184, valueSet#185, first#186, valueSet#187, first#188, valueSet#189, first#190, valueSet#191, first#192, valueSet#193, values#194, orderings#195, heapIndices#196]
+Arguments: hashpartitioning(__qid#135, 200), ENSURE_REQUIREMENTS, [plan_id=202]
+
+(13) Sort
+Input [14]: [__qid#135, first#184, valueSet#185, first#186, valueSet#187, first#188, valueSet#189, first#190, valueSet#191, first#192, valueSet#193, values#194, orderings#195, heapIndices#196]
+Arguments: [__qid#135 ASC NULLS FIRST], false, 0
+
+(14) SortAggregate
+Input [14]: [__qid#135, first#184, valueSet#185, first#186, valueSet#187, first#188, valueSet#189, first#190, valueSet#191, first#192, valueSet#193, values#194, orderings#195, heapIndices#196]
+Keys [1]: [__qid#135]
+Functions [6]: [first(business_id#0, false), first(postal_code#4, false), first(latitude#5, false), first(longitude#6, false), first(stars#7, false), min_by(named_struct(business_id, business_id#15, postal_code, postal_code#19, latitude, latitude#20, longitude, longitude#21, stars, stars#22), (ASIN(SQRT((POWER(SIN((RADIANS((latitude#20 - latitude#5)) / 2.0)), 2.0) + ((COS(RADIANS(latitude#5)) * COS(RADIANS(latitude#20))) * POWER(SIN((RADIANS((longitude#21 - longitude#6)) / 2.0)), 2.0))))) * 12742.0), 6, true, 0, 0)]
+Aggregate Attributes [6]: [first(business_id#0)()#138, first(postal_code#4)()#139, first(latitude#5)()#140, first(longitude#6)()#141, first(stars#7)()#142, min_by(named_struct(business_id, business_id#15, postal_code, postal_code#19, latitude, latitude#20, longitude, longitude#21, stars, stars#22), (ASIN(SQRT((POWER(SIN((RADIANS((latitude#20 - latitude#5)) / 2.0)), 2.0) + ((COS(RADIANS(latitude#5)) * COS(RADIANS(latitude#20))) * POWER(SIN((RADIANS((longitude#21 - longitude#6)) / 2.0)), 2.0))))) * 12742.0), 6, true, 0, 0)#136]
+Results [6]: [first(business_id#0)()#138 AS business_id#0, first(postal_code#4)()#139 AS postal_code#4, first(latitude#5)()#140 AS latitude#5, first(longitude#6)()#141 AS longitude#6, first(stars#7)()#142 AS stars#7, min_by(named_struct(business_id, business_id#15, postal_code, postal_code#19, latitude, latitude#20, longitude, longitude#21, stars, stars#22), (ASIN(SQRT((POWER(SIN((RADIANS((latitude#20 - latitude#5)) / 2.0)), 2.0) + ((COS(RADIANS(latitude#5)) * COS(RADIANS(latitude#20))) * POWER(SIN((RADIANS((longitude#21 - longitude#6)) / 2.0)), 2.0))))) * 12742.0), 6, true, 0, 0)#136 AS __nearest_matches__#137]
+
+(15) Filter
+Input [6]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, __nearest_matches__#137]
+Condition : ((size(__nearest_matches__#137, false) > 0) AND isnotnull(__nearest_matches__#137))
+
+(16) Generate
+Input [6]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, __nearest_matches__#137]
+Arguments: inline(__nearest_matches__#137), [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7], false, [business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+
+(17) Filter
+Input [10]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+Condition : (isnotnull(business_id#15) AND NOT (business_id#0 = business_id#15))
+
+(18) Project
+Output [6]: [business_id#0, postal_code#4, stars#7, business_id#15 AS neighbor_id#32, stars#22 AS neighbor_stars#33, (ASIN(SQRT((POWER(SIN((RADIANS((latitude#20 - latitude#5)) / 2.0)), 2.0) + ((COS(RADIANS(latitude#5)) * COS(RADIANS(latitude#20))) * POWER(SIN((RADIANS((longitude#21 - longitude#6)) / 2.0)), 2.0))))) * 12742.0) AS dist_km#34]
+Input [10]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+
+(19) Sort
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0 ASC NULLS FIRST, dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], false, 0
+
+(20) WindowGroupLimit
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0], [dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], row_number(), 5, Partial
+
+(21) Exchange
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: hashpartitioning(business_id#0, 200), ENSURE_REQUIREMENTS, [plan_id=213]
+
+(22) Sort
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0 ASC NULLS FIRST, dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], false, 0
+
+(23) WindowGroupLimit
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0], [dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], row_number(), 5, Final
+
+(24) Window
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [row_number() windowspecdefinition(business_id#0, dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST, specifiedwindowframe(RowFrame, unboundedpreceding$(), currentrow$())) AS rn#35], [business_id#0], [dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST]
+
+(25) Filter
+Input [7]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34, rn#35]
+Condition : (rn#35 <= 5)
+
+(26) Project
+Output [4]: [business_id#0, postal_code#4, stars#7, neighbor_stars#33]
+Input [7]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34, rn#35]
+
+(27) HashAggregate
+Input [4]: [business_id#0, postal_code#4, stars#7, neighbor_stars#33]
+Keys [3]: [business_id#0, postal_code#4, knownfloatingpointnormalized(normalizenanandzero(stars#7)) AS stars#7]
+Functions [1]: [partial_avg(neighbor_stars#33)]
+Aggregate Attributes [2]: [sum#103, count#104L]
+Results [5]: [business_id#0, postal_code#4, stars#7, sum#107, count#108L]
+
+(28) HashAggregate
+Input [5]: [business_id#0, postal_code#4, stars#7, sum#107, count#108L]
+Keys [3]: [business_id#0, postal_code#4, stars#7]
+Functions [1]: [avg(neighbor_stars#33)]
+Aggregate Attributes [1]: [avg(neighbor_stars#33)#47]
+Results [2]: [stars#7, avg(neighbor_stars#33)#47 AS nb_avg_stars#38]
+
+(29) HashAggregate
+Input [2]: [stars#7, nb_avg_stars#38]
+Keys: []
+Functions [1]: [partial_corr(stars#7, nb_avg_stars#38)]
+Aggregate Attributes [6]: [n#143, xAvg#144, yAvg#145, ck#146, xMk#147, yMk#148]
+Results [6]: [n#149, xAvg#150, yAvg#151, ck#152, xMk#153, yMk#154]
+
+(30) Exchange
+Input [6]: [n#149, xAvg#150, yAvg#151, ck#152, xMk#153, yMk#154]
+Arguments: SinglePartition, ENSURE_REQUIREMENTS, [plan_id=223]
+
+(31) HashAggregate
+Input [6]: [n#149, xAvg#150, yAvg#151, ck#152, xMk#153, yMk#154]
+Keys: []
+Functions [1]: [corr(stars#7, nb_avg_stars#38)]
+Aggregate Attributes [1]: [corr(stars#7, nb_avg_stars#38)#74]
+Results [1]: [corr(stars#7, nb_avg_stars#38)#74 AS pearson_r#61]
+
+(32) AdaptiveSparkPlan
+Output [1]: [pearson_r#61]
+Arguments: isFinalPlan=false
+
+
+
+[QUERY 4 - NB] Wall-clock time: 47.511 sec | Postal codes: 226 | Pearson r: 0.298810
+Row(postal_code='19107', #=323, avg_nb_distance_km=0.044, avg_stars=3.76, avg_nb_stars=3.77)
+Row(postal_code='19147', #=260, avg_nb_distance_km=0.079, avg_stars=3.97, avg_nb_stars=3.93)
+Row(postal_code='19104', #=247, avg_nb_distance_km=0.093, avg_stars=3.57, avg_nb_stars=3.6)
+Row(postal_code='19103', #=240, avg_nb_distance_km=0.055, avg_stars=3.81, avg_nb_stars=3.8)
+Row(postal_code='19148', #=181, avg_nb_distance_km=0.128, avg_stars=3.71, avg_nb_stars=3.7)
+Row(postal_code='19106', #=139, avg_nb_distance_km=0.072, avg_stars=3.76, avg_nb_stars=3.75)
+Row(postal_code='19123', #=130, avg_nb_distance_km=0.094, avg_stars=3.78, avg_nb_stars=3.88)
+Row(postal_code='19020', #=119, avg_nb_distance_km=0.356, avg_stars=3.3, avg_nb_stars=3.24)
+Row(postal_code='19406', #=116, avg_nb_distance_km=0.214, avg_stars=3.31, avg_nb_stars=3.28)
+Row(postal_code='19102', #=105, avg_nb_distance_km=0.053, avg_stars=3.56, avg_nb_stars=3.62)
+Row(postal_code='19130', #=105, avg_nb_distance_km=0.12, avg_stars=3.88, avg_nb_stars=3.86)
+Row(postal_code='19145', #=96, avg_nb_distance_km=0.148, avg_stars=3.69, avg_nb_stars=3.71)
+Row(postal_code='19380', #=96, avg_nb_distance_km=0.344, avg_stars=3.61, avg_nb_stars=3.59)
+Row(postal_code='19125', #=95, avg_nb_distance_km=0.146, avg_stars=3.96, avg_nb_stars=3.9)
+Row(postal_code='19146', #=95, avg_nb_distance_km=0.144, avg_stars=3.84, avg_nb_stars=3.9)
+Row(postal_code='18901', #=91, avg_nb_distance_km=0.286, avg_stars=3.63, avg_nb_stars=3.66)
+Row(postal_code='19382', #=91, avg_nb_distance_km=0.441, avg_stars=3.58, avg_nb_stars=3.61)
+Row(postal_code='19063', #=90, avg_nb_distance_km=0.27, avg_stars=3.69, avg_nb_stars=3.66)
+Row(postal_code='19446', #=90, avg_nb_distance_km=0.25, avg_stars=3.63, avg_nb_stars=3.59)
+Row(postal_code='19401', #=88, avg_nb_distance_km=0.231, avg_stars=3.68, avg_nb_stars=3.63)
+
+--- EXPLAIN QUERY 4 (NB) - BY POSTAL CODE ---
+== Physical Plan ==
+AdaptiveSparkPlan (34)
++- Sort (33)
+   +- Exchange (32)
+      +- HashAggregate (31)
+         +- Exchange (30)
+            +- HashAggregate (29)
+               +- HashAggregate (28)
+                  +- HashAggregate (27)
+                     +- Project (26)
+                        +- Filter (25)
+                           +- Window (24)
+                              +- WindowGroupLimit (23)
+                                 +- Sort (22)
+                                    +- Exchange (21)
+                                       +- WindowGroupLimit (20)
+                                          +- Sort (19)
+                                             +- Project (18)
+                                                +- Filter (17)
+                                                   +- Generate (16)
+                                                      +- Filter (15)
+                                                         +- SortAggregate (14)
+                                                            +- Sort (13)
+                                                               +- Exchange (12)
+                                                                  +- SortAggregate (11)
+                                                                     +- Sort (10)
+                                                                        +- BroadcastNestedLoopJoin Inner BuildRight (9)
+                                                                           :- Filter (4)
+                                                                           :  +- Project (3)
+                                                                           :     +- Filter (2)
+                                                                           :        +- Scan parquet  (1)
+                                                                           +- BroadcastExchange (8)
+                                                                              +- Project (7)
+                                                                                 +- Filter (6)
+                                                                                    +- Scan parquet  (5)
+
+
+(1) Scan parquet 
+Output [8]: [business_id#0, state#3, postal_code#4, latitude#5, longitude#6, stars#7, is_open#9, categories#11]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(state), IsNotNull(is_open), EqualTo(state,PA), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(latitude), IsNotNull(longitude)]
+ReadSchema: struct<business_id:string,state:string,postal_code:string,latitude:double,longitude:double,stars:double,is_open:int,categories:string>
+
+(2) Filter
+Input [8]: [business_id#0, state#3, postal_code#4, latitude#5, longitude#6, stars#7, is_open#9, categories#11]
+Condition : (((((((isnotnull(state#3) AND isnotnull(is_open#9)) AND (state#3 = PA)) AND (is_open#9 = 1)) AND isnotnull(categories#11)) AND isnotnull(latitude#5)) AND isnotnull(longitude#6)) AND array_contains(transform(split(categories#11, ,, -1), lambdafunction(trim(lambda x_1#13, None), lambda x_1#13, false)), Restaurants))
+
+(3) Project
+Output [6]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, uuid(Some(-5569816657623242873)) AS __qid#75]
+Input [8]: [business_id#0, state#3, postal_code#4, latitude#5, longitude#6, stars#7, is_open#9, categories#11]
+
+(4) Filter
+Input [6]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, __qid#75]
+Condition : isnotnull(business_id#0)
+
+(5) Scan parquet 
+Output [8]: [business_id#15, state#18, postal_code#19, latitude#20, longitude#21, stars#22, is_open#24, categories#26]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(state), IsNotNull(is_open), EqualTo(state,PA), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(latitude), IsNotNull(longitude)]
+ReadSchema: struct<business_id:string,state:string,postal_code:string,latitude:double,longitude:double,stars:double,is_open:int,categories:string>
+
+(6) Filter
+Input [8]: [business_id#15, state#18, postal_code#19, latitude#20, longitude#21, stars#22, is_open#24, categories#26]
+Condition : (((((((isnotnull(state#18) AND isnotnull(is_open#24)) AND (state#18 = PA)) AND (is_open#24 = 1)) AND isnotnull(categories#26)) AND isnotnull(latitude#20)) AND isnotnull(longitude#21)) AND array_contains(transform(split(categories#26, ,, -1), lambdafunction(trim(lambda x_1#13, None), lambda x_1#13, false)), Restaurants))
+
+(7) Project
+Output [5]: [business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+Input [8]: [business_id#15, state#18, postal_code#19, latitude#20, longitude#21, stars#22, is_open#24, categories#26]
+
+(8) BroadcastExchange
+Input [5]: [business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+Arguments: IdentityBroadcastMode, [plan_id=84]
+
+(9) BroadcastNestedLoopJoin
+Join type: Inner
+Join condition: None
+
+(10) Sort
+Input [11]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, __qid#75, business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+Arguments: [__qid#75 ASC NULLS FIRST], false, 0
+
+(11) SortAggregate
+Input [11]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, __qid#75, business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+Keys [1]: [__qid#75]
+Functions [6]: [partial_first(business_id#0, false), partial_first(postal_code#4, false), partial_first(latitude#5, false), partial_first(longitude#6, false), partial_first(stars#7, false), partial_min_by(named_struct(business_id, business_id#15, postal_code, postal_code#19, latitude, latitude#20, longitude, longitude#21, stars, stars#22), (ASIN(SQRT((POWER(SIN((RADIANS((latitude#20 - latitude#5)) / 2.0)), 2.0) + ((COS(RADIANS(latitude#5)) * COS(RADIANS(latitude#20))) * POWER(SIN((RADIANS((longitude#21 - longitude#6)) / 2.0)), 2.0))))) * 12742.0), 6, true, 0, 0)]
+Aggregate Attributes [13]: [first#109, valueSet#110, first#111, valueSet#112, first#113, valueSet#114, first#115, valueSet#116, first#117, valueSet#118, values#119, orderings#120, heapIndices#121]
+Results [14]: [__qid#75, first#122, valueSet#123, first#124, valueSet#125, first#126, valueSet#127, first#128, valueSet#129, first#130, valueSet#131, values#132, orderings#133, heapIndices#134]
+
+(12) Exchange
+Input [14]: [__qid#75, first#122, valueSet#123, first#124, valueSet#125, first#126, valueSet#127, first#128, valueSet#129, first#130, valueSet#131, values#132, orderings#133, heapIndices#134]
+Arguments: hashpartitioning(__qid#75, 200), ENSURE_REQUIREMENTS, [plan_id=90]
+
+(13) Sort
+Input [14]: [__qid#75, first#122, valueSet#123, first#124, valueSet#125, first#126, valueSet#127, first#128, valueSet#129, first#130, valueSet#131, values#132, orderings#133, heapIndices#134]
+Arguments: [__qid#75 ASC NULLS FIRST], false, 0
+
+(14) SortAggregate
+Input [14]: [__qid#75, first#122, valueSet#123, first#124, valueSet#125, first#126, valueSet#127, first#128, valueSet#129, first#130, valueSet#131, values#132, orderings#133, heapIndices#134]
+Keys [1]: [__qid#75]
+Functions [6]: [first(business_id#0, false), first(postal_code#4, false), first(latitude#5, false), first(longitude#6, false), first(stars#7, false), min_by(named_struct(business_id, business_id#15, postal_code, postal_code#19, latitude, latitude#20, longitude, longitude#21, stars, stars#22), (ASIN(SQRT((POWER(SIN((RADIANS((latitude#20 - latitude#5)) / 2.0)), 2.0) + ((COS(RADIANS(latitude#5)) * COS(RADIANS(latitude#20))) * POWER(SIN((RADIANS((longitude#21 - longitude#6)) / 2.0)), 2.0))))) * 12742.0), 6, true, 0, 0)]
+Aggregate Attributes [6]: [first(business_id#0)()#78, first(postal_code#4)()#79, first(latitude#5)()#80, first(longitude#6)()#81, first(stars#7)()#82, min_by(named_struct(business_id, business_id#15, postal_code, postal_code#19, latitude, latitude#20, longitude, longitude#21, stars, stars#22), (ASIN(SQRT((POWER(SIN((RADIANS((latitude#20 - latitude#5)) / 2.0)), 2.0) + ((COS(RADIANS(latitude#5)) * COS(RADIANS(latitude#20))) * POWER(SIN((RADIANS((longitude#21 - longitude#6)) / 2.0)), 2.0))))) * 12742.0), 6, true, 0, 0)#76]
+Results [6]: [first(business_id#0)()#78 AS business_id#0, first(postal_code#4)()#79 AS postal_code#4, first(latitude#5)()#80 AS latitude#5, first(longitude#6)()#81 AS longitude#6, first(stars#7)()#82 AS stars#7, min_by(named_struct(business_id, business_id#15, postal_code, postal_code#19, latitude, latitude#20, longitude, longitude#21, stars, stars#22), (ASIN(SQRT((POWER(SIN((RADIANS((latitude#20 - latitude#5)) / 2.0)), 2.0) + ((COS(RADIANS(latitude#5)) * COS(RADIANS(latitude#20))) * POWER(SIN((RADIANS((longitude#21 - longitude#6)) / 2.0)), 2.0))))) * 12742.0), 6, true, 0, 0)#76 AS __nearest_matches__#77]
+
+(15) Filter
+Input [6]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, __nearest_matches__#77]
+Condition : ((size(__nearest_matches__#77, false) > 0) AND isnotnull(__nearest_matches__#77))
+
+(16) Generate
+Input [6]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, __nearest_matches__#77]
+Arguments: inline(__nearest_matches__#77), [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7], false, [business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+
+(17) Filter
+Input [10]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+Condition : (isnotnull(business_id#15) AND NOT (business_id#0 = business_id#15))
+
+(18) Project
+Output [6]: [business_id#0, postal_code#4, stars#7, business_id#15 AS neighbor_id#32, stars#22 AS neighbor_stars#33, (ASIN(SQRT((POWER(SIN((RADIANS((latitude#20 - latitude#5)) / 2.0)), 2.0) + ((COS(RADIANS(latitude#5)) * COS(RADIANS(latitude#20))) * POWER(SIN((RADIANS((longitude#21 - longitude#6)) / 2.0)), 2.0))))) * 12742.0) AS dist_km#34]
+Input [10]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+
+(19) Sort
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0 ASC NULLS FIRST, dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], false, 0
+
+(20) WindowGroupLimit
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0], [dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], row_number(), 5, Partial
+
+(21) Exchange
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: hashpartitioning(business_id#0, 200), ENSURE_REQUIREMENTS, [plan_id=101]
+
+(22) Sort
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0 ASC NULLS FIRST, dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], false, 0
+
+(23) WindowGroupLimit
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0], [dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], row_number(), 5, Final
+
+(24) Window
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [row_number() windowspecdefinition(business_id#0, dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST, specifiedwindowframe(RowFrame, unboundedpreceding$(), currentrow$())) AS rn#35], [business_id#0], [dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST]
+
+(25) Filter
+Input [7]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34, rn#35]
+Condition : (rn#35 <= 5)
+
+(26) Project
+Output [5]: [business_id#0, postal_code#4, stars#7, neighbor_stars#33, dist_km#34]
+Input [7]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34, rn#35]
+
+(27) HashAggregate
+Input [5]: [business_id#0, postal_code#4, stars#7, neighbor_stars#33, dist_km#34]
+Keys [3]: [business_id#0, postal_code#4, knownfloatingpointnormalized(normalizenanandzero(stars#7)) AS stars#7]
+Functions [2]: [partial_avg(dist_km#34), partial_avg(neighbor_stars#33)]
+Aggregate Attributes [4]: [sum#101, count#102L, sum#103, count#104L]
+Results [7]: [business_id#0, postal_code#4, stars#7, sum#105, count#106L, sum#107, count#108L]
+
+(28) HashAggregate
+Input [7]: [business_id#0, postal_code#4, stars#7, sum#105, count#106L, sum#107, count#108L]
+Keys [3]: [business_id#0, postal_code#4, stars#7]
+Functions [2]: [avg(dist_km#34), avg(neighbor_stars#33)]
+Aggregate Attributes [2]: [avg(dist_km#34)#46, avg(neighbor_stars#33)#47]
+Results [4]: [postal_code#4, stars#7, avg(dist_km#34)#46 AS nb_avg_dist_km#37, avg(neighbor_stars#33)#47 AS nb_avg_stars#38]
+
+(29) HashAggregate
+Input [4]: [postal_code#4, stars#7, nb_avg_dist_km#37, nb_avg_stars#38]
+Keys [1]: [postal_code#4]
+Functions [4]: [partial_count(1), partial_avg(nb_avg_dist_km#37), partial_avg(stars#7), partial_avg(nb_avg_stars#38)]
+Aggregate Attributes [7]: [count#87L, sum#88, count#89L, sum#90, count#91L, sum#92, count#93L]
+Results [8]: [postal_code#4, count#94L, sum#95, count#96L, sum#97, count#98L, sum#99, count#100L]
+
+(30) Exchange
+Input [8]: [postal_code#4, count#94L, sum#95, count#96L, sum#97, count#98L, sum#99, count#100L]
+Arguments: hashpartitioning(postal_code#4, 200), ENSURE_REQUIREMENTS, [plan_id=111]
+
+(31) HashAggregate
+Input [8]: [postal_code#4, count#94L, sum#95, count#96L, sum#97, count#98L, sum#99, count#100L]
+Keys [1]: [postal_code#4]
+Functions [4]: [count(1), avg(nb_avg_dist_km#37), avg(stars#7), avg(nb_avg_stars#38)]
+Aggregate Attributes [4]: [count(1)#57L, avg(nb_avg_dist_km#37)#58, avg(stars#7)#59, avg(nb_avg_stars#38)#60]
+Results [5]: [postal_code#4, count(1)#57L AS ##48L, round(avg(nb_avg_dist_km#37)#58, 3) AS avg_nb_distance_km#49, round(avg(stars#7)#59, 2) AS avg_stars#50, round(avg(nb_avg_stars#38)#60, 2) AS avg_nb_stars#51]
+
+(32) Exchange
+Input [5]: [postal_code#4, ##48L, avg_nb_distance_km#49, avg_stars#50, avg_nb_stars#51]
+Arguments: rangepartitioning(##48L DESC NULLS LAST, postal_code#4 ASC NULLS FIRST, 200), ENSURE_REQUIREMENTS, [plan_id=114]
+
+(33) Sort
+Input [5]: [postal_code#4, ##48L, avg_nb_distance_km#49, avg_stars#50, avg_nb_stars#51]
+Arguments: [##48L DESC NULLS LAST, postal_code#4 ASC NULLS FIRST], true, 0
+
+(34) AdaptiveSparkPlan
+Output [5]: [postal_code#4, ##48L, avg_nb_distance_km#49, avg_stars#50, avg_nb_stars#51]
+Arguments: isFinalPlan=false
+
+
+
+--- EXPLAIN QUERY 4 (NB) - PEARSON ---
+== Physical Plan ==
+AdaptiveSparkPlan (32)
++- HashAggregate (31)
+   +- Exchange (30)
+      +- HashAggregate (29)
+         +- HashAggregate (28)
+            +- HashAggregate (27)
+               +- Project (26)
+                  +- Filter (25)
+                     +- Window (24)
+                        +- WindowGroupLimit (23)
+                           +- Sort (22)
+                              +- Exchange (21)
+                                 +- WindowGroupLimit (20)
+                                    +- Sort (19)
+                                       +- Project (18)
+                                          +- Filter (17)
+                                             +- Generate (16)
+                                                +- Filter (15)
+                                                   +- SortAggregate (14)
+                                                      +- Sort (13)
+                                                         +- Exchange (12)
+                                                            +- SortAggregate (11)
+                                                               +- Sort (10)
+                                                                  +- BroadcastNestedLoopJoin Inner BuildRight (9)
+                                                                     :- Filter (4)
+                                                                     :  +- Project (3)
+                                                                     :     +- Filter (2)
+                                                                     :        +- Scan parquet  (1)
+                                                                     +- BroadcastExchange (8)
+                                                                        +- Project (7)
+                                                                           +- Filter (6)
+                                                                              +- Scan parquet  (5)
+
+
+(1) Scan parquet 
+Output [8]: [business_id#0, state#3, postal_code#4, latitude#5, longitude#6, stars#7, is_open#9, categories#11]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(state), IsNotNull(is_open), EqualTo(state,PA), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(latitude), IsNotNull(longitude)]
+ReadSchema: struct<business_id:string,state:string,postal_code:string,latitude:double,longitude:double,stars:double,is_open:int,categories:string>
+
+(2) Filter
+Input [8]: [business_id#0, state#3, postal_code#4, latitude#5, longitude#6, stars#7, is_open#9, categories#11]
+Condition : (((((((isnotnull(state#3) AND isnotnull(is_open#9)) AND (state#3 = PA)) AND (is_open#9 = 1)) AND isnotnull(categories#11)) AND isnotnull(latitude#5)) AND isnotnull(longitude#6)) AND array_contains(transform(split(categories#11, ,, -1), lambdafunction(trim(lambda x_1#13, None), lambda x_1#13, false)), Restaurants))
+
+(3) Project
+Output [6]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, uuid(Some(5793889509022606008)) AS __qid#135]
+Input [8]: [business_id#0, state#3, postal_code#4, latitude#5, longitude#6, stars#7, is_open#9, categories#11]
+
+(4) Filter
+Input [6]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, __qid#135]
+Condition : isnotnull(business_id#0)
+
+(5) Scan parquet 
+Output [8]: [business_id#15, state#18, postal_code#19, latitude#20, longitude#21, stars#22, is_open#24, categories#26]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(state), IsNotNull(is_open), EqualTo(state,PA), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(latitude), IsNotNull(longitude)]
+ReadSchema: struct<business_id:string,state:string,postal_code:string,latitude:double,longitude:double,stars:double,is_open:int,categories:string>
+
+(6) Filter
+Input [8]: [business_id#15, state#18, postal_code#19, latitude#20, longitude#21, stars#22, is_open#24, categories#26]
+Condition : (((((((isnotnull(state#18) AND isnotnull(is_open#24)) AND (state#18 = PA)) AND (is_open#24 = 1)) AND isnotnull(categories#26)) AND isnotnull(latitude#20)) AND isnotnull(longitude#21)) AND array_contains(transform(split(categories#26, ,, -1), lambdafunction(trim(lambda x_1#13, None), lambda x_1#13, false)), Restaurants))
+
+(7) Project
+Output [5]: [business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+Input [8]: [business_id#15, state#18, postal_code#19, latitude#20, longitude#21, stars#22, is_open#24, categories#26]
+
+(8) BroadcastExchange
+Input [5]: [business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+Arguments: IdentityBroadcastMode, [plan_id=196]
+
+(9) BroadcastNestedLoopJoin
+Join type: Inner
+Join condition: None
+
+(10) Sort
+Input [11]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, __qid#135, business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+Arguments: [__qid#135 ASC NULLS FIRST], false, 0
+
+(11) SortAggregate
+Input [11]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, __qid#135, business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+Keys [1]: [__qid#135]
+Functions [6]: [partial_first(business_id#0, false), partial_first(postal_code#4, false), partial_first(latitude#5, false), partial_first(longitude#6, false), partial_first(stars#7, false), partial_min_by(named_struct(business_id, business_id#15, postal_code, postal_code#19, latitude, latitude#20, longitude, longitude#21, stars, stars#22), (ASIN(SQRT((POWER(SIN((RADIANS((latitude#20 - latitude#5)) / 2.0)), 2.0) + ((COS(RADIANS(latitude#5)) * COS(RADIANS(latitude#20))) * POWER(SIN((RADIANS((longitude#21 - longitude#6)) / 2.0)), 2.0))))) * 12742.0), 6, true, 0, 0)]
+Aggregate Attributes [13]: [first#171, valueSet#172, first#173, valueSet#174, first#175, valueSet#176, first#177, valueSet#178, first#179, valueSet#180, values#181, orderings#182, heapIndices#183]
+Results [14]: [__qid#135, first#184, valueSet#185, first#186, valueSet#187, first#188, valueSet#189, first#190, valueSet#191, first#192, valueSet#193, values#194, orderings#195, heapIndices#196]
+
+(12) Exchange
+Input [14]: [__qid#135, first#184, valueSet#185, first#186, valueSet#187, first#188, valueSet#189, first#190, valueSet#191, first#192, valueSet#193, values#194, orderings#195, heapIndices#196]
+Arguments: hashpartitioning(__qid#135, 200), ENSURE_REQUIREMENTS, [plan_id=202]
+
+(13) Sort
+Input [14]: [__qid#135, first#184, valueSet#185, first#186, valueSet#187, first#188, valueSet#189, first#190, valueSet#191, first#192, valueSet#193, values#194, orderings#195, heapIndices#196]
+Arguments: [__qid#135 ASC NULLS FIRST], false, 0
+
+(14) SortAggregate
+Input [14]: [__qid#135, first#184, valueSet#185, first#186, valueSet#187, first#188, valueSet#189, first#190, valueSet#191, first#192, valueSet#193, values#194, orderings#195, heapIndices#196]
+Keys [1]: [__qid#135]
+Functions [6]: [first(business_id#0, false), first(postal_code#4, false), first(latitude#5, false), first(longitude#6, false), first(stars#7, false), min_by(named_struct(business_id, business_id#15, postal_code, postal_code#19, latitude, latitude#20, longitude, longitude#21, stars, stars#22), (ASIN(SQRT((POWER(SIN((RADIANS((latitude#20 - latitude#5)) / 2.0)), 2.0) + ((COS(RADIANS(latitude#5)) * COS(RADIANS(latitude#20))) * POWER(SIN((RADIANS((longitude#21 - longitude#6)) / 2.0)), 2.0))))) * 12742.0), 6, true, 0, 0)]
+Aggregate Attributes [6]: [first(business_id#0)()#138, first(postal_code#4)()#139, first(latitude#5)()#140, first(longitude#6)()#141, first(stars#7)()#142, min_by(named_struct(business_id, business_id#15, postal_code, postal_code#19, latitude, latitude#20, longitude, longitude#21, stars, stars#22), (ASIN(SQRT((POWER(SIN((RADIANS((latitude#20 - latitude#5)) / 2.0)), 2.0) + ((COS(RADIANS(latitude#5)) * COS(RADIANS(latitude#20))) * POWER(SIN((RADIANS((longitude#21 - longitude#6)) / 2.0)), 2.0))))) * 12742.0), 6, true, 0, 0)#136]
+Results [6]: [first(business_id#0)()#138 AS business_id#0, first(postal_code#4)()#139 AS postal_code#4, first(latitude#5)()#140 AS latitude#5, first(longitude#6)()#141 AS longitude#6, first(stars#7)()#142 AS stars#7, min_by(named_struct(business_id, business_id#15, postal_code, postal_code#19, latitude, latitude#20, longitude, longitude#21, stars, stars#22), (ASIN(SQRT((POWER(SIN((RADIANS((latitude#20 - latitude#5)) / 2.0)), 2.0) + ((COS(RADIANS(latitude#5)) * COS(RADIANS(latitude#20))) * POWER(SIN((RADIANS((longitude#21 - longitude#6)) / 2.0)), 2.0))))) * 12742.0), 6, true, 0, 0)#136 AS __nearest_matches__#137]
+
+(15) Filter
+Input [6]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, __nearest_matches__#137]
+Condition : ((size(__nearest_matches__#137, false) > 0) AND isnotnull(__nearest_matches__#137))
+
+(16) Generate
+Input [6]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, __nearest_matches__#137]
+Arguments: inline(__nearest_matches__#137), [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7], false, [business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+
+(17) Filter
+Input [10]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+Condition : (isnotnull(business_id#15) AND NOT (business_id#0 = business_id#15))
+
+(18) Project
+Output [6]: [business_id#0, postal_code#4, stars#7, business_id#15 AS neighbor_id#32, stars#22 AS neighbor_stars#33, (ASIN(SQRT((POWER(SIN((RADIANS((latitude#20 - latitude#5)) / 2.0)), 2.0) + ((COS(RADIANS(latitude#5)) * COS(RADIANS(latitude#20))) * POWER(SIN((RADIANS((longitude#21 - longitude#6)) / 2.0)), 2.0))))) * 12742.0) AS dist_km#34]
+Input [10]: [business_id#0, postal_code#4, latitude#5, longitude#6, stars#7, business_id#15, postal_code#19, latitude#20, longitude#21, stars#22]
+
+(19) Sort
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0 ASC NULLS FIRST, dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], false, 0
+
+(20) WindowGroupLimit
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0], [dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], row_number(), 5, Partial
+
+(21) Exchange
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: hashpartitioning(business_id#0, 200), ENSURE_REQUIREMENTS, [plan_id=213]
+
+(22) Sort
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0 ASC NULLS FIRST, dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], false, 0
+
+(23) WindowGroupLimit
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [business_id#0], [dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST], row_number(), 5, Final
+
+(24) Window
+Input [6]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34]
+Arguments: [row_number() windowspecdefinition(business_id#0, dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST, specifiedwindowframe(RowFrame, unboundedpreceding$(), currentrow$())) AS rn#35], [business_id#0], [dist_km#34 ASC NULLS FIRST, neighbor_id#32 ASC NULLS FIRST]
+
+(25) Filter
+Input [7]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34, rn#35]
+Condition : (rn#35 <= 5)
+
+(26) Project
+Output [4]: [business_id#0, postal_code#4, stars#7, neighbor_stars#33]
+Input [7]: [business_id#0, postal_code#4, stars#7, neighbor_id#32, neighbor_stars#33, dist_km#34, rn#35]
+
+(27) HashAggregate
+Input [4]: [business_id#0, postal_code#4, stars#7, neighbor_stars#33]
+Keys [3]: [business_id#0, postal_code#4, knownfloatingpointnormalized(normalizenanandzero(stars#7)) AS stars#7]
+Functions [1]: [partial_avg(neighbor_stars#33)]
+Aggregate Attributes [2]: [sum#103, count#104L]
+Results [5]: [business_id#0, postal_code#4, stars#7, sum#107, count#108L]
+
+(28) HashAggregate
+Input [5]: [business_id#0, postal_code#4, stars#7, sum#107, count#108L]
+Keys [3]: [business_id#0, postal_code#4, stars#7]
+Functions [1]: [avg(neighbor_stars#33)]
+Aggregate Attributes [1]: [avg(neighbor_stars#33)#47]
+Results [2]: [stars#7, avg(neighbor_stars#33)#47 AS nb_avg_stars#38]
+
+(29) HashAggregate
+Input [2]: [stars#7, nb_avg_stars#38]
+Keys: []
+Functions [1]: [partial_corr(stars#7, nb_avg_stars#38)]
+Aggregate Attributes [6]: [n#143, xAvg#144, yAvg#145, ck#146, xMk#147, yMk#148]
+Results [6]: [n#149, xAvg#150, yAvg#151, ck#152, xMk#153, yMk#154]
+
+(30) Exchange
+Input [6]: [n#149, xAvg#150, yAvg#151, ck#152, xMk#153, yMk#154]
+Arguments: SinglePartition, ENSURE_REQUIREMENTS, [plan_id=223]
+
+(31) HashAggregate
+Input [6]: [n#149, xAvg#150, yAvg#151, ck#152, xMk#153, yMk#154]
+Keys: []
+Functions [1]: [corr(stars#7, nb_avg_stars#38)]
+Aggregate Attributes [1]: [corr(stars#7, nb_avg_stars#38)#74]
+Results [1]: [corr(stars#7, nb_avg_stars#38)#74 AS pearson_r#61]
+
+(32) AdaptiveSparkPlan
+Output [1]: [pearson_r#61]
+Arguments: isFinalPlan=false
+
+
+
+[QUERY 4 - NB] Wall-clock time: 47.559 sec | Postal codes: 226 | Pearson r: 0.298810
+Row(postal_code='19107', #=323, avg_nb_distance_km=0.044, avg_stars=3.76, avg_nb_stars=3.77)
+Row(postal_code='19147', #=260, avg_nb_distance_km=0.079, avg_stars=3.97, avg_nb_stars=3.93)
+Row(postal_code='19104', #=247, avg_nb_distance_km=0.093, avg_stars=3.57, avg_nb_stars=3.6)
+Row(postal_code='19103', #=240, avg_nb_distance_km=0.055, avg_stars=3.81, avg_nb_stars=3.8)
+Row(postal_code='19148', #=181, avg_nb_distance_km=0.128, avg_stars=3.71, avg_nb_stars=3.7)
+Row(postal_code='19106', #=139, avg_nb_distance_km=0.072, avg_stars=3.76, avg_nb_stars=3.75)
+Row(postal_code='19123', #=130, avg_nb_distance_km=0.094, avg_stars=3.78, avg_nb_stars=3.88)
+Row(postal_code='19020', #=119, avg_nb_distance_km=0.356, avg_stars=3.3, avg_nb_stars=3.24)
+Row(postal_code='19406', #=116, avg_nb_distance_km=0.214, avg_stars=3.31, avg_nb_stars=3.28)
+Row(postal_code='19102', #=105, avg_nb_distance_km=0.053, avg_stars=3.56, avg_nb_stars=3.62)
+Row(postal_code='19130', #=105, avg_nb_distance_km=0.12, avg_stars=3.88, avg_nb_stars=3.86)
+Row(postal_code='19145', #=96, avg_nb_distance_km=0.148, avg_stars=3.69, avg_nb_stars=3.71)
+Row(postal_code='19380', #=96, avg_nb_distance_km=0.344, avg_stars=3.61, avg_nb_stars=3.59)
+Row(postal_code='19125', #=95, avg_nb_distance_km=0.146, avg_stars=3.96, avg_nb_stars=3.9)
+Row(postal_code='19146', #=95, avg_nb_distance_km=0.144, avg_stars=3.84, avg_nb_stars=3.9)
+Row(postal_code='18901', #=91, avg_nb_distance_km=0.286, avg_stars=3.63, avg_nb_stars=3.66)
+Row(postal_code='19382', #=91, avg_nb_distance_km=0.441, avg_stars=3.58, avg_nb_stars=3.61)
+Row(postal_code='19063', #=90, avg_nb_distance_km=0.27, avg_stars=3.69, avg_nb_stars=3.66)
+Row(postal_code='19446', #=90, avg_nb_distance_km=0.25, avg_stars=3.63, avg_nb_stars=3.59)
+Row(postal_code='19401', #=88, avg_nb_distance_km=0.231, avg_stars=3.68, avg_nb_stars=3.63)
