@@ -1,0 +1,3144 @@
+
+--- EXPLAIN QUERY 5 ---
+== Physical Plan ==
+AdaptiveSparkPlan (176)
++- Union (175)
+   :- HashAggregate (58)
+   :  +- Exchange (57)
+   :     +- HashAggregate (56)
+   :        +- Project (55)
+   :           +- SortMergeJoin LeftOuter (54)
+   :              :- Sort (31)
+   :              :  +- Exchange (30)
+   :              :     +- Project (29)
+   :              :        +- Filter (28)
+   :              :           +- HashAggregate (27)
+   :              :              +- Exchange (26)
+   :              :                 +- HashAggregate (25)
+   :              :                    +- Project (24)
+   :              :                       +- BroadcastHashJoin LeftOuter BuildRight (23)
+   :              :                          :- Project (9)
+   :              :                          :  +- BroadcastHashJoin Inner BuildRight (8)
+   :              :                          :     :- Project (4)
+   :              :                          :     :  +- Project (3)
+   :              :                          :     :     +- Filter (2)
+   :              :                          :     :        +- Scan parquet  (1)
+   :              :                          :     +- BroadcastExchange (7)
+   :              :                          :        +- Filter (6)
+   :              :                          :           +- Scan parquet  (5)
+   :              :                          +- BroadcastExchange (22)
+   :              :                             +- HashAggregate (21)
+   :              :                                +- Exchange (20)
+   :              :                                   +- HashAggregate (19)
+   :              :                                      +- Project (18)
+   :              :                                         +- Project (17)
+   :              :                                            +- Project (16)
+   :              :                                               +- Project (15)
+   :              :                                                  +- Filter (14)
+   :              :                                                     +- Generate (13)
+   :              :                                                        +- Project (12)
+   :              :                                                           +- Filter (11)
+   :              :                                                              +- Scan parquet  (10)
+   :              +- Sort (53)
+   :                 +- HashAggregate (52)
+   :                    +- Exchange (51)
+   :                       +- HashAggregate (50)
+   :                          +- Project (49)
+   :                             +- SortMergeJoin Inner (48)
+   :                                :- Sort (42)
+   :                                :  +- Exchange (41)
+   :                                :     +- Project (40)
+   :                                :        +- BroadcastHashJoin Inner BuildRight (39)
+   :                                :           :- Project (34)
+   :                                :           :  +- Filter (33)
+   :                                :           :     +- Scan parquet  (32)
+   :                                :           +- BroadcastExchange (38)
+   :                                :              +- Project (37)
+   :                                :                 +- Filter (36)
+   :                                :                    +- Scan parquet  (35)
+   :                                +- Sort (47)
+   :                                   +- Exchange (46)
+   :                                      +- Project (45)
+   :                                         +- Filter (44)
+   :                                            +- Scan parquet  (43)
+   :- HashAggregate (116)
+   :  +- HashAggregate (115)
+   :     +- TakeOrderedAndProject (114)
+   :        +- Project (113)
+   :           +- SortMergeJoin LeftOuter (112)
+   :              :- Sort (89)
+   :              :  +- Exchange (88)
+   :              :     +- Project (87)
+   :              :        +- Filter (86)
+   :              :           +- HashAggregate (85)
+   :              :              +- Exchange (84)
+   :              :                 +- HashAggregate (83)
+   :              :                    +- Project (82)
+   :              :                       +- BroadcastHashJoin LeftOuter BuildRight (81)
+   :              :                          :- Project (67)
+   :              :                          :  +- BroadcastHashJoin Inner BuildRight (66)
+   :              :                          :     :- Project (62)
+   :              :                          :     :  +- Project (61)
+   :              :                          :     :     +- Filter (60)
+   :              :                          :     :        +- Scan parquet  (59)
+   :              :                          :     +- BroadcastExchange (65)
+   :              :                          :        +- Filter (64)
+   :              :                          :           +- Scan parquet  (63)
+   :              :                          +- BroadcastExchange (80)
+   :              :                             +- HashAggregate (79)
+   :              :                                +- Exchange (78)
+   :              :                                   +- HashAggregate (77)
+   :              :                                      +- Project (76)
+   :              :                                         +- Project (75)
+   :              :                                            +- Project (74)
+   :              :                                               +- Project (73)
+   :              :                                                  +- Filter (72)
+   :              :                                                     +- Generate (71)
+   :              :                                                        +- Project (70)
+   :              :                                                           +- Filter (69)
+   :              :                                                              +- Scan parquet  (68)
+   :              +- Sort (111)
+   :                 +- HashAggregate (110)
+   :                    +- Exchange (109)
+   :                       +- HashAggregate (108)
+   :                          +- Project (107)
+   :                             +- SortMergeJoin Inner (106)
+   :                                :- Sort (100)
+   :                                :  +- Exchange (99)
+   :                                :     +- Project (98)
+   :                                :        +- BroadcastHashJoin Inner BuildRight (97)
+   :                                :           :- Project (92)
+   :                                :           :  +- Filter (91)
+   :                                :           :     +- Scan parquet  (90)
+   :                                :           +- BroadcastExchange (96)
+   :                                :              +- Project (95)
+   :                                :                 +- Filter (94)
+   :                                :                    +- Scan parquet  (93)
+   :                                +- Sort (105)
+   :                                   +- Exchange (104)
+   :                                      +- Project (103)
+   :                                         +- Filter (102)
+   :                                            +- Scan parquet  (101)
+   +- HashAggregate (174)
+      +- HashAggregate (173)
+         +- TakeOrderedAndProject (172)
+            +- Project (171)
+               +- SortMergeJoin LeftOuter (170)
+                  :- Sort (147)
+                  :  +- Exchange (146)
+                  :     +- Project (145)
+                  :        +- Filter (144)
+                  :           +- HashAggregate (143)
+                  :              +- Exchange (142)
+                  :                 +- HashAggregate (141)
+                  :                    +- Project (140)
+                  :                       +- BroadcastHashJoin LeftOuter BuildRight (139)
+                  :                          :- Project (125)
+                  :                          :  +- BroadcastHashJoin Inner BuildRight (124)
+                  :                          :     :- Project (120)
+                  :                          :     :  +- Project (119)
+                  :                          :     :     +- Filter (118)
+                  :                          :     :        +- Scan parquet  (117)
+                  :                          :     +- BroadcastExchange (123)
+                  :                          :        +- Filter (122)
+                  :                          :           +- Scan parquet  (121)
+                  :                          +- BroadcastExchange (138)
+                  :                             +- HashAggregate (137)
+                  :                                +- Exchange (136)
+                  :                                   +- HashAggregate (135)
+                  :                                      +- Project (134)
+                  :                                         +- Project (133)
+                  :                                            +- Project (132)
+                  :                                               +- Project (131)
+                  :                                                  +- Filter (130)
+                  :                                                     +- Generate (129)
+                  :                                                        +- Project (128)
+                  :                                                           +- Filter (127)
+                  :                                                              +- Scan parquet  (126)
+                  +- Sort (169)
+                     +- HashAggregate (168)
+                        +- Exchange (167)
+                           +- HashAggregate (166)
+                              +- Project (165)
+                                 +- SortMergeJoin Inner (164)
+                                    :- Sort (158)
+                                    :  +- Exchange (157)
+                                    :     +- Project (156)
+                                    :        +- BroadcastHashJoin Inner BuildRight (155)
+                                    :           :- Project (150)
+                                    :           :  +- Filter (149)
+                                    :           :     +- Scan parquet  (148)
+                                    :           +- BroadcastExchange (154)
+                                    :              +- Project (153)
+                                    :                 +- Filter (152)
+                                    :                    +- Scan parquet  (151)
+                                    +- Sort (163)
+                                       +- Exchange (162)
+                                          +- Project (161)
+                                             +- Filter (160)
+                                                +- Scan parquet  (159)
+
+
+(1) Scan parquet 
+Output [5]: [business_id#0, postal_code#4, is_open#9, attributes#936, categories#11]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(is_open), EqualTo(is_open,1), IsNotNull(categories)]
+ReadSchema: struct<business_id:string,postal_code:string,is_open:int,attributes:struct<0:string>,categories:string>
+
+(2) Filter
+Input [5]: [business_id#0, postal_code#4, is_open#9, attributes#936, categories#11]
+Condition : ((((isnotnull(is_open#9) AND (is_open#9 = 1)) AND isnotnull(categories#11)) AND array_contains(transform(split(categories#11, ,, -1), lambdafunction(trim(lambda x_1#27, None), lambda x_1#27, false)), Restaurants)) AND isnotnull(trim(postal_code#4, None)))
+
+(3) Project
+Output [3]: [business_id#0, postal_code#4, try_cast(attributes#936.0 as int) AS raw_price#29]
+Input [5]: [business_id#0, postal_code#4, is_open#9, attributes#936, categories#11]
+
+(4) Project
+Output [3]: [business_id#0, trim(postal_code#4, None) AS postal_code#31, CASE WHEN ((raw_price#29 >= 1) AND (raw_price#29 <= 4)) THEN raw_price#29 END AS price_range#30]
+Input [3]: [business_id#0, postal_code#4, raw_price#29]
+
+(5) Scan parquet 
+Output [3]: [zcta#23, median_household_income#24L, population#25L]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/acs_zcta]
+PushedFilters: [IsNotNull(zcta), IsNotNull(median_household_income), IsNotNull(population), GreaterThanOrEqual(median_household_income,0), GreaterThan(population,0)]
+ReadSchema: struct<zcta:string,median_household_income:bigint,population:bigint>
+
+(6) Filter
+Input [3]: [zcta#23, median_household_income#24L, population#25L]
+Condition : ((((isnotnull(zcta#23) AND isnotnull(median_household_income#24L)) AND isnotnull(population#25L)) AND (median_household_income#24L >= 0)) AND (population#25L > 0))
+
+(7) BroadcastExchange
+Input [3]: [zcta#23, median_household_income#24L, population#25L]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=507]
+
+(8) BroadcastHashJoin
+Left keys [1]: [postal_code#31]
+Right keys [1]: [zcta#23]
+Join type: Inner
+Join condition: None
+
+(9) Project
+Output [5]: [business_id#0, price_range#30, zcta#23, median_household_income#24L, population#25L]
+Input [6]: [business_id#0, postal_code#31, price_range#30, zcta#23, median_household_income#24L, population#25L]
+
+(10) Scan parquet 
+Output [4]: [business_id#49, is_open#58, categories#60, hours#939]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(is_open), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,is_open:int,categories:string,hours:struct<0:variant>>
+
+(11) Filter
+Input [4]: [business_id#49, is_open#58, categories#60, hours#939]
+Condition : ((((isnotnull(is_open#58) AND (is_open#58 = 1)) AND isnotnull(categories#60)) AND array_contains(transform(split(categories#60, ,, -1), lambdafunction(trim(lambda x_1#27, None), lambda x_1#27, false)), Restaurants)) AND isnotnull(business_id#49))
+
+(12) Project
+Output [2]: [business_id#49, hours#939.0 AS hours#61]
+Input [4]: [business_id#49, is_open#58, categories#60, hours#939]
+
+(13) Generate
+Input [2]: [business_id#49, hours#61]
+Arguments: variant_explode(hours#61), [business_id#49], false, [pos#33, key#34, value#35]
+
+(14) Filter
+Input [4]: [business_id#49, pos#33, key#34, value#35]
+Condition : (((((isnotnull(try_cast(value#35 as string)) AND Contains(try_cast(value#35 as string), -)) AND isnotnull(split(try_cast(value#35 as string), -, -1)[0])) AND isnotnull(split(try_cast(value#35 as string), -, -1)[1])) AND isnotnull(((try_cast(split(trim(split(try_cast(value#35 as string), -, -1)[0], None), :, -1)[0] as int) * 60) + try_cast(split(trim(split(try_cast(value#35 as string), -, -1)[0], None), :, -1)[1] as int)))) AND isnotnull(((try_cast(split(trim(split(try_cast(value#35 as string), -, -1)[1], None), :, -1)[0] as int) * 60) + try_cast(split(trim(split(try_cast(value#35 as string), -, -1)[1], None), :, -1)[1] as int))))
+
+(15) Project
+Output [2]: [business_id#49, split(try_cast(value#35 as string), -, -1) AS bounds#37]
+Input [4]: [business_id#49, pos#33, key#34, value#35]
+
+(16) Project
+Output [3]: [business_id#49, split(trim(bounds#37[0], None), :, -1) AS open_hm#38, split(trim(bounds#37[1], None), :, -1) AS close_hm#39]
+Input [2]: [business_id#49, bounds#37]
+
+(17) Project
+Output [3]: [business_id#49, ((try_cast(open_hm#38[0] as int) * 60) + try_cast(open_hm#38[1] as int)) AS open_min#40, ((try_cast(close_hm#39[0] as int) * 60) + try_cast(close_hm#39[1] as int)) AS close_min#41]
+Input [3]: [business_id#49, open_hm#38, close_hm#39]
+
+(18) Project
+Output [2]: [business_id#49, CASE WHEN (close_min#41 <= open_min#40) THEN (cast(((close_min#41 + 1440) - open_min#40) as double) / 60.0) ELSE (cast((close_min#41 - open_min#40) as double) / 60.0) END AS hours_open#42]
+Input [3]: [business_id#49, open_min#40, close_min#41]
+
+(19) HashAggregate
+Input [2]: [business_id#49, hours_open#42]
+Keys [1]: [business_id#49]
+Functions [1]: [partial_sum(hours_open#42)]
+Aggregate Attributes [1]: [sum#1300]
+Results [2]: [business_id#49, sum#1301]
+
+(20) Exchange
+Input [2]: [business_id#49, sum#1301]
+Arguments: hashpartitioning(business_id#49, 200), ENSURE_REQUIREMENTS, [plan_id=510]
+
+(21) HashAggregate
+Input [2]: [business_id#49, sum#1301]
+Keys [1]: [business_id#49]
+Functions [1]: [sum(hours_open#42)]
+Aggregate Attributes [1]: [sum(hours_open#42)#48]
+Results [2]: [business_id#49, sum(hours_open#42)#48 AS weekly_hours#43]
+
+(22) BroadcastExchange
+Input [2]: [business_id#49, weekly_hours#43]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=513]
+
+(23) BroadcastHashJoin
+Left keys [1]: [business_id#0]
+Right keys [1]: [business_id#49]
+Join type: LeftOuter
+Join condition: None
+
+(24) Project
+Output [6]: [business_id#0, price_range#30, zcta#23, median_household_income#24L, population#25L, weekly_hours#43]
+Input [7]: [business_id#0, price_range#30, zcta#23, median_household_income#24L, population#25L, business_id#49, weekly_hours#43]
+
+(25) HashAggregate
+Input [6]: [business_id#0, price_range#30, zcta#23, median_household_income#24L, population#25L, weekly_hours#43]
+Keys [3]: [zcta#23, median_household_income#24L, population#25L]
+Functions [3]: [partial_count(business_id#0), partial_avg(price_range#30), partial_avg(weekly_hours#43)]
+Aggregate Attributes [5]: [count#1290L, sum#1291, count#1292L, sum#1293, count#1294L]
+Results [8]: [zcta#23, median_household_income#24L, population#25L, count#1295L, sum#1296, count#1297L, sum#1298, count#1299L]
+
+(26) Exchange
+Input [8]: [zcta#23, median_household_income#24L, population#25L, count#1295L, sum#1296, count#1297L, sum#1298, count#1299L]
+Arguments: hashpartitioning(zcta#23, median_household_income#24L, population#25L, 200), ENSURE_REQUIREMENTS, [plan_id=518]
+
+(27) HashAggregate
+Input [8]: [zcta#23, median_household_income#24L, population#25L, count#1295L, sum#1296, count#1297L, sum#1298, count#1299L]
+Keys [3]: [zcta#23, median_household_income#24L, population#25L]
+Functions [3]: [count(business_id#0), avg(price_range#30), avg(weekly_hours#43)]
+Aggregate Attributes [3]: [count(business_id#0)#76L, avg(price_range#30)#77, avg(weekly_hours#43)#78]
+Results [6]: [zcta#23, median_household_income#24L, population#25L, count(business_id#0)#76L AS open_rest_count#66L, avg(price_range#30)#77 AS avg_price_range#67, avg(weekly_hours#43)#78 AS avg_weekly_hours#68]
+
+(28) Filter
+Input [6]: [zcta#23, median_household_income#24L, population#25L, open_rest_count#66L, avg_price_range#67, avg_weekly_hours#68]
+Condition : (open_rest_count#66L >= 20)
+
+(29) Project
+Output [5]: [zcta#23, median_household_income#24L, avg_price_range#67, avg_weekly_hours#68, ((cast(open_rest_count#66L as double) * 1000.0) / cast(population#25L as double)) AS density_per_1000#79]
+Input [6]: [zcta#23, median_household_income#24L, population#25L, open_rest_count#66L, avg_price_range#67, avg_weekly_hours#68]
+
+(30) Exchange
+Input [5]: [zcta#23, median_household_income#24L, avg_price_range#67, avg_weekly_hours#68, density_per_1000#79]
+Arguments: hashpartitioning(zcta#23, 200), ENSURE_REQUIREMENTS, [plan_id=539]
+
+(31) Sort
+Input [5]: [zcta#23, median_household_income#24L, avg_price_range#67, avg_weekly_hours#68, density_per_1000#79]
+Arguments: [zcta#23 ASC NULLS FIRST], false, 0
+
+(32) Scan parquet 
+Output [4]: [business_id#86, postal_code#90, is_open#95, categories#97]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(is_open), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,postal_code:string,is_open:int,categories:string>
+
+(33) Filter
+Input [4]: [business_id#86, postal_code#90, is_open#95, categories#97]
+Condition : (((((isnotnull(is_open#95) AND (is_open#95 = 1)) AND isnotnull(categories#97)) AND array_contains(transform(split(categories#97, ,, -1), lambdafunction(trim(lambda x_1#27, None), lambda x_1#27, false)), Restaurants)) AND isnotnull(trim(postal_code#90, None))) AND isnotnull(business_id#86))
+
+(34) Project
+Output [2]: [business_id#86, trim(postal_code#90, None) AS postal_code#101]
+Input [4]: [business_id#86, postal_code#90, is_open#95, categories#97]
+
+(35) Scan parquet 
+Output [3]: [zcta#102, median_household_income#103L, population#104L]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/acs_zcta]
+PushedFilters: [IsNotNull(zcta), IsNotNull(median_household_income), IsNotNull(population), GreaterThanOrEqual(median_household_income,0), GreaterThan(population,0)]
+ReadSchema: struct<zcta:string,median_household_income:bigint,population:bigint>
+
+(36) Filter
+Input [3]: [zcta#102, median_household_income#103L, population#104L]
+Condition : ((((isnotnull(zcta#102) AND isnotnull(median_household_income#103L)) AND isnotnull(population#104L)) AND (median_household_income#103L >= 0)) AND (population#104L > 0))
+
+(37) Project
+Output [1]: [zcta#102]
+Input [3]: [zcta#102, median_household_income#103L, population#104L]
+
+(38) BroadcastExchange
+Input [1]: [zcta#102]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=522]
+
+(39) BroadcastHashJoin
+Left keys [1]: [postal_code#101]
+Right keys [1]: [zcta#102]
+Join type: Inner
+Join condition: None
+
+(40) Project
+Output [2]: [business_id#86, zcta#102]
+Input [3]: [business_id#86, postal_code#101, zcta#102]
+
+(41) Exchange
+Input [2]: [business_id#86, zcta#102]
+Arguments: hashpartitioning(business_id#86, 200), ENSURE_REQUIREMENTS, [plan_id=527]
+
+(42) Sort
+Input [2]: [business_id#86, zcta#102]
+Arguments: [business_id#86 ASC NULLS FIRST], false, 0
+
+(43) Scan parquet 
+Output [3]: [business_id#15, stars#16, year#22]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PartitionFilters: [isnotnull(year#22), (year#22 >= 2017), (year#22 <= 2019)]
+PushedFilters: [IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,stars:double>
+
+(44) Filter
+Input [3]: [business_id#15, stars#16, year#22]
+Condition : isnotnull(business_id#15)
+
+(45) Project
+Output [2]: [business_id#15, stars#16]
+Input [3]: [business_id#15, stars#16, year#22]
+
+(46) Exchange
+Input [2]: [business_id#15, stars#16]
+Arguments: hashpartitioning(business_id#15, 200), ENSURE_REQUIREMENTS, [plan_id=528]
+
+(47) Sort
+Input [2]: [business_id#15, stars#16]
+Arguments: [business_id#15 ASC NULLS FIRST], false, 0
+
+(48) SortMergeJoin
+Left keys [1]: [business_id#86]
+Right keys [1]: [business_id#15]
+Join type: Inner
+Join condition: None
+
+(49) Project
+Output [2]: [zcta#102, stars#16]
+Input [4]: [business_id#86, zcta#102, business_id#15, stars#16]
+
+(50) HashAggregate
+Input [2]: [zcta#102, stars#16]
+Keys [1]: [zcta#102]
+Functions [1]: [partial_avg(stars#16)]
+Aggregate Attributes [2]: [sum#1302, count#1303L]
+Results [3]: [zcta#102, sum#1304, count#1305L]
+
+(51) Exchange
+Input [3]: [zcta#102, sum#1304, count#1305L]
+Arguments: hashpartitioning(zcta#102, 200), ENSURE_REQUIREMENTS, [plan_id=535]
+
+(52) HashAggregate
+Input [3]: [zcta#102, sum#1304, count#1305L]
+Keys [1]: [zcta#102]
+Functions [1]: [avg(stars#16)]
+Aggregate Attributes [1]: [avg(stars#16)#85]
+Results [2]: [zcta#102, avg(stars#16)#85 AS avg_review_stars_17_19#81]
+
+(53) Sort
+Input [2]: [zcta#102, avg_review_stars_17_19#81]
+Arguments: [zcta#102 ASC NULLS FIRST], false, 0
+
+(54) SortMergeJoin
+Left keys [1]: [zcta#23]
+Right keys [1]: [zcta#102]
+Join type: LeftOuter
+Join condition: None
+
+(55) Project
+Output [5]: [median_household_income#24L, density_per_1000#79, avg_price_range#67, avg_weekly_hours#68, avg_review_stars_17_19#81]
+Input [7]: [zcta#23, median_household_income#24L, avg_price_range#67, avg_weekly_hours#68, density_per_1000#79, zcta#102, avg_review_stars_17_19#81]
+
+(56) HashAggregate
+Input [5]: [median_household_income#24L, density_per_1000#79, avg_price_range#67, avg_weekly_hours#68, avg_review_stars_17_19#81]
+Keys: []
+Functions [4]: [partial_corr(cast(median_household_income#24L as double), density_per_1000#79), partial_corr(cast(median_household_income#24L as double), avg_price_range#67), partial_corr(cast(median_household_income#24L as double), avg_weekly_hours#68), partial_corr(cast(median_household_income#24L as double), avg_review_stars_17_19#81)]
+Aggregate Attributes [24]: [n#246, xAvg#247, yAvg#248, ck#249, xMk#250, yMk#251, n#258, xAvg#259, yAvg#260, ck#261, xMk#262, yMk#263, n#270, xAvg#271, yAvg#272, ck#273, xMk#274, yMk#275, n#282, xAvg#283, yAvg#284, ck#285, xMk#286, yMk#287]
+Results [24]: [n#252, xAvg#253, yAvg#254, ck#255, xMk#256, yMk#257, n#264, xAvg#265, yAvg#266, ck#267, xMk#268, yMk#269, n#276, xAvg#277, yAvg#278, ck#279, xMk#280, yMk#281, n#288, xAvg#289, yAvg#290, ck#291, xMk#292, yMk#293]
+
+(57) Exchange
+Input [24]: [n#252, xAvg#253, yAvg#254, ck#255, xMk#256, yMk#257, n#264, xAvg#265, yAvg#266, ck#267, xMk#268, yMk#269, n#276, xAvg#277, yAvg#278, ck#279, xMk#280, yMk#281, n#288, xAvg#289, yAvg#290, ck#291, xMk#292, yMk#293]
+Arguments: SinglePartition, ENSURE_REQUIREMENTS, [plan_id=546]
+
+(58) HashAggregate
+Input [24]: [n#252, xAvg#253, yAvg#254, ck#255, xMk#256, yMk#257, n#264, xAvg#265, yAvg#266, ck#267, xMk#268, yMk#269, n#276, xAvg#277, yAvg#278, ck#279, xMk#280, yMk#281, n#288, xAvg#289, yAvg#290, ck#291, xMk#292, yMk#293]
+Keys: []
+Functions [4]: [corr(cast(median_household_income#24L as double), density_per_1000#79), corr(cast(median_household_income#24L as double), avg_price_range#67), corr(cast(median_household_income#24L as double), avg_weekly_hours#68), corr(cast(median_household_income#24L as double), avg_review_stars_17_19#81)]
+Aggregate Attributes [4]: [corr(cast(median_household_income#24L as double), density_per_1000#79)#158, corr(cast(median_household_income#24L as double), avg_price_range#67)#171, corr(cast(median_household_income#24L as double), avg_weekly_hours#68)#184, corr(cast(median_household_income#24L as double), avg_review_stars_17_19#81)#197]
+Results [5]: [ALL AS group#135, corr(cast(median_household_income#24L as double), density_per_1000#79)#158 AS corr_a_density#136, corr(cast(median_household_income#24L as double), avg_price_range#67)#171 AS corr_b_price#137, corr(cast(median_household_income#24L as double), avg_weekly_hours#68)#184 AS corr_c_hours#138, corr(cast(median_household_income#24L as double), avg_review_stars_17_19#81)#197 AS corr_d_stars#139]
+
+(59) Scan parquet 
+Output [5]: [business_id#453, postal_code#457, is_open#462, attributes#942, categories#464]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(is_open), EqualTo(is_open,1), IsNotNull(categories)]
+ReadSchema: struct<business_id:string,postal_code:string,is_open:int,attributes:struct<0:string>,categories:string>
+
+(60) Filter
+Input [5]: [business_id#453, postal_code#457, is_open#462, attributes#942, categories#464]
+Condition : ((((isnotnull(is_open#462) AND (is_open#462 = 1)) AND isnotnull(categories#464)) AND array_contains(transform(split(categories#464, ,, -1), lambdafunction(trim(lambda x_1#27, None), lambda x_1#27, false)), Restaurants)) AND isnotnull(trim(postal_code#457, None)))
+
+(61) Project
+Output [3]: [business_id#453, postal_code#457, try_cast(attributes#942.0 as int) AS raw_price#466]
+Input [5]: [business_id#453, postal_code#457, is_open#462, attributes#942, categories#464]
+
+(62) Project
+Output [3]: [business_id#453, trim(postal_code#457, None) AS postal_code#468, CASE WHEN ((raw_price#466 >= 1) AND (raw_price#466 <= 4)) THEN raw_price#466 END AS price_range#467]
+Input [3]: [business_id#453, postal_code#457, raw_price#466]
+
+(63) Scan parquet 
+Output [3]: [zcta#469, median_household_income#470L, population#471L]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/acs_zcta]
+PushedFilters: [IsNotNull(zcta), IsNotNull(median_household_income), IsNotNull(population), GreaterThanOrEqual(median_household_income,0), GreaterThan(population,0)]
+ReadSchema: struct<zcta:string,median_household_income:bigint,population:bigint>
+
+(64) Filter
+Input [3]: [zcta#469, median_household_income#470L, population#471L]
+Condition : ((((isnotnull(zcta#469) AND isnotnull(median_household_income#470L)) AND isnotnull(population#471L)) AND (median_household_income#470L >= 0)) AND (population#471L > 0))
+
+(65) BroadcastExchange
+Input [3]: [zcta#469, median_household_income#470L, population#471L]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=548]
+
+(66) BroadcastHashJoin
+Left keys [1]: [postal_code#468]
+Right keys [1]: [zcta#469]
+Join type: Inner
+Join condition: None
+
+(67) Project
+Output [5]: [business_id#453, price_range#467, zcta#469, median_household_income#470L, population#471L]
+Input [6]: [business_id#453, postal_code#468, price_range#467, zcta#469, median_household_income#470L, population#471L]
+
+(68) Scan parquet 
+Output [4]: [business_id#472, is_open#481, categories#483, hours#945]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(is_open), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,is_open:int,categories:string,hours:struct<0:variant>>
+
+(69) Filter
+Input [4]: [business_id#472, is_open#481, categories#483, hours#945]
+Condition : ((((isnotnull(is_open#481) AND (is_open#481 = 1)) AND isnotnull(categories#483)) AND array_contains(transform(split(categories#483, ,, -1), lambdafunction(trim(lambda x_1#27, None), lambda x_1#27, false)), Restaurants)) AND isnotnull(business_id#472))
+
+(70) Project
+Output [2]: [business_id#472, hours#945.0 AS hours#484]
+Input [4]: [business_id#472, is_open#481, categories#483, hours#945]
+
+(71) Generate
+Input [2]: [business_id#472, hours#484]
+Arguments: variant_explode(hours#484), [business_id#472], false, [pos#488, key#489, value#490]
+
+(72) Filter
+Input [4]: [business_id#472, pos#488, key#489, value#490]
+Condition : (((((isnotnull(try_cast(value#490 as string)) AND Contains(try_cast(value#490 as string), -)) AND isnotnull(split(try_cast(value#490 as string), -, -1)[0])) AND isnotnull(split(try_cast(value#490 as string), -, -1)[1])) AND isnotnull(((try_cast(split(trim(split(try_cast(value#490 as string), -, -1)[0], None), :, -1)[0] as int) * 60) + try_cast(split(trim(split(try_cast(value#490 as string), -, -1)[0], None), :, -1)[1] as int)))) AND isnotnull(((try_cast(split(trim(split(try_cast(value#490 as string), -, -1)[1], None), :, -1)[0] as int) * 60) + try_cast(split(trim(split(try_cast(value#490 as string), -, -1)[1], None), :, -1)[1] as int))))
+
+(73) Project
+Output [2]: [business_id#472, split(try_cast(value#490 as string), -, -1) AS bounds#492]
+Input [4]: [business_id#472, pos#488, key#489, value#490]
+
+(74) Project
+Output [3]: [business_id#472, split(trim(bounds#492[0], None), :, -1) AS open_hm#493, split(trim(bounds#492[1], None), :, -1) AS close_hm#494]
+Input [2]: [business_id#472, bounds#492]
+
+(75) Project
+Output [3]: [business_id#472, ((try_cast(open_hm#493[0] as int) * 60) + try_cast(open_hm#493[1] as int)) AS open_min#495, ((try_cast(close_hm#494[0] as int) * 60) + try_cast(close_hm#494[1] as int)) AS close_min#496]
+Input [3]: [business_id#472, open_hm#493, close_hm#494]
+
+(76) Project
+Output [2]: [business_id#472, CASE WHEN (close_min#496 <= open_min#495) THEN (cast(((close_min#496 + 1440) - open_min#495) as double) / 60.0) ELSE (cast((close_min#496 - open_min#495) as double) / 60.0) END AS hours_open#497]
+Input [3]: [business_id#472, open_min#495, close_min#496]
+
+(77) HashAggregate
+Input [2]: [business_id#472, hours_open#497]
+Keys [1]: [business_id#472]
+Functions [1]: [partial_sum(hours_open#497)]
+Aggregate Attributes [1]: [sum#1364]
+Results [2]: [business_id#472, sum#1365]
+
+(78) Exchange
+Input [2]: [business_id#472, sum#1365]
+Arguments: hashpartitioning(business_id#472, 200), ENSURE_REQUIREMENTS, [plan_id=551]
+
+(79) HashAggregate
+Input [2]: [business_id#472, sum#1365]
+Keys [1]: [business_id#472]
+Functions [1]: [sum(hours_open#497)]
+Aggregate Attributes [1]: [sum(hours_open#497)#48]
+Results [2]: [business_id#472, sum(hours_open#497)#48 AS weekly_hours#498]
+
+(80) BroadcastExchange
+Input [2]: [business_id#472, weekly_hours#498]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=554]
+
+(81) BroadcastHashJoin
+Left keys [1]: [business_id#453]
+Right keys [1]: [business_id#472]
+Join type: LeftOuter
+Join condition: None
+
+(82) Project
+Output [6]: [business_id#453, price_range#467, zcta#469, median_household_income#470L, population#471L, weekly_hours#498]
+Input [7]: [business_id#453, price_range#467, zcta#469, median_household_income#470L, population#471L, business_id#472, weekly_hours#498]
+
+(83) HashAggregate
+Input [6]: [business_id#453, price_range#467, zcta#469, median_household_income#470L, population#471L, weekly_hours#498]
+Keys [3]: [zcta#469, median_household_income#470L, population#471L]
+Functions [3]: [partial_count(business_id#453), partial_avg(price_range#467), partial_avg(weekly_hours#498)]
+Aggregate Attributes [5]: [count#1354L, sum#1355, count#1356L, sum#1357, count#1358L]
+Results [8]: [zcta#469, median_household_income#470L, population#471L, count#1359L, sum#1360, count#1361L, sum#1362, count#1363L]
+
+(84) Exchange
+Input [8]: [zcta#469, median_household_income#470L, population#471L, count#1359L, sum#1360, count#1361L, sum#1362, count#1363L]
+Arguments: hashpartitioning(zcta#469, median_household_income#470L, population#471L, 200), ENSURE_REQUIREMENTS, [plan_id=559]
+
+(85) HashAggregate
+Input [8]: [zcta#469, median_household_income#470L, population#471L, count#1359L, sum#1360, count#1361L, sum#1362, count#1363L]
+Keys [3]: [zcta#469, median_household_income#470L, population#471L]
+Functions [3]: [count(business_id#453), avg(price_range#467), avg(weekly_hours#498)]
+Aggregate Attributes [3]: [count(business_id#453)#76L, avg(price_range#467)#77, avg(weekly_hours#498)#78]
+Results [6]: [zcta#469, median_household_income#470L, population#471L, count(business_id#453)#76L AS open_rest_count#499L, avg(price_range#467)#77 AS avg_price_range#500, avg(weekly_hours#498)#78 AS avg_weekly_hours#501]
+
+(86) Filter
+Input [6]: [zcta#469, median_household_income#470L, population#471L, open_rest_count#499L, avg_price_range#500, avg_weekly_hours#501]
+Condition : (open_rest_count#499L >= 20)
+
+(87) Project
+Output [5]: [zcta#469, median_household_income#470L, avg_price_range#500, avg_weekly_hours#501, ((cast(open_rest_count#499L as double) * 1000.0) / cast(population#471L as double)) AS density_per_1000#502]
+Input [6]: [zcta#469, median_household_income#470L, population#471L, open_rest_count#499L, avg_price_range#500, avg_weekly_hours#501]
+
+(88) Exchange
+Input [5]: [zcta#469, median_household_income#470L, avg_price_range#500, avg_weekly_hours#501, density_per_1000#502]
+Arguments: hashpartitioning(zcta#469, 200), ENSURE_REQUIREMENTS, [plan_id=580]
+
+(89) Sort
+Input [5]: [zcta#469, median_household_income#470L, avg_price_range#500, avg_weekly_hours#501, density_per_1000#502]
+Arguments: [zcta#469 ASC NULLS FIRST], false, 0
+
+(90) Scan parquet 
+Output [4]: [business_id#503, postal_code#507, is_open#512, categories#514]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(is_open), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,postal_code:string,is_open:int,categories:string>
+
+(91) Filter
+Input [4]: [business_id#503, postal_code#507, is_open#512, categories#514]
+Condition : (((((isnotnull(is_open#512) AND (is_open#512 = 1)) AND isnotnull(categories#514)) AND array_contains(transform(split(categories#514, ,, -1), lambdafunction(trim(lambda x_1#27, None), lambda x_1#27, false)), Restaurants)) AND isnotnull(trim(postal_code#507, None))) AND isnotnull(business_id#503))
+
+(92) Project
+Output [2]: [business_id#503, trim(postal_code#507, None) AS postal_code#518]
+Input [4]: [business_id#503, postal_code#507, is_open#512, categories#514]
+
+(93) Scan parquet 
+Output [3]: [zcta#519, median_household_income#520L, population#521L]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/acs_zcta]
+PushedFilters: [IsNotNull(zcta), IsNotNull(median_household_income), IsNotNull(population), GreaterThanOrEqual(median_household_income,0), GreaterThan(population,0)]
+ReadSchema: struct<zcta:string,median_household_income:bigint,population:bigint>
+
+(94) Filter
+Input [3]: [zcta#519, median_household_income#520L, population#521L]
+Condition : ((((isnotnull(zcta#519) AND isnotnull(median_household_income#520L)) AND isnotnull(population#521L)) AND (median_household_income#520L >= 0)) AND (population#521L > 0))
+
+(95) Project
+Output [1]: [zcta#519]
+Input [3]: [zcta#519, median_household_income#520L, population#521L]
+
+(96) BroadcastExchange
+Input [1]: [zcta#519]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=563]
+
+(97) BroadcastHashJoin
+Left keys [1]: [postal_code#518]
+Right keys [1]: [zcta#519]
+Join type: Inner
+Join condition: None
+
+(98) Project
+Output [2]: [business_id#503, zcta#519]
+Input [3]: [business_id#503, postal_code#518, zcta#519]
+
+(99) Exchange
+Input [2]: [business_id#503, zcta#519]
+Arguments: hashpartitioning(business_id#503, 200), ENSURE_REQUIREMENTS, [plan_id=568]
+
+(100) Sort
+Input [2]: [business_id#503, zcta#519]
+Arguments: [business_id#503 ASC NULLS FIRST], false, 0
+
+(101) Scan parquet 
+Output [3]: [business_id#551, stars#552, year#558]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PartitionFilters: [isnotnull(year#558), (year#558 >= 2017), (year#558 <= 2019)]
+PushedFilters: [IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,stars:double>
+
+(102) Filter
+Input [3]: [business_id#551, stars#552, year#558]
+Condition : isnotnull(business_id#551)
+
+(103) Project
+Output [2]: [business_id#551, stars#552]
+Input [3]: [business_id#551, stars#552, year#558]
+
+(104) Exchange
+Input [2]: [business_id#551, stars#552]
+Arguments: hashpartitioning(business_id#551, 200), ENSURE_REQUIREMENTS, [plan_id=569]
+
+(105) Sort
+Input [2]: [business_id#551, stars#552]
+Arguments: [business_id#551 ASC NULLS FIRST], false, 0
+
+(106) SortMergeJoin
+Left keys [1]: [business_id#503]
+Right keys [1]: [business_id#551]
+Join type: Inner
+Join condition: None
+
+(107) Project
+Output [2]: [zcta#519, stars#552]
+Input [4]: [business_id#503, zcta#519, business_id#551, stars#552]
+
+(108) HashAggregate
+Input [2]: [zcta#519, stars#552]
+Keys [1]: [zcta#519]
+Functions [1]: [partial_avg(stars#552)]
+Aggregate Attributes [2]: [sum#1366, count#1367L]
+Results [3]: [zcta#519, sum#1368, count#1369L]
+
+(109) Exchange
+Input [3]: [zcta#519, sum#1368, count#1369L]
+Arguments: hashpartitioning(zcta#519, 200), ENSURE_REQUIREMENTS, [plan_id=576]
+
+(110) HashAggregate
+Input [3]: [zcta#519, sum#1368, count#1369L]
+Keys [1]: [zcta#519]
+Functions [1]: [avg(stars#552)]
+Aggregate Attributes [1]: [avg(stars#552)#85]
+Results [2]: [zcta#519, avg(stars#552)#85 AS avg_review_stars_17_19#559]
+
+(111) Sort
+Input [2]: [zcta#519, avg_review_stars_17_19#559]
+Arguments: [zcta#519 ASC NULLS FIRST], false, 0
+
+(112) SortMergeJoin
+Left keys [1]: [zcta#469]
+Right keys [1]: [zcta#519]
+Join type: LeftOuter
+Join condition: None
+
+(113) Project
+Output [6]: [zcta#469, median_household_income#470L, density_per_1000#502, avg_price_range#500, avg_weekly_hours#501, avg_review_stars_17_19#559]
+Input [7]: [zcta#469, median_household_income#470L, avg_price_range#500, avg_weekly_hours#501, density_per_1000#502, zcta#519, avg_review_stars_17_19#559]
+
+(114) TakeOrderedAndProject
+Input [6]: [zcta#469, median_household_income#470L, density_per_1000#502, avg_price_range#500, avg_weekly_hours#501, avg_review_stars_17_19#559]
+Arguments: 10, [median_household_income#470L DESC NULLS LAST, zcta#469 ASC NULLS FIRST], [median_household_income#470L, density_per_1000#502, avg_price_range#500, avg_weekly_hours#501, avg_review_stars_17_19#559]
+
+(115) HashAggregate
+Input [5]: [median_household_income#470L, density_per_1000#502, avg_price_range#500, avg_weekly_hours#501, avg_review_stars_17_19#559]
+Keys: []
+Functions [4]: [partial_corr(cast(median_household_income#470L as double), density_per_1000#502), partial_corr(cast(median_household_income#470L as double), avg_price_range#500), partial_corr(cast(median_household_income#470L as double), avg_weekly_hours#501), partial_corr(cast(median_household_income#470L as double), avg_review_stars_17_19#559)]
+Aggregate Attributes [24]: [n#560, xAvg#561, yAvg#562, ck#563, xMk#564, yMk#565, n#572, xAvg#573, yAvg#574, ck#575, xMk#576, yMk#577, n#584, xAvg#585, yAvg#586, ck#587, xMk#588, yMk#589, n#596, xAvg#597, yAvg#598, ck#599, xMk#600, yMk#601]
+Results [24]: [n#566, xAvg#567, yAvg#568, ck#569, xMk#570, yMk#571, n#578, xAvg#579, yAvg#580, ck#581, xMk#582, yMk#583, n#590, xAvg#591, yAvg#592, ck#593, xMk#594, yMk#595, n#602, xAvg#603, yAvg#604, ck#605, xMk#606, yMk#607]
+
+(116) HashAggregate
+Input [24]: [n#566, xAvg#567, yAvg#568, ck#569, xMk#570, yMk#571, n#578, xAvg#579, yAvg#580, ck#581, xMk#582, yMk#583, n#590, xAvg#591, yAvg#592, ck#593, xMk#594, yMk#595, n#602, xAvg#603, yAvg#604, ck#605, xMk#606, yMk#607]
+Keys: []
+Functions [4]: [corr(cast(median_household_income#470L as double), density_per_1000#502), corr(cast(median_household_income#470L as double), avg_price_range#500), corr(cast(median_household_income#470L as double), avg_weekly_hours#501), corr(cast(median_household_income#470L as double), avg_review_stars_17_19#559)]
+Aggregate Attributes [4]: [corr(cast(median_household_income#470L as double), density_per_1000#502)#317, corr(cast(median_household_income#470L as double), avg_price_range#500)#330, corr(cast(median_household_income#470L as double), avg_weekly_hours#501)#343, corr(cast(median_household_income#470L as double), avg_review_stars_17_19#559)#356]
+Results [5]: [TOP_10 AS group#294, corr(cast(median_household_income#470L as double), density_per_1000#502)#317 AS corr_a_density#295, corr(cast(median_household_income#470L as double), avg_price_range#500)#330 AS corr_b_price#296, corr(cast(median_household_income#470L as double), avg_weekly_hours#501)#343 AS corr_c_hours#297, corr(cast(median_household_income#470L as double), avg_review_stars_17_19#559)#356 AS corr_d_stars#298]
+
+(117) Scan parquet 
+Output [5]: [business_id#774, postal_code#778, is_open#783, attributes#948, categories#785]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(is_open), EqualTo(is_open,1), IsNotNull(categories)]
+ReadSchema: struct<business_id:string,postal_code:string,is_open:int,attributes:struct<0:string>,categories:string>
+
+(118) Filter
+Input [5]: [business_id#774, postal_code#778, is_open#783, attributes#948, categories#785]
+Condition : ((((isnotnull(is_open#783) AND (is_open#783 = 1)) AND isnotnull(categories#785)) AND array_contains(transform(split(categories#785, ,, -1), lambdafunction(trim(lambda x_1#27, None), lambda x_1#27, false)), Restaurants)) AND isnotnull(trim(postal_code#778, None)))
+
+(119) Project
+Output [3]: [business_id#774, postal_code#778, try_cast(attributes#948.0 as int) AS raw_price#787]
+Input [5]: [business_id#774, postal_code#778, is_open#783, attributes#948, categories#785]
+
+(120) Project
+Output [3]: [business_id#774, trim(postal_code#778, None) AS postal_code#789, CASE WHEN ((raw_price#787 >= 1) AND (raw_price#787 <= 4)) THEN raw_price#787 END AS price_range#788]
+Input [3]: [business_id#774, postal_code#778, raw_price#787]
+
+(121) Scan parquet 
+Output [3]: [zcta#790, median_household_income#791L, population#792L]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/acs_zcta]
+PushedFilters: [IsNotNull(zcta), IsNotNull(median_household_income), IsNotNull(population), GreaterThanOrEqual(median_household_income,0), GreaterThan(population,0)]
+ReadSchema: struct<zcta:string,median_household_income:bigint,population:bigint>
+
+(122) Filter
+Input [3]: [zcta#790, median_household_income#791L, population#792L]
+Condition : ((((isnotnull(zcta#790) AND isnotnull(median_household_income#791L)) AND isnotnull(population#792L)) AND (median_household_income#791L >= 0)) AND (population#792L > 0))
+
+(123) BroadcastExchange
+Input [3]: [zcta#790, median_household_income#791L, population#792L]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=588]
+
+(124) BroadcastHashJoin
+Left keys [1]: [postal_code#789]
+Right keys [1]: [zcta#790]
+Join type: Inner
+Join condition: None
+
+(125) Project
+Output [5]: [business_id#774, price_range#788, zcta#790, median_household_income#791L, population#792L]
+Input [6]: [business_id#774, postal_code#789, price_range#788, zcta#790, median_household_income#791L, population#792L]
+
+(126) Scan parquet 
+Output [4]: [business_id#793, is_open#802, categories#804, hours#951]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(is_open), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,is_open:int,categories:string,hours:struct<0:variant>>
+
+(127) Filter
+Input [4]: [business_id#793, is_open#802, categories#804, hours#951]
+Condition : ((((isnotnull(is_open#802) AND (is_open#802 = 1)) AND isnotnull(categories#804)) AND array_contains(transform(split(categories#804, ,, -1), lambdafunction(trim(lambda x_1#27, None), lambda x_1#27, false)), Restaurants)) AND isnotnull(business_id#793))
+
+(128) Project
+Output [2]: [business_id#793, hours#951.0 AS hours#805]
+Input [4]: [business_id#793, is_open#802, categories#804, hours#951]
+
+(129) Generate
+Input [2]: [business_id#793, hours#805]
+Arguments: variant_explode(hours#805), [business_id#793], false, [pos#809, key#810, value#811]
+
+(130) Filter
+Input [4]: [business_id#793, pos#809, key#810, value#811]
+Condition : (((((isnotnull(try_cast(value#811 as string)) AND Contains(try_cast(value#811 as string), -)) AND isnotnull(split(try_cast(value#811 as string), -, -1)[0])) AND isnotnull(split(try_cast(value#811 as string), -, -1)[1])) AND isnotnull(((try_cast(split(trim(split(try_cast(value#811 as string), -, -1)[0], None), :, -1)[0] as int) * 60) + try_cast(split(trim(split(try_cast(value#811 as string), -, -1)[0], None), :, -1)[1] as int)))) AND isnotnull(((try_cast(split(trim(split(try_cast(value#811 as string), -, -1)[1], None), :, -1)[0] as int) * 60) + try_cast(split(trim(split(try_cast(value#811 as string), -, -1)[1], None), :, -1)[1] as int))))
+
+(131) Project
+Output [2]: [business_id#793, split(try_cast(value#811 as string), -, -1) AS bounds#813]
+Input [4]: [business_id#793, pos#809, key#810, value#811]
+
+(132) Project
+Output [3]: [business_id#793, split(trim(bounds#813[0], None), :, -1) AS open_hm#814, split(trim(bounds#813[1], None), :, -1) AS close_hm#815]
+Input [2]: [business_id#793, bounds#813]
+
+(133) Project
+Output [3]: [business_id#793, ((try_cast(open_hm#814[0] as int) * 60) + try_cast(open_hm#814[1] as int)) AS open_min#816, ((try_cast(close_hm#815[0] as int) * 60) + try_cast(close_hm#815[1] as int)) AS close_min#817]
+Input [3]: [business_id#793, open_hm#814, close_hm#815]
+
+(134) Project
+Output [2]: [business_id#793, CASE WHEN (close_min#817 <= open_min#816) THEN (cast(((close_min#817 + 1440) - open_min#816) as double) / 60.0) ELSE (cast((close_min#817 - open_min#816) as double) / 60.0) END AS hours_open#818]
+Input [3]: [business_id#793, open_min#816, close_min#817]
+
+(135) HashAggregate
+Input [2]: [business_id#793, hours_open#818]
+Keys [1]: [business_id#793]
+Functions [1]: [partial_sum(hours_open#818)]
+Aggregate Attributes [1]: [sum#1428]
+Results [2]: [business_id#793, sum#1429]
+
+(136) Exchange
+Input [2]: [business_id#793, sum#1429]
+Arguments: hashpartitioning(business_id#793, 200), ENSURE_REQUIREMENTS, [plan_id=591]
+
+(137) HashAggregate
+Input [2]: [business_id#793, sum#1429]
+Keys [1]: [business_id#793]
+Functions [1]: [sum(hours_open#818)]
+Aggregate Attributes [1]: [sum(hours_open#818)#48]
+Results [2]: [business_id#793, sum(hours_open#818)#48 AS weekly_hours#819]
+
+(138) BroadcastExchange
+Input [2]: [business_id#793, weekly_hours#819]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=594]
+
+(139) BroadcastHashJoin
+Left keys [1]: [business_id#774]
+Right keys [1]: [business_id#793]
+Join type: LeftOuter
+Join condition: None
+
+(140) Project
+Output [6]: [business_id#774, price_range#788, zcta#790, median_household_income#791L, population#792L, weekly_hours#819]
+Input [7]: [business_id#774, price_range#788, zcta#790, median_household_income#791L, population#792L, business_id#793, weekly_hours#819]
+
+(141) HashAggregate
+Input [6]: [business_id#774, price_range#788, zcta#790, median_household_income#791L, population#792L, weekly_hours#819]
+Keys [3]: [zcta#790, median_household_income#791L, population#792L]
+Functions [3]: [partial_count(business_id#774), partial_avg(price_range#788), partial_avg(weekly_hours#819)]
+Aggregate Attributes [5]: [count#1418L, sum#1419, count#1420L, sum#1421, count#1422L]
+Results [8]: [zcta#790, median_household_income#791L, population#792L, count#1423L, sum#1424, count#1425L, sum#1426, count#1427L]
+
+(142) Exchange
+Input [8]: [zcta#790, median_household_income#791L, population#792L, count#1423L, sum#1424, count#1425L, sum#1426, count#1427L]
+Arguments: hashpartitioning(zcta#790, median_household_income#791L, population#792L, 200), ENSURE_REQUIREMENTS, [plan_id=599]
+
+(143) HashAggregate
+Input [8]: [zcta#790, median_household_income#791L, population#792L, count#1423L, sum#1424, count#1425L, sum#1426, count#1427L]
+Keys [3]: [zcta#790, median_household_income#791L, population#792L]
+Functions [3]: [count(business_id#774), avg(price_range#788), avg(weekly_hours#819)]
+Aggregate Attributes [3]: [count(business_id#774)#76L, avg(price_range#788)#77, avg(weekly_hours#819)#78]
+Results [6]: [zcta#790, median_household_income#791L, population#792L, count(business_id#774)#76L AS open_rest_count#820L, avg(price_range#788)#77 AS avg_price_range#821, avg(weekly_hours#819)#78 AS avg_weekly_hours#822]
+
+(144) Filter
+Input [6]: [zcta#790, median_household_income#791L, population#792L, open_rest_count#820L, avg_price_range#821, avg_weekly_hours#822]
+Condition : (open_rest_count#820L >= 20)
+
+(145) Project
+Output [5]: [zcta#790, median_household_income#791L, avg_price_range#821, avg_weekly_hours#822, ((cast(open_rest_count#820L as double) * 1000.0) / cast(population#792L as double)) AS density_per_1000#823]
+Input [6]: [zcta#790, median_household_income#791L, population#792L, open_rest_count#820L, avg_price_range#821, avg_weekly_hours#822]
+
+(146) Exchange
+Input [5]: [zcta#790, median_household_income#791L, avg_price_range#821, avg_weekly_hours#822, density_per_1000#823]
+Arguments: hashpartitioning(zcta#790, 200), ENSURE_REQUIREMENTS, [plan_id=620]
+
+(147) Sort
+Input [5]: [zcta#790, median_household_income#791L, avg_price_range#821, avg_weekly_hours#822, density_per_1000#823]
+Arguments: [zcta#790 ASC NULLS FIRST], false, 0
+
+(148) Scan parquet 
+Output [4]: [business_id#824, postal_code#828, is_open#833, categories#835]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(is_open), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,postal_code:string,is_open:int,categories:string>
+
+(149) Filter
+Input [4]: [business_id#824, postal_code#828, is_open#833, categories#835]
+Condition : (((((isnotnull(is_open#833) AND (is_open#833 = 1)) AND isnotnull(categories#835)) AND array_contains(transform(split(categories#835, ,, -1), lambdafunction(trim(lambda x_1#27, None), lambda x_1#27, false)), Restaurants)) AND isnotnull(trim(postal_code#828, None))) AND isnotnull(business_id#824))
+
+(150) Project
+Output [2]: [business_id#824, trim(postal_code#828, None) AS postal_code#839]
+Input [4]: [business_id#824, postal_code#828, is_open#833, categories#835]
+
+(151) Scan parquet 
+Output [3]: [zcta#840, median_household_income#841L, population#842L]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/acs_zcta]
+PushedFilters: [IsNotNull(zcta), IsNotNull(median_household_income), IsNotNull(population), GreaterThanOrEqual(median_household_income,0), GreaterThan(population,0)]
+ReadSchema: struct<zcta:string,median_household_income:bigint,population:bigint>
+
+(152) Filter
+Input [3]: [zcta#840, median_household_income#841L, population#842L]
+Condition : ((((isnotnull(zcta#840) AND isnotnull(median_household_income#841L)) AND isnotnull(population#842L)) AND (median_household_income#841L >= 0)) AND (population#842L > 0))
+
+(153) Project
+Output [1]: [zcta#840]
+Input [3]: [zcta#840, median_household_income#841L, population#842L]
+
+(154) BroadcastExchange
+Input [1]: [zcta#840]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=603]
+
+(155) BroadcastHashJoin
+Left keys [1]: [postal_code#839]
+Right keys [1]: [zcta#840]
+Join type: Inner
+Join condition: None
+
+(156) Project
+Output [2]: [business_id#824, zcta#840]
+Input [3]: [business_id#824, postal_code#839, zcta#840]
+
+(157) Exchange
+Input [2]: [business_id#824, zcta#840]
+Arguments: hashpartitioning(business_id#824, 200), ENSURE_REQUIREMENTS, [plan_id=608]
+
+(158) Sort
+Input [2]: [business_id#824, zcta#840]
+Arguments: [business_id#824 ASC NULLS FIRST], false, 0
+
+(159) Scan parquet 
+Output [3]: [business_id#872, stars#873, year#879]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PartitionFilters: [isnotnull(year#879), (year#879 >= 2017), (year#879 <= 2019)]
+PushedFilters: [IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,stars:double>
+
+(160) Filter
+Input [3]: [business_id#872, stars#873, year#879]
+Condition : isnotnull(business_id#872)
+
+(161) Project
+Output [2]: [business_id#872, stars#873]
+Input [3]: [business_id#872, stars#873, year#879]
+
+(162) Exchange
+Input [2]: [business_id#872, stars#873]
+Arguments: hashpartitioning(business_id#872, 200), ENSURE_REQUIREMENTS, [plan_id=609]
+
+(163) Sort
+Input [2]: [business_id#872, stars#873]
+Arguments: [business_id#872 ASC NULLS FIRST], false, 0
+
+(164) SortMergeJoin
+Left keys [1]: [business_id#824]
+Right keys [1]: [business_id#872]
+Join type: Inner
+Join condition: None
+
+(165) Project
+Output [2]: [zcta#840, stars#873]
+Input [4]: [business_id#824, zcta#840, business_id#872, stars#873]
+
+(166) HashAggregate
+Input [2]: [zcta#840, stars#873]
+Keys [1]: [zcta#840]
+Functions [1]: [partial_avg(stars#873)]
+Aggregate Attributes [2]: [sum#1430, count#1431L]
+Results [3]: [zcta#840, sum#1432, count#1433L]
+
+(167) Exchange
+Input [3]: [zcta#840, sum#1432, count#1433L]
+Arguments: hashpartitioning(zcta#840, 200), ENSURE_REQUIREMENTS, [plan_id=616]
+
+(168) HashAggregate
+Input [3]: [zcta#840, sum#1432, count#1433L]
+Keys [1]: [zcta#840]
+Functions [1]: [avg(stars#873)]
+Aggregate Attributes [1]: [avg(stars#873)#85]
+Results [2]: [zcta#840, avg(stars#873)#85 AS avg_review_stars_17_19#880]
+
+(169) Sort
+Input [2]: [zcta#840, avg_review_stars_17_19#880]
+Arguments: [zcta#840 ASC NULLS FIRST], false, 0
+
+(170) SortMergeJoin
+Left keys [1]: [zcta#790]
+Right keys [1]: [zcta#840]
+Join type: LeftOuter
+Join condition: None
+
+(171) Project
+Output [6]: [zcta#790, median_household_income#791L, density_per_1000#823, avg_price_range#821, avg_weekly_hours#822, avg_review_stars_17_19#880]
+Input [7]: [zcta#790, median_household_income#791L, avg_price_range#821, avg_weekly_hours#822, density_per_1000#823, zcta#840, avg_review_stars_17_19#880]
+
+(172) TakeOrderedAndProject
+Input [6]: [zcta#790, median_household_income#791L, density_per_1000#823, avg_price_range#821, avg_weekly_hours#822, avg_review_stars_17_19#880]
+Arguments: 10, [median_household_income#791L ASC NULLS FIRST, zcta#790 ASC NULLS FIRST], [median_household_income#791L, density_per_1000#823, avg_price_range#821, avg_weekly_hours#822, avg_review_stars_17_19#880]
+
+(173) HashAggregate
+Input [5]: [median_household_income#791L, density_per_1000#823, avg_price_range#821, avg_weekly_hours#822, avg_review_stars_17_19#880]
+Keys: []
+Functions [4]: [partial_corr(cast(median_household_income#791L as double), density_per_1000#823), partial_corr(cast(median_household_income#791L as double), avg_price_range#821), partial_corr(cast(median_household_income#791L as double), avg_weekly_hours#822), partial_corr(cast(median_household_income#791L as double), avg_review_stars_17_19#880)]
+Aggregate Attributes [24]: [n#881, xAvg#882, yAvg#883, ck#884, xMk#885, yMk#886, n#893, xAvg#894, yAvg#895, ck#896, xMk#897, yMk#898, n#905, xAvg#906, yAvg#907, ck#908, xMk#909, yMk#910, n#917, xAvg#918, yAvg#919, ck#920, xMk#921, yMk#922]
+Results [24]: [n#887, xAvg#888, yAvg#889, ck#890, xMk#891, yMk#892, n#899, xAvg#900, yAvg#901, ck#902, xMk#903, yMk#904, n#911, xAvg#912, yAvg#913, ck#914, xMk#915, yMk#916, n#923, xAvg#924, yAvg#925, ck#926, xMk#927, yMk#928]
+
+(174) HashAggregate
+Input [24]: [n#887, xAvg#888, yAvg#889, ck#890, xMk#891, yMk#892, n#899, xAvg#900, yAvg#901, ck#902, xMk#903, yMk#904, n#911, xAvg#912, yAvg#913, ck#914, xMk#915, yMk#916, n#923, xAvg#924, yAvg#925, ck#926, xMk#927, yMk#928]
+Keys: []
+Functions [4]: [corr(cast(median_household_income#791L as double), density_per_1000#823), corr(cast(median_household_income#791L as double), avg_price_range#821), corr(cast(median_household_income#791L as double), avg_weekly_hours#822), corr(cast(median_household_income#791L as double), avg_review_stars_17_19#880)]
+Aggregate Attributes [4]: [corr(cast(median_household_income#791L as double), density_per_1000#823)#638, corr(cast(median_household_income#791L as double), avg_price_range#821)#651, corr(cast(median_household_income#791L as double), avg_weekly_hours#822)#664, corr(cast(median_household_income#791L as double), avg_review_stars_17_19#880)#677]
+Results [5]: [BOTTOM_10 AS group#615, corr(cast(median_household_income#791L as double), density_per_1000#823)#638 AS corr_a_density#616, corr(cast(median_household_income#791L as double), avg_price_range#821)#651 AS corr_b_price#617, corr(cast(median_household_income#791L as double), avg_weekly_hours#822)#664 AS corr_c_hours#618, corr(cast(median_household_income#791L as double), avg_review_stars_17_19#880)#677 AS corr_d_stars#619]
+
+(175) Union
+
+(176) AdaptiveSparkPlan
+Output [5]: [group#135, corr_a_density#136, corr_b_price#137, corr_c_hours#138, corr_d_stars#139]
+Arguments: isFinalPlan=false
+
+
+
+[QUERY 5 - 1X4C8G] Wall-clock time: 8.378 sec
+Row(group='ALL', corr_a_density=-0.002616464520344388, corr_b_price=0.4743224818858191, corr_c_hours=-0.25667293704776417, corr_d_stars=0.02348956083209002)
+Row(group='TOP_10', corr_a_density=0.5443278670216862, corr_b_price=0.5305940362061757, corr_c_hours=-0.58873862265062, corr_d_stars=0.10441609570909355)
+Row(group='BOTTOM_10', corr_a_density=-0.20104946455832262, corr_b_price=-0.31224693975942036, corr_c_hours=-0.06392626254459965, corr_d_stars=0.4382079413757836)
+
+--- EXPLAIN QUERY 5 ---
+== Physical Plan ==
+AdaptiveSparkPlan (176)
++- Union (175)
+   :- HashAggregate (58)
+   :  +- Exchange (57)
+   :     +- HashAggregate (56)
+   :        +- Project (55)
+   :           +- SortMergeJoin LeftOuter (54)
+   :              :- Sort (31)
+   :              :  +- Exchange (30)
+   :              :     +- Project (29)
+   :              :        +- Filter (28)
+   :              :           +- HashAggregate (27)
+   :              :              +- Exchange (26)
+   :              :                 +- HashAggregate (25)
+   :              :                    +- Project (24)
+   :              :                       +- BroadcastHashJoin LeftOuter BuildRight (23)
+   :              :                          :- Project (9)
+   :              :                          :  +- BroadcastHashJoin Inner BuildRight (8)
+   :              :                          :     :- Project (4)
+   :              :                          :     :  +- Project (3)
+   :              :                          :     :     +- Filter (2)
+   :              :                          :     :        +- Scan parquet  (1)
+   :              :                          :     +- BroadcastExchange (7)
+   :              :                          :        +- Filter (6)
+   :              :                          :           +- Scan parquet  (5)
+   :              :                          +- BroadcastExchange (22)
+   :              :                             +- HashAggregate (21)
+   :              :                                +- Exchange (20)
+   :              :                                   +- HashAggregate (19)
+   :              :                                      +- Project (18)
+   :              :                                         +- Project (17)
+   :              :                                            +- Project (16)
+   :              :                                               +- Project (15)
+   :              :                                                  +- Filter (14)
+   :              :                                                     +- Generate (13)
+   :              :                                                        +- Project (12)
+   :              :                                                           +- Filter (11)
+   :              :                                                              +- Scan parquet  (10)
+   :              +- Sort (53)
+   :                 +- HashAggregate (52)
+   :                    +- Exchange (51)
+   :                       +- HashAggregate (50)
+   :                          +- Project (49)
+   :                             +- SortMergeJoin Inner (48)
+   :                                :- Sort (42)
+   :                                :  +- Exchange (41)
+   :                                :     +- Project (40)
+   :                                :        +- BroadcastHashJoin Inner BuildRight (39)
+   :                                :           :- Project (34)
+   :                                :           :  +- Filter (33)
+   :                                :           :     +- Scan parquet  (32)
+   :                                :           +- BroadcastExchange (38)
+   :                                :              +- Project (37)
+   :                                :                 +- Filter (36)
+   :                                :                    +- Scan parquet  (35)
+   :                                +- Sort (47)
+   :                                   +- Exchange (46)
+   :                                      +- Project (45)
+   :                                         +- Filter (44)
+   :                                            +- Scan parquet  (43)
+   :- HashAggregate (116)
+   :  +- HashAggregate (115)
+   :     +- TakeOrderedAndProject (114)
+   :        +- Project (113)
+   :           +- SortMergeJoin LeftOuter (112)
+   :              :- Sort (89)
+   :              :  +- Exchange (88)
+   :              :     +- Project (87)
+   :              :        +- Filter (86)
+   :              :           +- HashAggregate (85)
+   :              :              +- Exchange (84)
+   :              :                 +- HashAggregate (83)
+   :              :                    +- Project (82)
+   :              :                       +- BroadcastHashJoin LeftOuter BuildRight (81)
+   :              :                          :- Project (67)
+   :              :                          :  +- BroadcastHashJoin Inner BuildRight (66)
+   :              :                          :     :- Project (62)
+   :              :                          :     :  +- Project (61)
+   :              :                          :     :     +- Filter (60)
+   :              :                          :     :        +- Scan parquet  (59)
+   :              :                          :     +- BroadcastExchange (65)
+   :              :                          :        +- Filter (64)
+   :              :                          :           +- Scan parquet  (63)
+   :              :                          +- BroadcastExchange (80)
+   :              :                             +- HashAggregate (79)
+   :              :                                +- Exchange (78)
+   :              :                                   +- HashAggregate (77)
+   :              :                                      +- Project (76)
+   :              :                                         +- Project (75)
+   :              :                                            +- Project (74)
+   :              :                                               +- Project (73)
+   :              :                                                  +- Filter (72)
+   :              :                                                     +- Generate (71)
+   :              :                                                        +- Project (70)
+   :              :                                                           +- Filter (69)
+   :              :                                                              +- Scan parquet  (68)
+   :              +- Sort (111)
+   :                 +- HashAggregate (110)
+   :                    +- Exchange (109)
+   :                       +- HashAggregate (108)
+   :                          +- Project (107)
+   :                             +- SortMergeJoin Inner (106)
+   :                                :- Sort (100)
+   :                                :  +- Exchange (99)
+   :                                :     +- Project (98)
+   :                                :        +- BroadcastHashJoin Inner BuildRight (97)
+   :                                :           :- Project (92)
+   :                                :           :  +- Filter (91)
+   :                                :           :     +- Scan parquet  (90)
+   :                                :           +- BroadcastExchange (96)
+   :                                :              +- Project (95)
+   :                                :                 +- Filter (94)
+   :                                :                    +- Scan parquet  (93)
+   :                                +- Sort (105)
+   :                                   +- Exchange (104)
+   :                                      +- Project (103)
+   :                                         +- Filter (102)
+   :                                            +- Scan parquet  (101)
+   +- HashAggregate (174)
+      +- HashAggregate (173)
+         +- TakeOrderedAndProject (172)
+            +- Project (171)
+               +- SortMergeJoin LeftOuter (170)
+                  :- Sort (147)
+                  :  +- Exchange (146)
+                  :     +- Project (145)
+                  :        +- Filter (144)
+                  :           +- HashAggregate (143)
+                  :              +- Exchange (142)
+                  :                 +- HashAggregate (141)
+                  :                    +- Project (140)
+                  :                       +- BroadcastHashJoin LeftOuter BuildRight (139)
+                  :                          :- Project (125)
+                  :                          :  +- BroadcastHashJoin Inner BuildRight (124)
+                  :                          :     :- Project (120)
+                  :                          :     :  +- Project (119)
+                  :                          :     :     +- Filter (118)
+                  :                          :     :        +- Scan parquet  (117)
+                  :                          :     +- BroadcastExchange (123)
+                  :                          :        +- Filter (122)
+                  :                          :           +- Scan parquet  (121)
+                  :                          +- BroadcastExchange (138)
+                  :                             +- HashAggregate (137)
+                  :                                +- Exchange (136)
+                  :                                   +- HashAggregate (135)
+                  :                                      +- Project (134)
+                  :                                         +- Project (133)
+                  :                                            +- Project (132)
+                  :                                               +- Project (131)
+                  :                                                  +- Filter (130)
+                  :                                                     +- Generate (129)
+                  :                                                        +- Project (128)
+                  :                                                           +- Filter (127)
+                  :                                                              +- Scan parquet  (126)
+                  +- Sort (169)
+                     +- HashAggregate (168)
+                        +- Exchange (167)
+                           +- HashAggregate (166)
+                              +- Project (165)
+                                 +- SortMergeJoin Inner (164)
+                                    :- Sort (158)
+                                    :  +- Exchange (157)
+                                    :     +- Project (156)
+                                    :        +- BroadcastHashJoin Inner BuildRight (155)
+                                    :           :- Project (150)
+                                    :           :  +- Filter (149)
+                                    :           :     +- Scan parquet  (148)
+                                    :           +- BroadcastExchange (154)
+                                    :              +- Project (153)
+                                    :                 +- Filter (152)
+                                    :                    +- Scan parquet  (151)
+                                    +- Sort (163)
+                                       +- Exchange (162)
+                                          +- Project (161)
+                                             +- Filter (160)
+                                                +- Scan parquet  (159)
+
+
+(1) Scan parquet 
+Output [5]: [business_id#0, postal_code#4, is_open#9, attributes#936, categories#11]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(is_open), EqualTo(is_open,1), IsNotNull(categories)]
+ReadSchema: struct<business_id:string,postal_code:string,is_open:int,attributes:struct<0:string>,categories:string>
+
+(2) Filter
+Input [5]: [business_id#0, postal_code#4, is_open#9, attributes#936, categories#11]
+Condition : ((((isnotnull(is_open#9) AND (is_open#9 = 1)) AND isnotnull(categories#11)) AND array_contains(transform(split(categories#11, ,, -1), lambdafunction(trim(lambda x_1#27, None), lambda x_1#27, false)), Restaurants)) AND isnotnull(trim(postal_code#4, None)))
+
+(3) Project
+Output [3]: [business_id#0, postal_code#4, try_cast(attributes#936.0 as int) AS raw_price#29]
+Input [5]: [business_id#0, postal_code#4, is_open#9, attributes#936, categories#11]
+
+(4) Project
+Output [3]: [business_id#0, trim(postal_code#4, None) AS postal_code#31, CASE WHEN ((raw_price#29 >= 1) AND (raw_price#29 <= 4)) THEN raw_price#29 END AS price_range#30]
+Input [3]: [business_id#0, postal_code#4, raw_price#29]
+
+(5) Scan parquet 
+Output [3]: [zcta#23, median_household_income#24L, population#25L]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/acs_zcta]
+PushedFilters: [IsNotNull(zcta), IsNotNull(median_household_income), IsNotNull(population), GreaterThanOrEqual(median_household_income,0), GreaterThan(population,0)]
+ReadSchema: struct<zcta:string,median_household_income:bigint,population:bigint>
+
+(6) Filter
+Input [3]: [zcta#23, median_household_income#24L, population#25L]
+Condition : ((((isnotnull(zcta#23) AND isnotnull(median_household_income#24L)) AND isnotnull(population#25L)) AND (median_household_income#24L >= 0)) AND (population#25L > 0))
+
+(7) BroadcastExchange
+Input [3]: [zcta#23, median_household_income#24L, population#25L]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=507]
+
+(8) BroadcastHashJoin
+Left keys [1]: [postal_code#31]
+Right keys [1]: [zcta#23]
+Join type: Inner
+Join condition: None
+
+(9) Project
+Output [5]: [business_id#0, price_range#30, zcta#23, median_household_income#24L, population#25L]
+Input [6]: [business_id#0, postal_code#31, price_range#30, zcta#23, median_household_income#24L, population#25L]
+
+(10) Scan parquet 
+Output [4]: [business_id#49, is_open#58, categories#60, hours#939]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(is_open), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,is_open:int,categories:string,hours:struct<0:variant>>
+
+(11) Filter
+Input [4]: [business_id#49, is_open#58, categories#60, hours#939]
+Condition : ((((isnotnull(is_open#58) AND (is_open#58 = 1)) AND isnotnull(categories#60)) AND array_contains(transform(split(categories#60, ,, -1), lambdafunction(trim(lambda x_1#27, None), lambda x_1#27, false)), Restaurants)) AND isnotnull(business_id#49))
+
+(12) Project
+Output [2]: [business_id#49, hours#939.0 AS hours#61]
+Input [4]: [business_id#49, is_open#58, categories#60, hours#939]
+
+(13) Generate
+Input [2]: [business_id#49, hours#61]
+Arguments: variant_explode(hours#61), [business_id#49], false, [pos#33, key#34, value#35]
+
+(14) Filter
+Input [4]: [business_id#49, pos#33, key#34, value#35]
+Condition : (((((isnotnull(try_cast(value#35 as string)) AND Contains(try_cast(value#35 as string), -)) AND isnotnull(split(try_cast(value#35 as string), -, -1)[0])) AND isnotnull(split(try_cast(value#35 as string), -, -1)[1])) AND isnotnull(((try_cast(split(trim(split(try_cast(value#35 as string), -, -1)[0], None), :, -1)[0] as int) * 60) + try_cast(split(trim(split(try_cast(value#35 as string), -, -1)[0], None), :, -1)[1] as int)))) AND isnotnull(((try_cast(split(trim(split(try_cast(value#35 as string), -, -1)[1], None), :, -1)[0] as int) * 60) + try_cast(split(trim(split(try_cast(value#35 as string), -, -1)[1], None), :, -1)[1] as int))))
+
+(15) Project
+Output [2]: [business_id#49, split(try_cast(value#35 as string), -, -1) AS bounds#37]
+Input [4]: [business_id#49, pos#33, key#34, value#35]
+
+(16) Project
+Output [3]: [business_id#49, split(trim(bounds#37[0], None), :, -1) AS open_hm#38, split(trim(bounds#37[1], None), :, -1) AS close_hm#39]
+Input [2]: [business_id#49, bounds#37]
+
+(17) Project
+Output [3]: [business_id#49, ((try_cast(open_hm#38[0] as int) * 60) + try_cast(open_hm#38[1] as int)) AS open_min#40, ((try_cast(close_hm#39[0] as int) * 60) + try_cast(close_hm#39[1] as int)) AS close_min#41]
+Input [3]: [business_id#49, open_hm#38, close_hm#39]
+
+(18) Project
+Output [2]: [business_id#49, CASE WHEN (close_min#41 <= open_min#40) THEN (cast(((close_min#41 + 1440) - open_min#40) as double) / 60.0) ELSE (cast((close_min#41 - open_min#40) as double) / 60.0) END AS hours_open#42]
+Input [3]: [business_id#49, open_min#40, close_min#41]
+
+(19) HashAggregate
+Input [2]: [business_id#49, hours_open#42]
+Keys [1]: [business_id#49]
+Functions [1]: [partial_sum(hours_open#42)]
+Aggregate Attributes [1]: [sum#1300]
+Results [2]: [business_id#49, sum#1301]
+
+(20) Exchange
+Input [2]: [business_id#49, sum#1301]
+Arguments: hashpartitioning(business_id#49, 200), ENSURE_REQUIREMENTS, [plan_id=510]
+
+(21) HashAggregate
+Input [2]: [business_id#49, sum#1301]
+Keys [1]: [business_id#49]
+Functions [1]: [sum(hours_open#42)]
+Aggregate Attributes [1]: [sum(hours_open#42)#48]
+Results [2]: [business_id#49, sum(hours_open#42)#48 AS weekly_hours#43]
+
+(22) BroadcastExchange
+Input [2]: [business_id#49, weekly_hours#43]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=513]
+
+(23) BroadcastHashJoin
+Left keys [1]: [business_id#0]
+Right keys [1]: [business_id#49]
+Join type: LeftOuter
+Join condition: None
+
+(24) Project
+Output [6]: [business_id#0, price_range#30, zcta#23, median_household_income#24L, population#25L, weekly_hours#43]
+Input [7]: [business_id#0, price_range#30, zcta#23, median_household_income#24L, population#25L, business_id#49, weekly_hours#43]
+
+(25) HashAggregate
+Input [6]: [business_id#0, price_range#30, zcta#23, median_household_income#24L, population#25L, weekly_hours#43]
+Keys [3]: [zcta#23, median_household_income#24L, population#25L]
+Functions [3]: [partial_count(business_id#0), partial_avg(price_range#30), partial_avg(weekly_hours#43)]
+Aggregate Attributes [5]: [count#1290L, sum#1291, count#1292L, sum#1293, count#1294L]
+Results [8]: [zcta#23, median_household_income#24L, population#25L, count#1295L, sum#1296, count#1297L, sum#1298, count#1299L]
+
+(26) Exchange
+Input [8]: [zcta#23, median_household_income#24L, population#25L, count#1295L, sum#1296, count#1297L, sum#1298, count#1299L]
+Arguments: hashpartitioning(zcta#23, median_household_income#24L, population#25L, 200), ENSURE_REQUIREMENTS, [plan_id=518]
+
+(27) HashAggregate
+Input [8]: [zcta#23, median_household_income#24L, population#25L, count#1295L, sum#1296, count#1297L, sum#1298, count#1299L]
+Keys [3]: [zcta#23, median_household_income#24L, population#25L]
+Functions [3]: [count(business_id#0), avg(price_range#30), avg(weekly_hours#43)]
+Aggregate Attributes [3]: [count(business_id#0)#76L, avg(price_range#30)#77, avg(weekly_hours#43)#78]
+Results [6]: [zcta#23, median_household_income#24L, population#25L, count(business_id#0)#76L AS open_rest_count#66L, avg(price_range#30)#77 AS avg_price_range#67, avg(weekly_hours#43)#78 AS avg_weekly_hours#68]
+
+(28) Filter
+Input [6]: [zcta#23, median_household_income#24L, population#25L, open_rest_count#66L, avg_price_range#67, avg_weekly_hours#68]
+Condition : (open_rest_count#66L >= 20)
+
+(29) Project
+Output [5]: [zcta#23, median_household_income#24L, avg_price_range#67, avg_weekly_hours#68, ((cast(open_rest_count#66L as double) * 1000.0) / cast(population#25L as double)) AS density_per_1000#79]
+Input [6]: [zcta#23, median_household_income#24L, population#25L, open_rest_count#66L, avg_price_range#67, avg_weekly_hours#68]
+
+(30) Exchange
+Input [5]: [zcta#23, median_household_income#24L, avg_price_range#67, avg_weekly_hours#68, density_per_1000#79]
+Arguments: hashpartitioning(zcta#23, 200), ENSURE_REQUIREMENTS, [plan_id=539]
+
+(31) Sort
+Input [5]: [zcta#23, median_household_income#24L, avg_price_range#67, avg_weekly_hours#68, density_per_1000#79]
+Arguments: [zcta#23 ASC NULLS FIRST], false, 0
+
+(32) Scan parquet 
+Output [4]: [business_id#86, postal_code#90, is_open#95, categories#97]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(is_open), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,postal_code:string,is_open:int,categories:string>
+
+(33) Filter
+Input [4]: [business_id#86, postal_code#90, is_open#95, categories#97]
+Condition : (((((isnotnull(is_open#95) AND (is_open#95 = 1)) AND isnotnull(categories#97)) AND array_contains(transform(split(categories#97, ,, -1), lambdafunction(trim(lambda x_1#27, None), lambda x_1#27, false)), Restaurants)) AND isnotnull(trim(postal_code#90, None))) AND isnotnull(business_id#86))
+
+(34) Project
+Output [2]: [business_id#86, trim(postal_code#90, None) AS postal_code#101]
+Input [4]: [business_id#86, postal_code#90, is_open#95, categories#97]
+
+(35) Scan parquet 
+Output [3]: [zcta#102, median_household_income#103L, population#104L]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/acs_zcta]
+PushedFilters: [IsNotNull(zcta), IsNotNull(median_household_income), IsNotNull(population), GreaterThanOrEqual(median_household_income,0), GreaterThan(population,0)]
+ReadSchema: struct<zcta:string,median_household_income:bigint,population:bigint>
+
+(36) Filter
+Input [3]: [zcta#102, median_household_income#103L, population#104L]
+Condition : ((((isnotnull(zcta#102) AND isnotnull(median_household_income#103L)) AND isnotnull(population#104L)) AND (median_household_income#103L >= 0)) AND (population#104L > 0))
+
+(37) Project
+Output [1]: [zcta#102]
+Input [3]: [zcta#102, median_household_income#103L, population#104L]
+
+(38) BroadcastExchange
+Input [1]: [zcta#102]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=522]
+
+(39) BroadcastHashJoin
+Left keys [1]: [postal_code#101]
+Right keys [1]: [zcta#102]
+Join type: Inner
+Join condition: None
+
+(40) Project
+Output [2]: [business_id#86, zcta#102]
+Input [3]: [business_id#86, postal_code#101, zcta#102]
+
+(41) Exchange
+Input [2]: [business_id#86, zcta#102]
+Arguments: hashpartitioning(business_id#86, 200), ENSURE_REQUIREMENTS, [plan_id=527]
+
+(42) Sort
+Input [2]: [business_id#86, zcta#102]
+Arguments: [business_id#86 ASC NULLS FIRST], false, 0
+
+(43) Scan parquet 
+Output [3]: [business_id#15, stars#16, year#22]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PartitionFilters: [isnotnull(year#22), (year#22 >= 2017), (year#22 <= 2019)]
+PushedFilters: [IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,stars:double>
+
+(44) Filter
+Input [3]: [business_id#15, stars#16, year#22]
+Condition : isnotnull(business_id#15)
+
+(45) Project
+Output [2]: [business_id#15, stars#16]
+Input [3]: [business_id#15, stars#16, year#22]
+
+(46) Exchange
+Input [2]: [business_id#15, stars#16]
+Arguments: hashpartitioning(business_id#15, 200), ENSURE_REQUIREMENTS, [plan_id=528]
+
+(47) Sort
+Input [2]: [business_id#15, stars#16]
+Arguments: [business_id#15 ASC NULLS FIRST], false, 0
+
+(48) SortMergeJoin
+Left keys [1]: [business_id#86]
+Right keys [1]: [business_id#15]
+Join type: Inner
+Join condition: None
+
+(49) Project
+Output [2]: [zcta#102, stars#16]
+Input [4]: [business_id#86, zcta#102, business_id#15, stars#16]
+
+(50) HashAggregate
+Input [2]: [zcta#102, stars#16]
+Keys [1]: [zcta#102]
+Functions [1]: [partial_avg(stars#16)]
+Aggregate Attributes [2]: [sum#1302, count#1303L]
+Results [3]: [zcta#102, sum#1304, count#1305L]
+
+(51) Exchange
+Input [3]: [zcta#102, sum#1304, count#1305L]
+Arguments: hashpartitioning(zcta#102, 200), ENSURE_REQUIREMENTS, [plan_id=535]
+
+(52) HashAggregate
+Input [3]: [zcta#102, sum#1304, count#1305L]
+Keys [1]: [zcta#102]
+Functions [1]: [avg(stars#16)]
+Aggregate Attributes [1]: [avg(stars#16)#85]
+Results [2]: [zcta#102, avg(stars#16)#85 AS avg_review_stars_17_19#81]
+
+(53) Sort
+Input [2]: [zcta#102, avg_review_stars_17_19#81]
+Arguments: [zcta#102 ASC NULLS FIRST], false, 0
+
+(54) SortMergeJoin
+Left keys [1]: [zcta#23]
+Right keys [1]: [zcta#102]
+Join type: LeftOuter
+Join condition: None
+
+(55) Project
+Output [5]: [median_household_income#24L, density_per_1000#79, avg_price_range#67, avg_weekly_hours#68, avg_review_stars_17_19#81]
+Input [7]: [zcta#23, median_household_income#24L, avg_price_range#67, avg_weekly_hours#68, density_per_1000#79, zcta#102, avg_review_stars_17_19#81]
+
+(56) HashAggregate
+Input [5]: [median_household_income#24L, density_per_1000#79, avg_price_range#67, avg_weekly_hours#68, avg_review_stars_17_19#81]
+Keys: []
+Functions [4]: [partial_corr(cast(median_household_income#24L as double), density_per_1000#79), partial_corr(cast(median_household_income#24L as double), avg_price_range#67), partial_corr(cast(median_household_income#24L as double), avg_weekly_hours#68), partial_corr(cast(median_household_income#24L as double), avg_review_stars_17_19#81)]
+Aggregate Attributes [24]: [n#246, xAvg#247, yAvg#248, ck#249, xMk#250, yMk#251, n#258, xAvg#259, yAvg#260, ck#261, xMk#262, yMk#263, n#270, xAvg#271, yAvg#272, ck#273, xMk#274, yMk#275, n#282, xAvg#283, yAvg#284, ck#285, xMk#286, yMk#287]
+Results [24]: [n#252, xAvg#253, yAvg#254, ck#255, xMk#256, yMk#257, n#264, xAvg#265, yAvg#266, ck#267, xMk#268, yMk#269, n#276, xAvg#277, yAvg#278, ck#279, xMk#280, yMk#281, n#288, xAvg#289, yAvg#290, ck#291, xMk#292, yMk#293]
+
+(57) Exchange
+Input [24]: [n#252, xAvg#253, yAvg#254, ck#255, xMk#256, yMk#257, n#264, xAvg#265, yAvg#266, ck#267, xMk#268, yMk#269, n#276, xAvg#277, yAvg#278, ck#279, xMk#280, yMk#281, n#288, xAvg#289, yAvg#290, ck#291, xMk#292, yMk#293]
+Arguments: SinglePartition, ENSURE_REQUIREMENTS, [plan_id=546]
+
+(58) HashAggregate
+Input [24]: [n#252, xAvg#253, yAvg#254, ck#255, xMk#256, yMk#257, n#264, xAvg#265, yAvg#266, ck#267, xMk#268, yMk#269, n#276, xAvg#277, yAvg#278, ck#279, xMk#280, yMk#281, n#288, xAvg#289, yAvg#290, ck#291, xMk#292, yMk#293]
+Keys: []
+Functions [4]: [corr(cast(median_household_income#24L as double), density_per_1000#79), corr(cast(median_household_income#24L as double), avg_price_range#67), corr(cast(median_household_income#24L as double), avg_weekly_hours#68), corr(cast(median_household_income#24L as double), avg_review_stars_17_19#81)]
+Aggregate Attributes [4]: [corr(cast(median_household_income#24L as double), density_per_1000#79)#158, corr(cast(median_household_income#24L as double), avg_price_range#67)#171, corr(cast(median_household_income#24L as double), avg_weekly_hours#68)#184, corr(cast(median_household_income#24L as double), avg_review_stars_17_19#81)#197]
+Results [5]: [ALL AS group#135, corr(cast(median_household_income#24L as double), density_per_1000#79)#158 AS corr_a_density#136, corr(cast(median_household_income#24L as double), avg_price_range#67)#171 AS corr_b_price#137, corr(cast(median_household_income#24L as double), avg_weekly_hours#68)#184 AS corr_c_hours#138, corr(cast(median_household_income#24L as double), avg_review_stars_17_19#81)#197 AS corr_d_stars#139]
+
+(59) Scan parquet 
+Output [5]: [business_id#453, postal_code#457, is_open#462, attributes#942, categories#464]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(is_open), EqualTo(is_open,1), IsNotNull(categories)]
+ReadSchema: struct<business_id:string,postal_code:string,is_open:int,attributes:struct<0:string>,categories:string>
+
+(60) Filter
+Input [5]: [business_id#453, postal_code#457, is_open#462, attributes#942, categories#464]
+Condition : ((((isnotnull(is_open#462) AND (is_open#462 = 1)) AND isnotnull(categories#464)) AND array_contains(transform(split(categories#464, ,, -1), lambdafunction(trim(lambda x_1#27, None), lambda x_1#27, false)), Restaurants)) AND isnotnull(trim(postal_code#457, None)))
+
+(61) Project
+Output [3]: [business_id#453, postal_code#457, try_cast(attributes#942.0 as int) AS raw_price#466]
+Input [5]: [business_id#453, postal_code#457, is_open#462, attributes#942, categories#464]
+
+(62) Project
+Output [3]: [business_id#453, trim(postal_code#457, None) AS postal_code#468, CASE WHEN ((raw_price#466 >= 1) AND (raw_price#466 <= 4)) THEN raw_price#466 END AS price_range#467]
+Input [3]: [business_id#453, postal_code#457, raw_price#466]
+
+(63) Scan parquet 
+Output [3]: [zcta#469, median_household_income#470L, population#471L]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/acs_zcta]
+PushedFilters: [IsNotNull(zcta), IsNotNull(median_household_income), IsNotNull(population), GreaterThanOrEqual(median_household_income,0), GreaterThan(population,0)]
+ReadSchema: struct<zcta:string,median_household_income:bigint,population:bigint>
+
+(64) Filter
+Input [3]: [zcta#469, median_household_income#470L, population#471L]
+Condition : ((((isnotnull(zcta#469) AND isnotnull(median_household_income#470L)) AND isnotnull(population#471L)) AND (median_household_income#470L >= 0)) AND (population#471L > 0))
+
+(65) BroadcastExchange
+Input [3]: [zcta#469, median_household_income#470L, population#471L]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=548]
+
+(66) BroadcastHashJoin
+Left keys [1]: [postal_code#468]
+Right keys [1]: [zcta#469]
+Join type: Inner
+Join condition: None
+
+(67) Project
+Output [5]: [business_id#453, price_range#467, zcta#469, median_household_income#470L, population#471L]
+Input [6]: [business_id#453, postal_code#468, price_range#467, zcta#469, median_household_income#470L, population#471L]
+
+(68) Scan parquet 
+Output [4]: [business_id#472, is_open#481, categories#483, hours#945]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(is_open), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,is_open:int,categories:string,hours:struct<0:variant>>
+
+(69) Filter
+Input [4]: [business_id#472, is_open#481, categories#483, hours#945]
+Condition : ((((isnotnull(is_open#481) AND (is_open#481 = 1)) AND isnotnull(categories#483)) AND array_contains(transform(split(categories#483, ,, -1), lambdafunction(trim(lambda x_1#27, None), lambda x_1#27, false)), Restaurants)) AND isnotnull(business_id#472))
+
+(70) Project
+Output [2]: [business_id#472, hours#945.0 AS hours#484]
+Input [4]: [business_id#472, is_open#481, categories#483, hours#945]
+
+(71) Generate
+Input [2]: [business_id#472, hours#484]
+Arguments: variant_explode(hours#484), [business_id#472], false, [pos#488, key#489, value#490]
+
+(72) Filter
+Input [4]: [business_id#472, pos#488, key#489, value#490]
+Condition : (((((isnotnull(try_cast(value#490 as string)) AND Contains(try_cast(value#490 as string), -)) AND isnotnull(split(try_cast(value#490 as string), -, -1)[0])) AND isnotnull(split(try_cast(value#490 as string), -, -1)[1])) AND isnotnull(((try_cast(split(trim(split(try_cast(value#490 as string), -, -1)[0], None), :, -1)[0] as int) * 60) + try_cast(split(trim(split(try_cast(value#490 as string), -, -1)[0], None), :, -1)[1] as int)))) AND isnotnull(((try_cast(split(trim(split(try_cast(value#490 as string), -, -1)[1], None), :, -1)[0] as int) * 60) + try_cast(split(trim(split(try_cast(value#490 as string), -, -1)[1], None), :, -1)[1] as int))))
+
+(73) Project
+Output [2]: [business_id#472, split(try_cast(value#490 as string), -, -1) AS bounds#492]
+Input [4]: [business_id#472, pos#488, key#489, value#490]
+
+(74) Project
+Output [3]: [business_id#472, split(trim(bounds#492[0], None), :, -1) AS open_hm#493, split(trim(bounds#492[1], None), :, -1) AS close_hm#494]
+Input [2]: [business_id#472, bounds#492]
+
+(75) Project
+Output [3]: [business_id#472, ((try_cast(open_hm#493[0] as int) * 60) + try_cast(open_hm#493[1] as int)) AS open_min#495, ((try_cast(close_hm#494[0] as int) * 60) + try_cast(close_hm#494[1] as int)) AS close_min#496]
+Input [3]: [business_id#472, open_hm#493, close_hm#494]
+
+(76) Project
+Output [2]: [business_id#472, CASE WHEN (close_min#496 <= open_min#495) THEN (cast(((close_min#496 + 1440) - open_min#495) as double) / 60.0) ELSE (cast((close_min#496 - open_min#495) as double) / 60.0) END AS hours_open#497]
+Input [3]: [business_id#472, open_min#495, close_min#496]
+
+(77) HashAggregate
+Input [2]: [business_id#472, hours_open#497]
+Keys [1]: [business_id#472]
+Functions [1]: [partial_sum(hours_open#497)]
+Aggregate Attributes [1]: [sum#1364]
+Results [2]: [business_id#472, sum#1365]
+
+(78) Exchange
+Input [2]: [business_id#472, sum#1365]
+Arguments: hashpartitioning(business_id#472, 200), ENSURE_REQUIREMENTS, [plan_id=551]
+
+(79) HashAggregate
+Input [2]: [business_id#472, sum#1365]
+Keys [1]: [business_id#472]
+Functions [1]: [sum(hours_open#497)]
+Aggregate Attributes [1]: [sum(hours_open#497)#48]
+Results [2]: [business_id#472, sum(hours_open#497)#48 AS weekly_hours#498]
+
+(80) BroadcastExchange
+Input [2]: [business_id#472, weekly_hours#498]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=554]
+
+(81) BroadcastHashJoin
+Left keys [1]: [business_id#453]
+Right keys [1]: [business_id#472]
+Join type: LeftOuter
+Join condition: None
+
+(82) Project
+Output [6]: [business_id#453, price_range#467, zcta#469, median_household_income#470L, population#471L, weekly_hours#498]
+Input [7]: [business_id#453, price_range#467, zcta#469, median_household_income#470L, population#471L, business_id#472, weekly_hours#498]
+
+(83) HashAggregate
+Input [6]: [business_id#453, price_range#467, zcta#469, median_household_income#470L, population#471L, weekly_hours#498]
+Keys [3]: [zcta#469, median_household_income#470L, population#471L]
+Functions [3]: [partial_count(business_id#453), partial_avg(price_range#467), partial_avg(weekly_hours#498)]
+Aggregate Attributes [5]: [count#1354L, sum#1355, count#1356L, sum#1357, count#1358L]
+Results [8]: [zcta#469, median_household_income#470L, population#471L, count#1359L, sum#1360, count#1361L, sum#1362, count#1363L]
+
+(84) Exchange
+Input [8]: [zcta#469, median_household_income#470L, population#471L, count#1359L, sum#1360, count#1361L, sum#1362, count#1363L]
+Arguments: hashpartitioning(zcta#469, median_household_income#470L, population#471L, 200), ENSURE_REQUIREMENTS, [plan_id=559]
+
+(85) HashAggregate
+Input [8]: [zcta#469, median_household_income#470L, population#471L, count#1359L, sum#1360, count#1361L, sum#1362, count#1363L]
+Keys [3]: [zcta#469, median_household_income#470L, population#471L]
+Functions [3]: [count(business_id#453), avg(price_range#467), avg(weekly_hours#498)]
+Aggregate Attributes [3]: [count(business_id#453)#76L, avg(price_range#467)#77, avg(weekly_hours#498)#78]
+Results [6]: [zcta#469, median_household_income#470L, population#471L, count(business_id#453)#76L AS open_rest_count#499L, avg(price_range#467)#77 AS avg_price_range#500, avg(weekly_hours#498)#78 AS avg_weekly_hours#501]
+
+(86) Filter
+Input [6]: [zcta#469, median_household_income#470L, population#471L, open_rest_count#499L, avg_price_range#500, avg_weekly_hours#501]
+Condition : (open_rest_count#499L >= 20)
+
+(87) Project
+Output [5]: [zcta#469, median_household_income#470L, avg_price_range#500, avg_weekly_hours#501, ((cast(open_rest_count#499L as double) * 1000.0) / cast(population#471L as double)) AS density_per_1000#502]
+Input [6]: [zcta#469, median_household_income#470L, population#471L, open_rest_count#499L, avg_price_range#500, avg_weekly_hours#501]
+
+(88) Exchange
+Input [5]: [zcta#469, median_household_income#470L, avg_price_range#500, avg_weekly_hours#501, density_per_1000#502]
+Arguments: hashpartitioning(zcta#469, 200), ENSURE_REQUIREMENTS, [plan_id=580]
+
+(89) Sort
+Input [5]: [zcta#469, median_household_income#470L, avg_price_range#500, avg_weekly_hours#501, density_per_1000#502]
+Arguments: [zcta#469 ASC NULLS FIRST], false, 0
+
+(90) Scan parquet 
+Output [4]: [business_id#503, postal_code#507, is_open#512, categories#514]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(is_open), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,postal_code:string,is_open:int,categories:string>
+
+(91) Filter
+Input [4]: [business_id#503, postal_code#507, is_open#512, categories#514]
+Condition : (((((isnotnull(is_open#512) AND (is_open#512 = 1)) AND isnotnull(categories#514)) AND array_contains(transform(split(categories#514, ,, -1), lambdafunction(trim(lambda x_1#27, None), lambda x_1#27, false)), Restaurants)) AND isnotnull(trim(postal_code#507, None))) AND isnotnull(business_id#503))
+
+(92) Project
+Output [2]: [business_id#503, trim(postal_code#507, None) AS postal_code#518]
+Input [4]: [business_id#503, postal_code#507, is_open#512, categories#514]
+
+(93) Scan parquet 
+Output [3]: [zcta#519, median_household_income#520L, population#521L]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/acs_zcta]
+PushedFilters: [IsNotNull(zcta), IsNotNull(median_household_income), IsNotNull(population), GreaterThanOrEqual(median_household_income,0), GreaterThan(population,0)]
+ReadSchema: struct<zcta:string,median_household_income:bigint,population:bigint>
+
+(94) Filter
+Input [3]: [zcta#519, median_household_income#520L, population#521L]
+Condition : ((((isnotnull(zcta#519) AND isnotnull(median_household_income#520L)) AND isnotnull(population#521L)) AND (median_household_income#520L >= 0)) AND (population#521L > 0))
+
+(95) Project
+Output [1]: [zcta#519]
+Input [3]: [zcta#519, median_household_income#520L, population#521L]
+
+(96) BroadcastExchange
+Input [1]: [zcta#519]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=563]
+
+(97) BroadcastHashJoin
+Left keys [1]: [postal_code#518]
+Right keys [1]: [zcta#519]
+Join type: Inner
+Join condition: None
+
+(98) Project
+Output [2]: [business_id#503, zcta#519]
+Input [3]: [business_id#503, postal_code#518, zcta#519]
+
+(99) Exchange
+Input [2]: [business_id#503, zcta#519]
+Arguments: hashpartitioning(business_id#503, 200), ENSURE_REQUIREMENTS, [plan_id=568]
+
+(100) Sort
+Input [2]: [business_id#503, zcta#519]
+Arguments: [business_id#503 ASC NULLS FIRST], false, 0
+
+(101) Scan parquet 
+Output [3]: [business_id#551, stars#552, year#558]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PartitionFilters: [isnotnull(year#558), (year#558 >= 2017), (year#558 <= 2019)]
+PushedFilters: [IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,stars:double>
+
+(102) Filter
+Input [3]: [business_id#551, stars#552, year#558]
+Condition : isnotnull(business_id#551)
+
+(103) Project
+Output [2]: [business_id#551, stars#552]
+Input [3]: [business_id#551, stars#552, year#558]
+
+(104) Exchange
+Input [2]: [business_id#551, stars#552]
+Arguments: hashpartitioning(business_id#551, 200), ENSURE_REQUIREMENTS, [plan_id=569]
+
+(105) Sort
+Input [2]: [business_id#551, stars#552]
+Arguments: [business_id#551 ASC NULLS FIRST], false, 0
+
+(106) SortMergeJoin
+Left keys [1]: [business_id#503]
+Right keys [1]: [business_id#551]
+Join type: Inner
+Join condition: None
+
+(107) Project
+Output [2]: [zcta#519, stars#552]
+Input [4]: [business_id#503, zcta#519, business_id#551, stars#552]
+
+(108) HashAggregate
+Input [2]: [zcta#519, stars#552]
+Keys [1]: [zcta#519]
+Functions [1]: [partial_avg(stars#552)]
+Aggregate Attributes [2]: [sum#1366, count#1367L]
+Results [3]: [zcta#519, sum#1368, count#1369L]
+
+(109) Exchange
+Input [3]: [zcta#519, sum#1368, count#1369L]
+Arguments: hashpartitioning(zcta#519, 200), ENSURE_REQUIREMENTS, [plan_id=576]
+
+(110) HashAggregate
+Input [3]: [zcta#519, sum#1368, count#1369L]
+Keys [1]: [zcta#519]
+Functions [1]: [avg(stars#552)]
+Aggregate Attributes [1]: [avg(stars#552)#85]
+Results [2]: [zcta#519, avg(stars#552)#85 AS avg_review_stars_17_19#559]
+
+(111) Sort
+Input [2]: [zcta#519, avg_review_stars_17_19#559]
+Arguments: [zcta#519 ASC NULLS FIRST], false, 0
+
+(112) SortMergeJoin
+Left keys [1]: [zcta#469]
+Right keys [1]: [zcta#519]
+Join type: LeftOuter
+Join condition: None
+
+(113) Project
+Output [6]: [zcta#469, median_household_income#470L, density_per_1000#502, avg_price_range#500, avg_weekly_hours#501, avg_review_stars_17_19#559]
+Input [7]: [zcta#469, median_household_income#470L, avg_price_range#500, avg_weekly_hours#501, density_per_1000#502, zcta#519, avg_review_stars_17_19#559]
+
+(114) TakeOrderedAndProject
+Input [6]: [zcta#469, median_household_income#470L, density_per_1000#502, avg_price_range#500, avg_weekly_hours#501, avg_review_stars_17_19#559]
+Arguments: 10, [median_household_income#470L DESC NULLS LAST, zcta#469 ASC NULLS FIRST], [median_household_income#470L, density_per_1000#502, avg_price_range#500, avg_weekly_hours#501, avg_review_stars_17_19#559]
+
+(115) HashAggregate
+Input [5]: [median_household_income#470L, density_per_1000#502, avg_price_range#500, avg_weekly_hours#501, avg_review_stars_17_19#559]
+Keys: []
+Functions [4]: [partial_corr(cast(median_household_income#470L as double), density_per_1000#502), partial_corr(cast(median_household_income#470L as double), avg_price_range#500), partial_corr(cast(median_household_income#470L as double), avg_weekly_hours#501), partial_corr(cast(median_household_income#470L as double), avg_review_stars_17_19#559)]
+Aggregate Attributes [24]: [n#560, xAvg#561, yAvg#562, ck#563, xMk#564, yMk#565, n#572, xAvg#573, yAvg#574, ck#575, xMk#576, yMk#577, n#584, xAvg#585, yAvg#586, ck#587, xMk#588, yMk#589, n#596, xAvg#597, yAvg#598, ck#599, xMk#600, yMk#601]
+Results [24]: [n#566, xAvg#567, yAvg#568, ck#569, xMk#570, yMk#571, n#578, xAvg#579, yAvg#580, ck#581, xMk#582, yMk#583, n#590, xAvg#591, yAvg#592, ck#593, xMk#594, yMk#595, n#602, xAvg#603, yAvg#604, ck#605, xMk#606, yMk#607]
+
+(116) HashAggregate
+Input [24]: [n#566, xAvg#567, yAvg#568, ck#569, xMk#570, yMk#571, n#578, xAvg#579, yAvg#580, ck#581, xMk#582, yMk#583, n#590, xAvg#591, yAvg#592, ck#593, xMk#594, yMk#595, n#602, xAvg#603, yAvg#604, ck#605, xMk#606, yMk#607]
+Keys: []
+Functions [4]: [corr(cast(median_household_income#470L as double), density_per_1000#502), corr(cast(median_household_income#470L as double), avg_price_range#500), corr(cast(median_household_income#470L as double), avg_weekly_hours#501), corr(cast(median_household_income#470L as double), avg_review_stars_17_19#559)]
+Aggregate Attributes [4]: [corr(cast(median_household_income#470L as double), density_per_1000#502)#317, corr(cast(median_household_income#470L as double), avg_price_range#500)#330, corr(cast(median_household_income#470L as double), avg_weekly_hours#501)#343, corr(cast(median_household_income#470L as double), avg_review_stars_17_19#559)#356]
+Results [5]: [TOP_10 AS group#294, corr(cast(median_household_income#470L as double), density_per_1000#502)#317 AS corr_a_density#295, corr(cast(median_household_income#470L as double), avg_price_range#500)#330 AS corr_b_price#296, corr(cast(median_household_income#470L as double), avg_weekly_hours#501)#343 AS corr_c_hours#297, corr(cast(median_household_income#470L as double), avg_review_stars_17_19#559)#356 AS corr_d_stars#298]
+
+(117) Scan parquet 
+Output [5]: [business_id#774, postal_code#778, is_open#783, attributes#948, categories#785]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(is_open), EqualTo(is_open,1), IsNotNull(categories)]
+ReadSchema: struct<business_id:string,postal_code:string,is_open:int,attributes:struct<0:string>,categories:string>
+
+(118) Filter
+Input [5]: [business_id#774, postal_code#778, is_open#783, attributes#948, categories#785]
+Condition : ((((isnotnull(is_open#783) AND (is_open#783 = 1)) AND isnotnull(categories#785)) AND array_contains(transform(split(categories#785, ,, -1), lambdafunction(trim(lambda x_1#27, None), lambda x_1#27, false)), Restaurants)) AND isnotnull(trim(postal_code#778, None)))
+
+(119) Project
+Output [3]: [business_id#774, postal_code#778, try_cast(attributes#948.0 as int) AS raw_price#787]
+Input [5]: [business_id#774, postal_code#778, is_open#783, attributes#948, categories#785]
+
+(120) Project
+Output [3]: [business_id#774, trim(postal_code#778, None) AS postal_code#789, CASE WHEN ((raw_price#787 >= 1) AND (raw_price#787 <= 4)) THEN raw_price#787 END AS price_range#788]
+Input [3]: [business_id#774, postal_code#778, raw_price#787]
+
+(121) Scan parquet 
+Output [3]: [zcta#790, median_household_income#791L, population#792L]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/acs_zcta]
+PushedFilters: [IsNotNull(zcta), IsNotNull(median_household_income), IsNotNull(population), GreaterThanOrEqual(median_household_income,0), GreaterThan(population,0)]
+ReadSchema: struct<zcta:string,median_household_income:bigint,population:bigint>
+
+(122) Filter
+Input [3]: [zcta#790, median_household_income#791L, population#792L]
+Condition : ((((isnotnull(zcta#790) AND isnotnull(median_household_income#791L)) AND isnotnull(population#792L)) AND (median_household_income#791L >= 0)) AND (population#792L > 0))
+
+(123) BroadcastExchange
+Input [3]: [zcta#790, median_household_income#791L, population#792L]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=588]
+
+(124) BroadcastHashJoin
+Left keys [1]: [postal_code#789]
+Right keys [1]: [zcta#790]
+Join type: Inner
+Join condition: None
+
+(125) Project
+Output [5]: [business_id#774, price_range#788, zcta#790, median_household_income#791L, population#792L]
+Input [6]: [business_id#774, postal_code#789, price_range#788, zcta#790, median_household_income#791L, population#792L]
+
+(126) Scan parquet 
+Output [4]: [business_id#793, is_open#802, categories#804, hours#951]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(is_open), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,is_open:int,categories:string,hours:struct<0:variant>>
+
+(127) Filter
+Input [4]: [business_id#793, is_open#802, categories#804, hours#951]
+Condition : ((((isnotnull(is_open#802) AND (is_open#802 = 1)) AND isnotnull(categories#804)) AND array_contains(transform(split(categories#804, ,, -1), lambdafunction(trim(lambda x_1#27, None), lambda x_1#27, false)), Restaurants)) AND isnotnull(business_id#793))
+
+(128) Project
+Output [2]: [business_id#793, hours#951.0 AS hours#805]
+Input [4]: [business_id#793, is_open#802, categories#804, hours#951]
+
+(129) Generate
+Input [2]: [business_id#793, hours#805]
+Arguments: variant_explode(hours#805), [business_id#793], false, [pos#809, key#810, value#811]
+
+(130) Filter
+Input [4]: [business_id#793, pos#809, key#810, value#811]
+Condition : (((((isnotnull(try_cast(value#811 as string)) AND Contains(try_cast(value#811 as string), -)) AND isnotnull(split(try_cast(value#811 as string), -, -1)[0])) AND isnotnull(split(try_cast(value#811 as string), -, -1)[1])) AND isnotnull(((try_cast(split(trim(split(try_cast(value#811 as string), -, -1)[0], None), :, -1)[0] as int) * 60) + try_cast(split(trim(split(try_cast(value#811 as string), -, -1)[0], None), :, -1)[1] as int)))) AND isnotnull(((try_cast(split(trim(split(try_cast(value#811 as string), -, -1)[1], None), :, -1)[0] as int) * 60) + try_cast(split(trim(split(try_cast(value#811 as string), -, -1)[1], None), :, -1)[1] as int))))
+
+(131) Project
+Output [2]: [business_id#793, split(try_cast(value#811 as string), -, -1) AS bounds#813]
+Input [4]: [business_id#793, pos#809, key#810, value#811]
+
+(132) Project
+Output [3]: [business_id#793, split(trim(bounds#813[0], None), :, -1) AS open_hm#814, split(trim(bounds#813[1], None), :, -1) AS close_hm#815]
+Input [2]: [business_id#793, bounds#813]
+
+(133) Project
+Output [3]: [business_id#793, ((try_cast(open_hm#814[0] as int) * 60) + try_cast(open_hm#814[1] as int)) AS open_min#816, ((try_cast(close_hm#815[0] as int) * 60) + try_cast(close_hm#815[1] as int)) AS close_min#817]
+Input [3]: [business_id#793, open_hm#814, close_hm#815]
+
+(134) Project
+Output [2]: [business_id#793, CASE WHEN (close_min#817 <= open_min#816) THEN (cast(((close_min#817 + 1440) - open_min#816) as double) / 60.0) ELSE (cast((close_min#817 - open_min#816) as double) / 60.0) END AS hours_open#818]
+Input [3]: [business_id#793, open_min#816, close_min#817]
+
+(135) HashAggregate
+Input [2]: [business_id#793, hours_open#818]
+Keys [1]: [business_id#793]
+Functions [1]: [partial_sum(hours_open#818)]
+Aggregate Attributes [1]: [sum#1428]
+Results [2]: [business_id#793, sum#1429]
+
+(136) Exchange
+Input [2]: [business_id#793, sum#1429]
+Arguments: hashpartitioning(business_id#793, 200), ENSURE_REQUIREMENTS, [plan_id=591]
+
+(137) HashAggregate
+Input [2]: [business_id#793, sum#1429]
+Keys [1]: [business_id#793]
+Functions [1]: [sum(hours_open#818)]
+Aggregate Attributes [1]: [sum(hours_open#818)#48]
+Results [2]: [business_id#793, sum(hours_open#818)#48 AS weekly_hours#819]
+
+(138) BroadcastExchange
+Input [2]: [business_id#793, weekly_hours#819]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=594]
+
+(139) BroadcastHashJoin
+Left keys [1]: [business_id#774]
+Right keys [1]: [business_id#793]
+Join type: LeftOuter
+Join condition: None
+
+(140) Project
+Output [6]: [business_id#774, price_range#788, zcta#790, median_household_income#791L, population#792L, weekly_hours#819]
+Input [7]: [business_id#774, price_range#788, zcta#790, median_household_income#791L, population#792L, business_id#793, weekly_hours#819]
+
+(141) HashAggregate
+Input [6]: [business_id#774, price_range#788, zcta#790, median_household_income#791L, population#792L, weekly_hours#819]
+Keys [3]: [zcta#790, median_household_income#791L, population#792L]
+Functions [3]: [partial_count(business_id#774), partial_avg(price_range#788), partial_avg(weekly_hours#819)]
+Aggregate Attributes [5]: [count#1418L, sum#1419, count#1420L, sum#1421, count#1422L]
+Results [8]: [zcta#790, median_household_income#791L, population#792L, count#1423L, sum#1424, count#1425L, sum#1426, count#1427L]
+
+(142) Exchange
+Input [8]: [zcta#790, median_household_income#791L, population#792L, count#1423L, sum#1424, count#1425L, sum#1426, count#1427L]
+Arguments: hashpartitioning(zcta#790, median_household_income#791L, population#792L, 200), ENSURE_REQUIREMENTS, [plan_id=599]
+
+(143) HashAggregate
+Input [8]: [zcta#790, median_household_income#791L, population#792L, count#1423L, sum#1424, count#1425L, sum#1426, count#1427L]
+Keys [3]: [zcta#790, median_household_income#791L, population#792L]
+Functions [3]: [count(business_id#774), avg(price_range#788), avg(weekly_hours#819)]
+Aggregate Attributes [3]: [count(business_id#774)#76L, avg(price_range#788)#77, avg(weekly_hours#819)#78]
+Results [6]: [zcta#790, median_household_income#791L, population#792L, count(business_id#774)#76L AS open_rest_count#820L, avg(price_range#788)#77 AS avg_price_range#821, avg(weekly_hours#819)#78 AS avg_weekly_hours#822]
+
+(144) Filter
+Input [6]: [zcta#790, median_household_income#791L, population#792L, open_rest_count#820L, avg_price_range#821, avg_weekly_hours#822]
+Condition : (open_rest_count#820L >= 20)
+
+(145) Project
+Output [5]: [zcta#790, median_household_income#791L, avg_price_range#821, avg_weekly_hours#822, ((cast(open_rest_count#820L as double) * 1000.0) / cast(population#792L as double)) AS density_per_1000#823]
+Input [6]: [zcta#790, median_household_income#791L, population#792L, open_rest_count#820L, avg_price_range#821, avg_weekly_hours#822]
+
+(146) Exchange
+Input [5]: [zcta#790, median_household_income#791L, avg_price_range#821, avg_weekly_hours#822, density_per_1000#823]
+Arguments: hashpartitioning(zcta#790, 200), ENSURE_REQUIREMENTS, [plan_id=620]
+
+(147) Sort
+Input [5]: [zcta#790, median_household_income#791L, avg_price_range#821, avg_weekly_hours#822, density_per_1000#823]
+Arguments: [zcta#790 ASC NULLS FIRST], false, 0
+
+(148) Scan parquet 
+Output [4]: [business_id#824, postal_code#828, is_open#833, categories#835]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(is_open), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,postal_code:string,is_open:int,categories:string>
+
+(149) Filter
+Input [4]: [business_id#824, postal_code#828, is_open#833, categories#835]
+Condition : (((((isnotnull(is_open#833) AND (is_open#833 = 1)) AND isnotnull(categories#835)) AND array_contains(transform(split(categories#835, ,, -1), lambdafunction(trim(lambda x_1#27, None), lambda x_1#27, false)), Restaurants)) AND isnotnull(trim(postal_code#828, None))) AND isnotnull(business_id#824))
+
+(150) Project
+Output [2]: [business_id#824, trim(postal_code#828, None) AS postal_code#839]
+Input [4]: [business_id#824, postal_code#828, is_open#833, categories#835]
+
+(151) Scan parquet 
+Output [3]: [zcta#840, median_household_income#841L, population#842L]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/acs_zcta]
+PushedFilters: [IsNotNull(zcta), IsNotNull(median_household_income), IsNotNull(population), GreaterThanOrEqual(median_household_income,0), GreaterThan(population,0)]
+ReadSchema: struct<zcta:string,median_household_income:bigint,population:bigint>
+
+(152) Filter
+Input [3]: [zcta#840, median_household_income#841L, population#842L]
+Condition : ((((isnotnull(zcta#840) AND isnotnull(median_household_income#841L)) AND isnotnull(population#842L)) AND (median_household_income#841L >= 0)) AND (population#842L > 0))
+
+(153) Project
+Output [1]: [zcta#840]
+Input [3]: [zcta#840, median_household_income#841L, population#842L]
+
+(154) BroadcastExchange
+Input [1]: [zcta#840]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=603]
+
+(155) BroadcastHashJoin
+Left keys [1]: [postal_code#839]
+Right keys [1]: [zcta#840]
+Join type: Inner
+Join condition: None
+
+(156) Project
+Output [2]: [business_id#824, zcta#840]
+Input [3]: [business_id#824, postal_code#839, zcta#840]
+
+(157) Exchange
+Input [2]: [business_id#824, zcta#840]
+Arguments: hashpartitioning(business_id#824, 200), ENSURE_REQUIREMENTS, [plan_id=608]
+
+(158) Sort
+Input [2]: [business_id#824, zcta#840]
+Arguments: [business_id#824 ASC NULLS FIRST], false, 0
+
+(159) Scan parquet 
+Output [3]: [business_id#872, stars#873, year#879]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PartitionFilters: [isnotnull(year#879), (year#879 >= 2017), (year#879 <= 2019)]
+PushedFilters: [IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,stars:double>
+
+(160) Filter
+Input [3]: [business_id#872, stars#873, year#879]
+Condition : isnotnull(business_id#872)
+
+(161) Project
+Output [2]: [business_id#872, stars#873]
+Input [3]: [business_id#872, stars#873, year#879]
+
+(162) Exchange
+Input [2]: [business_id#872, stars#873]
+Arguments: hashpartitioning(business_id#872, 200), ENSURE_REQUIREMENTS, [plan_id=609]
+
+(163) Sort
+Input [2]: [business_id#872, stars#873]
+Arguments: [business_id#872 ASC NULLS FIRST], false, 0
+
+(164) SortMergeJoin
+Left keys [1]: [business_id#824]
+Right keys [1]: [business_id#872]
+Join type: Inner
+Join condition: None
+
+(165) Project
+Output [2]: [zcta#840, stars#873]
+Input [4]: [business_id#824, zcta#840, business_id#872, stars#873]
+
+(166) HashAggregate
+Input [2]: [zcta#840, stars#873]
+Keys [1]: [zcta#840]
+Functions [1]: [partial_avg(stars#873)]
+Aggregate Attributes [2]: [sum#1430, count#1431L]
+Results [3]: [zcta#840, sum#1432, count#1433L]
+
+(167) Exchange
+Input [3]: [zcta#840, sum#1432, count#1433L]
+Arguments: hashpartitioning(zcta#840, 200), ENSURE_REQUIREMENTS, [plan_id=616]
+
+(168) HashAggregate
+Input [3]: [zcta#840, sum#1432, count#1433L]
+Keys [1]: [zcta#840]
+Functions [1]: [avg(stars#873)]
+Aggregate Attributes [1]: [avg(stars#873)#85]
+Results [2]: [zcta#840, avg(stars#873)#85 AS avg_review_stars_17_19#880]
+
+(169) Sort
+Input [2]: [zcta#840, avg_review_stars_17_19#880]
+Arguments: [zcta#840 ASC NULLS FIRST], false, 0
+
+(170) SortMergeJoin
+Left keys [1]: [zcta#790]
+Right keys [1]: [zcta#840]
+Join type: LeftOuter
+Join condition: None
+
+(171) Project
+Output [6]: [zcta#790, median_household_income#791L, density_per_1000#823, avg_price_range#821, avg_weekly_hours#822, avg_review_stars_17_19#880]
+Input [7]: [zcta#790, median_household_income#791L, avg_price_range#821, avg_weekly_hours#822, density_per_1000#823, zcta#840, avg_review_stars_17_19#880]
+
+(172) TakeOrderedAndProject
+Input [6]: [zcta#790, median_household_income#791L, density_per_1000#823, avg_price_range#821, avg_weekly_hours#822, avg_review_stars_17_19#880]
+Arguments: 10, [median_household_income#791L ASC NULLS FIRST, zcta#790 ASC NULLS FIRST], [median_household_income#791L, density_per_1000#823, avg_price_range#821, avg_weekly_hours#822, avg_review_stars_17_19#880]
+
+(173) HashAggregate
+Input [5]: [median_household_income#791L, density_per_1000#823, avg_price_range#821, avg_weekly_hours#822, avg_review_stars_17_19#880]
+Keys: []
+Functions [4]: [partial_corr(cast(median_household_income#791L as double), density_per_1000#823), partial_corr(cast(median_household_income#791L as double), avg_price_range#821), partial_corr(cast(median_household_income#791L as double), avg_weekly_hours#822), partial_corr(cast(median_household_income#791L as double), avg_review_stars_17_19#880)]
+Aggregate Attributes [24]: [n#881, xAvg#882, yAvg#883, ck#884, xMk#885, yMk#886, n#893, xAvg#894, yAvg#895, ck#896, xMk#897, yMk#898, n#905, xAvg#906, yAvg#907, ck#908, xMk#909, yMk#910, n#917, xAvg#918, yAvg#919, ck#920, xMk#921, yMk#922]
+Results [24]: [n#887, xAvg#888, yAvg#889, ck#890, xMk#891, yMk#892, n#899, xAvg#900, yAvg#901, ck#902, xMk#903, yMk#904, n#911, xAvg#912, yAvg#913, ck#914, xMk#915, yMk#916, n#923, xAvg#924, yAvg#925, ck#926, xMk#927, yMk#928]
+
+(174) HashAggregate
+Input [24]: [n#887, xAvg#888, yAvg#889, ck#890, xMk#891, yMk#892, n#899, xAvg#900, yAvg#901, ck#902, xMk#903, yMk#904, n#911, xAvg#912, yAvg#913, ck#914, xMk#915, yMk#916, n#923, xAvg#924, yAvg#925, ck#926, xMk#927, yMk#928]
+Keys: []
+Functions [4]: [corr(cast(median_household_income#791L as double), density_per_1000#823), corr(cast(median_household_income#791L as double), avg_price_range#821), corr(cast(median_household_income#791L as double), avg_weekly_hours#822), corr(cast(median_household_income#791L as double), avg_review_stars_17_19#880)]
+Aggregate Attributes [4]: [corr(cast(median_household_income#791L as double), density_per_1000#823)#638, corr(cast(median_household_income#791L as double), avg_price_range#821)#651, corr(cast(median_household_income#791L as double), avg_weekly_hours#822)#664, corr(cast(median_household_income#791L as double), avg_review_stars_17_19#880)#677]
+Results [5]: [BOTTOM_10 AS group#615, corr(cast(median_household_income#791L as double), density_per_1000#823)#638 AS corr_a_density#616, corr(cast(median_household_income#791L as double), avg_price_range#821)#651 AS corr_b_price#617, corr(cast(median_household_income#791L as double), avg_weekly_hours#822)#664 AS corr_c_hours#618, corr(cast(median_household_income#791L as double), avg_review_stars_17_19#880)#677 AS corr_d_stars#619]
+
+(175) Union
+
+(176) AdaptiveSparkPlan
+Output [5]: [group#135, corr_a_density#136, corr_b_price#137, corr_c_hours#138, corr_d_stars#139]
+Arguments: isFinalPlan=false
+
+
+
+[QUERY 5 - 1X4C8G] Wall-clock time: 8.934 sec
+Row(group='ALL', corr_a_density=-0.002616464520344388, corr_b_price=0.4743224818858191, corr_c_hours=-0.25667293704776417, corr_d_stars=0.02348956083209002)
+Row(group='TOP_10', corr_a_density=0.5443278670216862, corr_b_price=0.5305940362061757, corr_c_hours=-0.58873862265062, corr_d_stars=0.10441609570909355)
+Row(group='BOTTOM_10', corr_a_density=-0.20104946455832262, corr_b_price=-0.31224693975942036, corr_c_hours=-0.06392626254459965, corr_d_stars=0.4382079413757836)
+
+--- EXPLAIN QUERY 5 ---
+== Physical Plan ==
+AdaptiveSparkPlan (176)
++- Union (175)
+   :- HashAggregate (58)
+   :  +- Exchange (57)
+   :     +- HashAggregate (56)
+   :        +- Project (55)
+   :           +- SortMergeJoin LeftOuter (54)
+   :              :- Sort (31)
+   :              :  +- Exchange (30)
+   :              :     +- Project (29)
+   :              :        +- Filter (28)
+   :              :           +- HashAggregate (27)
+   :              :              +- Exchange (26)
+   :              :                 +- HashAggregate (25)
+   :              :                    +- Project (24)
+   :              :                       +- BroadcastHashJoin LeftOuter BuildRight (23)
+   :              :                          :- Project (9)
+   :              :                          :  +- BroadcastHashJoin Inner BuildRight (8)
+   :              :                          :     :- Project (4)
+   :              :                          :     :  +- Project (3)
+   :              :                          :     :     +- Filter (2)
+   :              :                          :     :        +- Scan parquet  (1)
+   :              :                          :     +- BroadcastExchange (7)
+   :              :                          :        +- Filter (6)
+   :              :                          :           +- Scan parquet  (5)
+   :              :                          +- BroadcastExchange (22)
+   :              :                             +- HashAggregate (21)
+   :              :                                +- Exchange (20)
+   :              :                                   +- HashAggregate (19)
+   :              :                                      +- Project (18)
+   :              :                                         +- Project (17)
+   :              :                                            +- Project (16)
+   :              :                                               +- Project (15)
+   :              :                                                  +- Filter (14)
+   :              :                                                     +- Generate (13)
+   :              :                                                        +- Project (12)
+   :              :                                                           +- Filter (11)
+   :              :                                                              +- Scan parquet  (10)
+   :              +- Sort (53)
+   :                 +- HashAggregate (52)
+   :                    +- Exchange (51)
+   :                       +- HashAggregate (50)
+   :                          +- Project (49)
+   :                             +- SortMergeJoin Inner (48)
+   :                                :- Sort (42)
+   :                                :  +- Exchange (41)
+   :                                :     +- Project (40)
+   :                                :        +- BroadcastHashJoin Inner BuildRight (39)
+   :                                :           :- Project (34)
+   :                                :           :  +- Filter (33)
+   :                                :           :     +- Scan parquet  (32)
+   :                                :           +- BroadcastExchange (38)
+   :                                :              +- Project (37)
+   :                                :                 +- Filter (36)
+   :                                :                    +- Scan parquet  (35)
+   :                                +- Sort (47)
+   :                                   +- Exchange (46)
+   :                                      +- Project (45)
+   :                                         +- Filter (44)
+   :                                            +- Scan parquet  (43)
+   :- HashAggregate (116)
+   :  +- HashAggregate (115)
+   :     +- TakeOrderedAndProject (114)
+   :        +- Project (113)
+   :           +- SortMergeJoin LeftOuter (112)
+   :              :- Sort (89)
+   :              :  +- Exchange (88)
+   :              :     +- Project (87)
+   :              :        +- Filter (86)
+   :              :           +- HashAggregate (85)
+   :              :              +- Exchange (84)
+   :              :                 +- HashAggregate (83)
+   :              :                    +- Project (82)
+   :              :                       +- BroadcastHashJoin LeftOuter BuildRight (81)
+   :              :                          :- Project (67)
+   :              :                          :  +- BroadcastHashJoin Inner BuildRight (66)
+   :              :                          :     :- Project (62)
+   :              :                          :     :  +- Project (61)
+   :              :                          :     :     +- Filter (60)
+   :              :                          :     :        +- Scan parquet  (59)
+   :              :                          :     +- BroadcastExchange (65)
+   :              :                          :        +- Filter (64)
+   :              :                          :           +- Scan parquet  (63)
+   :              :                          +- BroadcastExchange (80)
+   :              :                             +- HashAggregate (79)
+   :              :                                +- Exchange (78)
+   :              :                                   +- HashAggregate (77)
+   :              :                                      +- Project (76)
+   :              :                                         +- Project (75)
+   :              :                                            +- Project (74)
+   :              :                                               +- Project (73)
+   :              :                                                  +- Filter (72)
+   :              :                                                     +- Generate (71)
+   :              :                                                        +- Project (70)
+   :              :                                                           +- Filter (69)
+   :              :                                                              +- Scan parquet  (68)
+   :              +- Sort (111)
+   :                 +- HashAggregate (110)
+   :                    +- Exchange (109)
+   :                       +- HashAggregate (108)
+   :                          +- Project (107)
+   :                             +- SortMergeJoin Inner (106)
+   :                                :- Sort (100)
+   :                                :  +- Exchange (99)
+   :                                :     +- Project (98)
+   :                                :        +- BroadcastHashJoin Inner BuildRight (97)
+   :                                :           :- Project (92)
+   :                                :           :  +- Filter (91)
+   :                                :           :     +- Scan parquet  (90)
+   :                                :           +- BroadcastExchange (96)
+   :                                :              +- Project (95)
+   :                                :                 +- Filter (94)
+   :                                :                    +- Scan parquet  (93)
+   :                                +- Sort (105)
+   :                                   +- Exchange (104)
+   :                                      +- Project (103)
+   :                                         +- Filter (102)
+   :                                            +- Scan parquet  (101)
+   +- HashAggregate (174)
+      +- HashAggregate (173)
+         +- TakeOrderedAndProject (172)
+            +- Project (171)
+               +- SortMergeJoin LeftOuter (170)
+                  :- Sort (147)
+                  :  +- Exchange (146)
+                  :     +- Project (145)
+                  :        +- Filter (144)
+                  :           +- HashAggregate (143)
+                  :              +- Exchange (142)
+                  :                 +- HashAggregate (141)
+                  :                    +- Project (140)
+                  :                       +- BroadcastHashJoin LeftOuter BuildRight (139)
+                  :                          :- Project (125)
+                  :                          :  +- BroadcastHashJoin Inner BuildRight (124)
+                  :                          :     :- Project (120)
+                  :                          :     :  +- Project (119)
+                  :                          :     :     +- Filter (118)
+                  :                          :     :        +- Scan parquet  (117)
+                  :                          :     +- BroadcastExchange (123)
+                  :                          :        +- Filter (122)
+                  :                          :           +- Scan parquet  (121)
+                  :                          +- BroadcastExchange (138)
+                  :                             +- HashAggregate (137)
+                  :                                +- Exchange (136)
+                  :                                   +- HashAggregate (135)
+                  :                                      +- Project (134)
+                  :                                         +- Project (133)
+                  :                                            +- Project (132)
+                  :                                               +- Project (131)
+                  :                                                  +- Filter (130)
+                  :                                                     +- Generate (129)
+                  :                                                        +- Project (128)
+                  :                                                           +- Filter (127)
+                  :                                                              +- Scan parquet  (126)
+                  +- Sort (169)
+                     +- HashAggregate (168)
+                        +- Exchange (167)
+                           +- HashAggregate (166)
+                              +- Project (165)
+                                 +- SortMergeJoin Inner (164)
+                                    :- Sort (158)
+                                    :  +- Exchange (157)
+                                    :     +- Project (156)
+                                    :        +- BroadcastHashJoin Inner BuildRight (155)
+                                    :           :- Project (150)
+                                    :           :  +- Filter (149)
+                                    :           :     +- Scan parquet  (148)
+                                    :           +- BroadcastExchange (154)
+                                    :              +- Project (153)
+                                    :                 +- Filter (152)
+                                    :                    +- Scan parquet  (151)
+                                    +- Sort (163)
+                                       +- Exchange (162)
+                                          +- Project (161)
+                                             +- Filter (160)
+                                                +- Scan parquet  (159)
+
+
+(1) Scan parquet 
+Output [5]: [business_id#0, postal_code#4, is_open#9, attributes#936, categories#11]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(is_open), EqualTo(is_open,1), IsNotNull(categories)]
+ReadSchema: struct<business_id:string,postal_code:string,is_open:int,attributes:struct<0:string>,categories:string>
+
+(2) Filter
+Input [5]: [business_id#0, postal_code#4, is_open#9, attributes#936, categories#11]
+Condition : ((((isnotnull(is_open#9) AND (is_open#9 = 1)) AND isnotnull(categories#11)) AND array_contains(transform(split(categories#11, ,, -1), lambdafunction(trim(lambda x_1#27, None), lambda x_1#27, false)), Restaurants)) AND isnotnull(trim(postal_code#4, None)))
+
+(3) Project
+Output [3]: [business_id#0, postal_code#4, try_cast(attributes#936.0 as int) AS raw_price#29]
+Input [5]: [business_id#0, postal_code#4, is_open#9, attributes#936, categories#11]
+
+(4) Project
+Output [3]: [business_id#0, trim(postal_code#4, None) AS postal_code#31, CASE WHEN ((raw_price#29 >= 1) AND (raw_price#29 <= 4)) THEN raw_price#29 END AS price_range#30]
+Input [3]: [business_id#0, postal_code#4, raw_price#29]
+
+(5) Scan parquet 
+Output [3]: [zcta#23, median_household_income#24L, population#25L]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/acs_zcta]
+PushedFilters: [IsNotNull(zcta), IsNotNull(median_household_income), IsNotNull(population), GreaterThanOrEqual(median_household_income,0), GreaterThan(population,0)]
+ReadSchema: struct<zcta:string,median_household_income:bigint,population:bigint>
+
+(6) Filter
+Input [3]: [zcta#23, median_household_income#24L, population#25L]
+Condition : ((((isnotnull(zcta#23) AND isnotnull(median_household_income#24L)) AND isnotnull(population#25L)) AND (median_household_income#24L >= 0)) AND (population#25L > 0))
+
+(7) BroadcastExchange
+Input [3]: [zcta#23, median_household_income#24L, population#25L]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=507]
+
+(8) BroadcastHashJoin
+Left keys [1]: [postal_code#31]
+Right keys [1]: [zcta#23]
+Join type: Inner
+Join condition: None
+
+(9) Project
+Output [5]: [business_id#0, price_range#30, zcta#23, median_household_income#24L, population#25L]
+Input [6]: [business_id#0, postal_code#31, price_range#30, zcta#23, median_household_income#24L, population#25L]
+
+(10) Scan parquet 
+Output [4]: [business_id#49, is_open#58, categories#60, hours#939]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(is_open), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,is_open:int,categories:string,hours:struct<0:variant>>
+
+(11) Filter
+Input [4]: [business_id#49, is_open#58, categories#60, hours#939]
+Condition : ((((isnotnull(is_open#58) AND (is_open#58 = 1)) AND isnotnull(categories#60)) AND array_contains(transform(split(categories#60, ,, -1), lambdafunction(trim(lambda x_1#27, None), lambda x_1#27, false)), Restaurants)) AND isnotnull(business_id#49))
+
+(12) Project
+Output [2]: [business_id#49, hours#939.0 AS hours#61]
+Input [4]: [business_id#49, is_open#58, categories#60, hours#939]
+
+(13) Generate
+Input [2]: [business_id#49, hours#61]
+Arguments: variant_explode(hours#61), [business_id#49], false, [pos#33, key#34, value#35]
+
+(14) Filter
+Input [4]: [business_id#49, pos#33, key#34, value#35]
+Condition : (((((isnotnull(try_cast(value#35 as string)) AND Contains(try_cast(value#35 as string), -)) AND isnotnull(split(try_cast(value#35 as string), -, -1)[0])) AND isnotnull(split(try_cast(value#35 as string), -, -1)[1])) AND isnotnull(((try_cast(split(trim(split(try_cast(value#35 as string), -, -1)[0], None), :, -1)[0] as int) * 60) + try_cast(split(trim(split(try_cast(value#35 as string), -, -1)[0], None), :, -1)[1] as int)))) AND isnotnull(((try_cast(split(trim(split(try_cast(value#35 as string), -, -1)[1], None), :, -1)[0] as int) * 60) + try_cast(split(trim(split(try_cast(value#35 as string), -, -1)[1], None), :, -1)[1] as int))))
+
+(15) Project
+Output [2]: [business_id#49, split(try_cast(value#35 as string), -, -1) AS bounds#37]
+Input [4]: [business_id#49, pos#33, key#34, value#35]
+
+(16) Project
+Output [3]: [business_id#49, split(trim(bounds#37[0], None), :, -1) AS open_hm#38, split(trim(bounds#37[1], None), :, -1) AS close_hm#39]
+Input [2]: [business_id#49, bounds#37]
+
+(17) Project
+Output [3]: [business_id#49, ((try_cast(open_hm#38[0] as int) * 60) + try_cast(open_hm#38[1] as int)) AS open_min#40, ((try_cast(close_hm#39[0] as int) * 60) + try_cast(close_hm#39[1] as int)) AS close_min#41]
+Input [3]: [business_id#49, open_hm#38, close_hm#39]
+
+(18) Project
+Output [2]: [business_id#49, CASE WHEN (close_min#41 <= open_min#40) THEN (cast(((close_min#41 + 1440) - open_min#40) as double) / 60.0) ELSE (cast((close_min#41 - open_min#40) as double) / 60.0) END AS hours_open#42]
+Input [3]: [business_id#49, open_min#40, close_min#41]
+
+(19) HashAggregate
+Input [2]: [business_id#49, hours_open#42]
+Keys [1]: [business_id#49]
+Functions [1]: [partial_sum(hours_open#42)]
+Aggregate Attributes [1]: [sum#1300]
+Results [2]: [business_id#49, sum#1301]
+
+(20) Exchange
+Input [2]: [business_id#49, sum#1301]
+Arguments: hashpartitioning(business_id#49, 200), ENSURE_REQUIREMENTS, [plan_id=510]
+
+(21) HashAggregate
+Input [2]: [business_id#49, sum#1301]
+Keys [1]: [business_id#49]
+Functions [1]: [sum(hours_open#42)]
+Aggregate Attributes [1]: [sum(hours_open#42)#48]
+Results [2]: [business_id#49, sum(hours_open#42)#48 AS weekly_hours#43]
+
+(22) BroadcastExchange
+Input [2]: [business_id#49, weekly_hours#43]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=513]
+
+(23) BroadcastHashJoin
+Left keys [1]: [business_id#0]
+Right keys [1]: [business_id#49]
+Join type: LeftOuter
+Join condition: None
+
+(24) Project
+Output [6]: [business_id#0, price_range#30, zcta#23, median_household_income#24L, population#25L, weekly_hours#43]
+Input [7]: [business_id#0, price_range#30, zcta#23, median_household_income#24L, population#25L, business_id#49, weekly_hours#43]
+
+(25) HashAggregate
+Input [6]: [business_id#0, price_range#30, zcta#23, median_household_income#24L, population#25L, weekly_hours#43]
+Keys [3]: [zcta#23, median_household_income#24L, population#25L]
+Functions [3]: [partial_count(business_id#0), partial_avg(price_range#30), partial_avg(weekly_hours#43)]
+Aggregate Attributes [5]: [count#1290L, sum#1291, count#1292L, sum#1293, count#1294L]
+Results [8]: [zcta#23, median_household_income#24L, population#25L, count#1295L, sum#1296, count#1297L, sum#1298, count#1299L]
+
+(26) Exchange
+Input [8]: [zcta#23, median_household_income#24L, population#25L, count#1295L, sum#1296, count#1297L, sum#1298, count#1299L]
+Arguments: hashpartitioning(zcta#23, median_household_income#24L, population#25L, 200), ENSURE_REQUIREMENTS, [plan_id=518]
+
+(27) HashAggregate
+Input [8]: [zcta#23, median_household_income#24L, population#25L, count#1295L, sum#1296, count#1297L, sum#1298, count#1299L]
+Keys [3]: [zcta#23, median_household_income#24L, population#25L]
+Functions [3]: [count(business_id#0), avg(price_range#30), avg(weekly_hours#43)]
+Aggregate Attributes [3]: [count(business_id#0)#76L, avg(price_range#30)#77, avg(weekly_hours#43)#78]
+Results [6]: [zcta#23, median_household_income#24L, population#25L, count(business_id#0)#76L AS open_rest_count#66L, avg(price_range#30)#77 AS avg_price_range#67, avg(weekly_hours#43)#78 AS avg_weekly_hours#68]
+
+(28) Filter
+Input [6]: [zcta#23, median_household_income#24L, population#25L, open_rest_count#66L, avg_price_range#67, avg_weekly_hours#68]
+Condition : (open_rest_count#66L >= 20)
+
+(29) Project
+Output [5]: [zcta#23, median_household_income#24L, avg_price_range#67, avg_weekly_hours#68, ((cast(open_rest_count#66L as double) * 1000.0) / cast(population#25L as double)) AS density_per_1000#79]
+Input [6]: [zcta#23, median_household_income#24L, population#25L, open_rest_count#66L, avg_price_range#67, avg_weekly_hours#68]
+
+(30) Exchange
+Input [5]: [zcta#23, median_household_income#24L, avg_price_range#67, avg_weekly_hours#68, density_per_1000#79]
+Arguments: hashpartitioning(zcta#23, 200), ENSURE_REQUIREMENTS, [plan_id=539]
+
+(31) Sort
+Input [5]: [zcta#23, median_household_income#24L, avg_price_range#67, avg_weekly_hours#68, density_per_1000#79]
+Arguments: [zcta#23 ASC NULLS FIRST], false, 0
+
+(32) Scan parquet 
+Output [4]: [business_id#86, postal_code#90, is_open#95, categories#97]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(is_open), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,postal_code:string,is_open:int,categories:string>
+
+(33) Filter
+Input [4]: [business_id#86, postal_code#90, is_open#95, categories#97]
+Condition : (((((isnotnull(is_open#95) AND (is_open#95 = 1)) AND isnotnull(categories#97)) AND array_contains(transform(split(categories#97, ,, -1), lambdafunction(trim(lambda x_1#27, None), lambda x_1#27, false)), Restaurants)) AND isnotnull(trim(postal_code#90, None))) AND isnotnull(business_id#86))
+
+(34) Project
+Output [2]: [business_id#86, trim(postal_code#90, None) AS postal_code#101]
+Input [4]: [business_id#86, postal_code#90, is_open#95, categories#97]
+
+(35) Scan parquet 
+Output [3]: [zcta#102, median_household_income#103L, population#104L]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/acs_zcta]
+PushedFilters: [IsNotNull(zcta), IsNotNull(median_household_income), IsNotNull(population), GreaterThanOrEqual(median_household_income,0), GreaterThan(population,0)]
+ReadSchema: struct<zcta:string,median_household_income:bigint,population:bigint>
+
+(36) Filter
+Input [3]: [zcta#102, median_household_income#103L, population#104L]
+Condition : ((((isnotnull(zcta#102) AND isnotnull(median_household_income#103L)) AND isnotnull(population#104L)) AND (median_household_income#103L >= 0)) AND (population#104L > 0))
+
+(37) Project
+Output [1]: [zcta#102]
+Input [3]: [zcta#102, median_household_income#103L, population#104L]
+
+(38) BroadcastExchange
+Input [1]: [zcta#102]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=522]
+
+(39) BroadcastHashJoin
+Left keys [1]: [postal_code#101]
+Right keys [1]: [zcta#102]
+Join type: Inner
+Join condition: None
+
+(40) Project
+Output [2]: [business_id#86, zcta#102]
+Input [3]: [business_id#86, postal_code#101, zcta#102]
+
+(41) Exchange
+Input [2]: [business_id#86, zcta#102]
+Arguments: hashpartitioning(business_id#86, 200), ENSURE_REQUIREMENTS, [plan_id=527]
+
+(42) Sort
+Input [2]: [business_id#86, zcta#102]
+Arguments: [business_id#86 ASC NULLS FIRST], false, 0
+
+(43) Scan parquet 
+Output [3]: [business_id#15, stars#16, year#22]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PartitionFilters: [isnotnull(year#22), (year#22 >= 2017), (year#22 <= 2019)]
+PushedFilters: [IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,stars:double>
+
+(44) Filter
+Input [3]: [business_id#15, stars#16, year#22]
+Condition : isnotnull(business_id#15)
+
+(45) Project
+Output [2]: [business_id#15, stars#16]
+Input [3]: [business_id#15, stars#16, year#22]
+
+(46) Exchange
+Input [2]: [business_id#15, stars#16]
+Arguments: hashpartitioning(business_id#15, 200), ENSURE_REQUIREMENTS, [plan_id=528]
+
+(47) Sort
+Input [2]: [business_id#15, stars#16]
+Arguments: [business_id#15 ASC NULLS FIRST], false, 0
+
+(48) SortMergeJoin
+Left keys [1]: [business_id#86]
+Right keys [1]: [business_id#15]
+Join type: Inner
+Join condition: None
+
+(49) Project
+Output [2]: [zcta#102, stars#16]
+Input [4]: [business_id#86, zcta#102, business_id#15, stars#16]
+
+(50) HashAggregate
+Input [2]: [zcta#102, stars#16]
+Keys [1]: [zcta#102]
+Functions [1]: [partial_avg(stars#16)]
+Aggregate Attributes [2]: [sum#1302, count#1303L]
+Results [3]: [zcta#102, sum#1304, count#1305L]
+
+(51) Exchange
+Input [3]: [zcta#102, sum#1304, count#1305L]
+Arguments: hashpartitioning(zcta#102, 200), ENSURE_REQUIREMENTS, [plan_id=535]
+
+(52) HashAggregate
+Input [3]: [zcta#102, sum#1304, count#1305L]
+Keys [1]: [zcta#102]
+Functions [1]: [avg(stars#16)]
+Aggregate Attributes [1]: [avg(stars#16)#85]
+Results [2]: [zcta#102, avg(stars#16)#85 AS avg_review_stars_17_19#81]
+
+(53) Sort
+Input [2]: [zcta#102, avg_review_stars_17_19#81]
+Arguments: [zcta#102 ASC NULLS FIRST], false, 0
+
+(54) SortMergeJoin
+Left keys [1]: [zcta#23]
+Right keys [1]: [zcta#102]
+Join type: LeftOuter
+Join condition: None
+
+(55) Project
+Output [5]: [median_household_income#24L, density_per_1000#79, avg_price_range#67, avg_weekly_hours#68, avg_review_stars_17_19#81]
+Input [7]: [zcta#23, median_household_income#24L, avg_price_range#67, avg_weekly_hours#68, density_per_1000#79, zcta#102, avg_review_stars_17_19#81]
+
+(56) HashAggregate
+Input [5]: [median_household_income#24L, density_per_1000#79, avg_price_range#67, avg_weekly_hours#68, avg_review_stars_17_19#81]
+Keys: []
+Functions [4]: [partial_corr(cast(median_household_income#24L as double), density_per_1000#79), partial_corr(cast(median_household_income#24L as double), avg_price_range#67), partial_corr(cast(median_household_income#24L as double), avg_weekly_hours#68), partial_corr(cast(median_household_income#24L as double), avg_review_stars_17_19#81)]
+Aggregate Attributes [24]: [n#246, xAvg#247, yAvg#248, ck#249, xMk#250, yMk#251, n#258, xAvg#259, yAvg#260, ck#261, xMk#262, yMk#263, n#270, xAvg#271, yAvg#272, ck#273, xMk#274, yMk#275, n#282, xAvg#283, yAvg#284, ck#285, xMk#286, yMk#287]
+Results [24]: [n#252, xAvg#253, yAvg#254, ck#255, xMk#256, yMk#257, n#264, xAvg#265, yAvg#266, ck#267, xMk#268, yMk#269, n#276, xAvg#277, yAvg#278, ck#279, xMk#280, yMk#281, n#288, xAvg#289, yAvg#290, ck#291, xMk#292, yMk#293]
+
+(57) Exchange
+Input [24]: [n#252, xAvg#253, yAvg#254, ck#255, xMk#256, yMk#257, n#264, xAvg#265, yAvg#266, ck#267, xMk#268, yMk#269, n#276, xAvg#277, yAvg#278, ck#279, xMk#280, yMk#281, n#288, xAvg#289, yAvg#290, ck#291, xMk#292, yMk#293]
+Arguments: SinglePartition, ENSURE_REQUIREMENTS, [plan_id=546]
+
+(58) HashAggregate
+Input [24]: [n#252, xAvg#253, yAvg#254, ck#255, xMk#256, yMk#257, n#264, xAvg#265, yAvg#266, ck#267, xMk#268, yMk#269, n#276, xAvg#277, yAvg#278, ck#279, xMk#280, yMk#281, n#288, xAvg#289, yAvg#290, ck#291, xMk#292, yMk#293]
+Keys: []
+Functions [4]: [corr(cast(median_household_income#24L as double), density_per_1000#79), corr(cast(median_household_income#24L as double), avg_price_range#67), corr(cast(median_household_income#24L as double), avg_weekly_hours#68), corr(cast(median_household_income#24L as double), avg_review_stars_17_19#81)]
+Aggregate Attributes [4]: [corr(cast(median_household_income#24L as double), density_per_1000#79)#158, corr(cast(median_household_income#24L as double), avg_price_range#67)#171, corr(cast(median_household_income#24L as double), avg_weekly_hours#68)#184, corr(cast(median_household_income#24L as double), avg_review_stars_17_19#81)#197]
+Results [5]: [ALL AS group#135, corr(cast(median_household_income#24L as double), density_per_1000#79)#158 AS corr_a_density#136, corr(cast(median_household_income#24L as double), avg_price_range#67)#171 AS corr_b_price#137, corr(cast(median_household_income#24L as double), avg_weekly_hours#68)#184 AS corr_c_hours#138, corr(cast(median_household_income#24L as double), avg_review_stars_17_19#81)#197 AS corr_d_stars#139]
+
+(59) Scan parquet 
+Output [5]: [business_id#453, postal_code#457, is_open#462, attributes#942, categories#464]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(is_open), EqualTo(is_open,1), IsNotNull(categories)]
+ReadSchema: struct<business_id:string,postal_code:string,is_open:int,attributes:struct<0:string>,categories:string>
+
+(60) Filter
+Input [5]: [business_id#453, postal_code#457, is_open#462, attributes#942, categories#464]
+Condition : ((((isnotnull(is_open#462) AND (is_open#462 = 1)) AND isnotnull(categories#464)) AND array_contains(transform(split(categories#464, ,, -1), lambdafunction(trim(lambda x_1#27, None), lambda x_1#27, false)), Restaurants)) AND isnotnull(trim(postal_code#457, None)))
+
+(61) Project
+Output [3]: [business_id#453, postal_code#457, try_cast(attributes#942.0 as int) AS raw_price#466]
+Input [5]: [business_id#453, postal_code#457, is_open#462, attributes#942, categories#464]
+
+(62) Project
+Output [3]: [business_id#453, trim(postal_code#457, None) AS postal_code#468, CASE WHEN ((raw_price#466 >= 1) AND (raw_price#466 <= 4)) THEN raw_price#466 END AS price_range#467]
+Input [3]: [business_id#453, postal_code#457, raw_price#466]
+
+(63) Scan parquet 
+Output [3]: [zcta#469, median_household_income#470L, population#471L]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/acs_zcta]
+PushedFilters: [IsNotNull(zcta), IsNotNull(median_household_income), IsNotNull(population), GreaterThanOrEqual(median_household_income,0), GreaterThan(population,0)]
+ReadSchema: struct<zcta:string,median_household_income:bigint,population:bigint>
+
+(64) Filter
+Input [3]: [zcta#469, median_household_income#470L, population#471L]
+Condition : ((((isnotnull(zcta#469) AND isnotnull(median_household_income#470L)) AND isnotnull(population#471L)) AND (median_household_income#470L >= 0)) AND (population#471L > 0))
+
+(65) BroadcastExchange
+Input [3]: [zcta#469, median_household_income#470L, population#471L]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=548]
+
+(66) BroadcastHashJoin
+Left keys [1]: [postal_code#468]
+Right keys [1]: [zcta#469]
+Join type: Inner
+Join condition: None
+
+(67) Project
+Output [5]: [business_id#453, price_range#467, zcta#469, median_household_income#470L, population#471L]
+Input [6]: [business_id#453, postal_code#468, price_range#467, zcta#469, median_household_income#470L, population#471L]
+
+(68) Scan parquet 
+Output [4]: [business_id#472, is_open#481, categories#483, hours#945]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(is_open), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,is_open:int,categories:string,hours:struct<0:variant>>
+
+(69) Filter
+Input [4]: [business_id#472, is_open#481, categories#483, hours#945]
+Condition : ((((isnotnull(is_open#481) AND (is_open#481 = 1)) AND isnotnull(categories#483)) AND array_contains(transform(split(categories#483, ,, -1), lambdafunction(trim(lambda x_1#27, None), lambda x_1#27, false)), Restaurants)) AND isnotnull(business_id#472))
+
+(70) Project
+Output [2]: [business_id#472, hours#945.0 AS hours#484]
+Input [4]: [business_id#472, is_open#481, categories#483, hours#945]
+
+(71) Generate
+Input [2]: [business_id#472, hours#484]
+Arguments: variant_explode(hours#484), [business_id#472], false, [pos#488, key#489, value#490]
+
+(72) Filter
+Input [4]: [business_id#472, pos#488, key#489, value#490]
+Condition : (((((isnotnull(try_cast(value#490 as string)) AND Contains(try_cast(value#490 as string), -)) AND isnotnull(split(try_cast(value#490 as string), -, -1)[0])) AND isnotnull(split(try_cast(value#490 as string), -, -1)[1])) AND isnotnull(((try_cast(split(trim(split(try_cast(value#490 as string), -, -1)[0], None), :, -1)[0] as int) * 60) + try_cast(split(trim(split(try_cast(value#490 as string), -, -1)[0], None), :, -1)[1] as int)))) AND isnotnull(((try_cast(split(trim(split(try_cast(value#490 as string), -, -1)[1], None), :, -1)[0] as int) * 60) + try_cast(split(trim(split(try_cast(value#490 as string), -, -1)[1], None), :, -1)[1] as int))))
+
+(73) Project
+Output [2]: [business_id#472, split(try_cast(value#490 as string), -, -1) AS bounds#492]
+Input [4]: [business_id#472, pos#488, key#489, value#490]
+
+(74) Project
+Output [3]: [business_id#472, split(trim(bounds#492[0], None), :, -1) AS open_hm#493, split(trim(bounds#492[1], None), :, -1) AS close_hm#494]
+Input [2]: [business_id#472, bounds#492]
+
+(75) Project
+Output [3]: [business_id#472, ((try_cast(open_hm#493[0] as int) * 60) + try_cast(open_hm#493[1] as int)) AS open_min#495, ((try_cast(close_hm#494[0] as int) * 60) + try_cast(close_hm#494[1] as int)) AS close_min#496]
+Input [3]: [business_id#472, open_hm#493, close_hm#494]
+
+(76) Project
+Output [2]: [business_id#472, CASE WHEN (close_min#496 <= open_min#495) THEN (cast(((close_min#496 + 1440) - open_min#495) as double) / 60.0) ELSE (cast((close_min#496 - open_min#495) as double) / 60.0) END AS hours_open#497]
+Input [3]: [business_id#472, open_min#495, close_min#496]
+
+(77) HashAggregate
+Input [2]: [business_id#472, hours_open#497]
+Keys [1]: [business_id#472]
+Functions [1]: [partial_sum(hours_open#497)]
+Aggregate Attributes [1]: [sum#1364]
+Results [2]: [business_id#472, sum#1365]
+
+(78) Exchange
+Input [2]: [business_id#472, sum#1365]
+Arguments: hashpartitioning(business_id#472, 200), ENSURE_REQUIREMENTS, [plan_id=551]
+
+(79) HashAggregate
+Input [2]: [business_id#472, sum#1365]
+Keys [1]: [business_id#472]
+Functions [1]: [sum(hours_open#497)]
+Aggregate Attributes [1]: [sum(hours_open#497)#48]
+Results [2]: [business_id#472, sum(hours_open#497)#48 AS weekly_hours#498]
+
+(80) BroadcastExchange
+Input [2]: [business_id#472, weekly_hours#498]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=554]
+
+(81) BroadcastHashJoin
+Left keys [1]: [business_id#453]
+Right keys [1]: [business_id#472]
+Join type: LeftOuter
+Join condition: None
+
+(82) Project
+Output [6]: [business_id#453, price_range#467, zcta#469, median_household_income#470L, population#471L, weekly_hours#498]
+Input [7]: [business_id#453, price_range#467, zcta#469, median_household_income#470L, population#471L, business_id#472, weekly_hours#498]
+
+(83) HashAggregate
+Input [6]: [business_id#453, price_range#467, zcta#469, median_household_income#470L, population#471L, weekly_hours#498]
+Keys [3]: [zcta#469, median_household_income#470L, population#471L]
+Functions [3]: [partial_count(business_id#453), partial_avg(price_range#467), partial_avg(weekly_hours#498)]
+Aggregate Attributes [5]: [count#1354L, sum#1355, count#1356L, sum#1357, count#1358L]
+Results [8]: [zcta#469, median_household_income#470L, population#471L, count#1359L, sum#1360, count#1361L, sum#1362, count#1363L]
+
+(84) Exchange
+Input [8]: [zcta#469, median_household_income#470L, population#471L, count#1359L, sum#1360, count#1361L, sum#1362, count#1363L]
+Arguments: hashpartitioning(zcta#469, median_household_income#470L, population#471L, 200), ENSURE_REQUIREMENTS, [plan_id=559]
+
+(85) HashAggregate
+Input [8]: [zcta#469, median_household_income#470L, population#471L, count#1359L, sum#1360, count#1361L, sum#1362, count#1363L]
+Keys [3]: [zcta#469, median_household_income#470L, population#471L]
+Functions [3]: [count(business_id#453), avg(price_range#467), avg(weekly_hours#498)]
+Aggregate Attributes [3]: [count(business_id#453)#76L, avg(price_range#467)#77, avg(weekly_hours#498)#78]
+Results [6]: [zcta#469, median_household_income#470L, population#471L, count(business_id#453)#76L AS open_rest_count#499L, avg(price_range#467)#77 AS avg_price_range#500, avg(weekly_hours#498)#78 AS avg_weekly_hours#501]
+
+(86) Filter
+Input [6]: [zcta#469, median_household_income#470L, population#471L, open_rest_count#499L, avg_price_range#500, avg_weekly_hours#501]
+Condition : (open_rest_count#499L >= 20)
+
+(87) Project
+Output [5]: [zcta#469, median_household_income#470L, avg_price_range#500, avg_weekly_hours#501, ((cast(open_rest_count#499L as double) * 1000.0) / cast(population#471L as double)) AS density_per_1000#502]
+Input [6]: [zcta#469, median_household_income#470L, population#471L, open_rest_count#499L, avg_price_range#500, avg_weekly_hours#501]
+
+(88) Exchange
+Input [5]: [zcta#469, median_household_income#470L, avg_price_range#500, avg_weekly_hours#501, density_per_1000#502]
+Arguments: hashpartitioning(zcta#469, 200), ENSURE_REQUIREMENTS, [plan_id=580]
+
+(89) Sort
+Input [5]: [zcta#469, median_household_income#470L, avg_price_range#500, avg_weekly_hours#501, density_per_1000#502]
+Arguments: [zcta#469 ASC NULLS FIRST], false, 0
+
+(90) Scan parquet 
+Output [4]: [business_id#503, postal_code#507, is_open#512, categories#514]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(is_open), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,postal_code:string,is_open:int,categories:string>
+
+(91) Filter
+Input [4]: [business_id#503, postal_code#507, is_open#512, categories#514]
+Condition : (((((isnotnull(is_open#512) AND (is_open#512 = 1)) AND isnotnull(categories#514)) AND array_contains(transform(split(categories#514, ,, -1), lambdafunction(trim(lambda x_1#27, None), lambda x_1#27, false)), Restaurants)) AND isnotnull(trim(postal_code#507, None))) AND isnotnull(business_id#503))
+
+(92) Project
+Output [2]: [business_id#503, trim(postal_code#507, None) AS postal_code#518]
+Input [4]: [business_id#503, postal_code#507, is_open#512, categories#514]
+
+(93) Scan parquet 
+Output [3]: [zcta#519, median_household_income#520L, population#521L]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/acs_zcta]
+PushedFilters: [IsNotNull(zcta), IsNotNull(median_household_income), IsNotNull(population), GreaterThanOrEqual(median_household_income,0), GreaterThan(population,0)]
+ReadSchema: struct<zcta:string,median_household_income:bigint,population:bigint>
+
+(94) Filter
+Input [3]: [zcta#519, median_household_income#520L, population#521L]
+Condition : ((((isnotnull(zcta#519) AND isnotnull(median_household_income#520L)) AND isnotnull(population#521L)) AND (median_household_income#520L >= 0)) AND (population#521L > 0))
+
+(95) Project
+Output [1]: [zcta#519]
+Input [3]: [zcta#519, median_household_income#520L, population#521L]
+
+(96) BroadcastExchange
+Input [1]: [zcta#519]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=563]
+
+(97) BroadcastHashJoin
+Left keys [1]: [postal_code#518]
+Right keys [1]: [zcta#519]
+Join type: Inner
+Join condition: None
+
+(98) Project
+Output [2]: [business_id#503, zcta#519]
+Input [3]: [business_id#503, postal_code#518, zcta#519]
+
+(99) Exchange
+Input [2]: [business_id#503, zcta#519]
+Arguments: hashpartitioning(business_id#503, 200), ENSURE_REQUIREMENTS, [plan_id=568]
+
+(100) Sort
+Input [2]: [business_id#503, zcta#519]
+Arguments: [business_id#503 ASC NULLS FIRST], false, 0
+
+(101) Scan parquet 
+Output [3]: [business_id#551, stars#552, year#558]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PartitionFilters: [isnotnull(year#558), (year#558 >= 2017), (year#558 <= 2019)]
+PushedFilters: [IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,stars:double>
+
+(102) Filter
+Input [3]: [business_id#551, stars#552, year#558]
+Condition : isnotnull(business_id#551)
+
+(103) Project
+Output [2]: [business_id#551, stars#552]
+Input [3]: [business_id#551, stars#552, year#558]
+
+(104) Exchange
+Input [2]: [business_id#551, stars#552]
+Arguments: hashpartitioning(business_id#551, 200), ENSURE_REQUIREMENTS, [plan_id=569]
+
+(105) Sort
+Input [2]: [business_id#551, stars#552]
+Arguments: [business_id#551 ASC NULLS FIRST], false, 0
+
+(106) SortMergeJoin
+Left keys [1]: [business_id#503]
+Right keys [1]: [business_id#551]
+Join type: Inner
+Join condition: None
+
+(107) Project
+Output [2]: [zcta#519, stars#552]
+Input [4]: [business_id#503, zcta#519, business_id#551, stars#552]
+
+(108) HashAggregate
+Input [2]: [zcta#519, stars#552]
+Keys [1]: [zcta#519]
+Functions [1]: [partial_avg(stars#552)]
+Aggregate Attributes [2]: [sum#1366, count#1367L]
+Results [3]: [zcta#519, sum#1368, count#1369L]
+
+(109) Exchange
+Input [3]: [zcta#519, sum#1368, count#1369L]
+Arguments: hashpartitioning(zcta#519, 200), ENSURE_REQUIREMENTS, [plan_id=576]
+
+(110) HashAggregate
+Input [3]: [zcta#519, sum#1368, count#1369L]
+Keys [1]: [zcta#519]
+Functions [1]: [avg(stars#552)]
+Aggregate Attributes [1]: [avg(stars#552)#85]
+Results [2]: [zcta#519, avg(stars#552)#85 AS avg_review_stars_17_19#559]
+
+(111) Sort
+Input [2]: [zcta#519, avg_review_stars_17_19#559]
+Arguments: [zcta#519 ASC NULLS FIRST], false, 0
+
+(112) SortMergeJoin
+Left keys [1]: [zcta#469]
+Right keys [1]: [zcta#519]
+Join type: LeftOuter
+Join condition: None
+
+(113) Project
+Output [6]: [zcta#469, median_household_income#470L, density_per_1000#502, avg_price_range#500, avg_weekly_hours#501, avg_review_stars_17_19#559]
+Input [7]: [zcta#469, median_household_income#470L, avg_price_range#500, avg_weekly_hours#501, density_per_1000#502, zcta#519, avg_review_stars_17_19#559]
+
+(114) TakeOrderedAndProject
+Input [6]: [zcta#469, median_household_income#470L, density_per_1000#502, avg_price_range#500, avg_weekly_hours#501, avg_review_stars_17_19#559]
+Arguments: 10, [median_household_income#470L DESC NULLS LAST, zcta#469 ASC NULLS FIRST], [median_household_income#470L, density_per_1000#502, avg_price_range#500, avg_weekly_hours#501, avg_review_stars_17_19#559]
+
+(115) HashAggregate
+Input [5]: [median_household_income#470L, density_per_1000#502, avg_price_range#500, avg_weekly_hours#501, avg_review_stars_17_19#559]
+Keys: []
+Functions [4]: [partial_corr(cast(median_household_income#470L as double), density_per_1000#502), partial_corr(cast(median_household_income#470L as double), avg_price_range#500), partial_corr(cast(median_household_income#470L as double), avg_weekly_hours#501), partial_corr(cast(median_household_income#470L as double), avg_review_stars_17_19#559)]
+Aggregate Attributes [24]: [n#560, xAvg#561, yAvg#562, ck#563, xMk#564, yMk#565, n#572, xAvg#573, yAvg#574, ck#575, xMk#576, yMk#577, n#584, xAvg#585, yAvg#586, ck#587, xMk#588, yMk#589, n#596, xAvg#597, yAvg#598, ck#599, xMk#600, yMk#601]
+Results [24]: [n#566, xAvg#567, yAvg#568, ck#569, xMk#570, yMk#571, n#578, xAvg#579, yAvg#580, ck#581, xMk#582, yMk#583, n#590, xAvg#591, yAvg#592, ck#593, xMk#594, yMk#595, n#602, xAvg#603, yAvg#604, ck#605, xMk#606, yMk#607]
+
+(116) HashAggregate
+Input [24]: [n#566, xAvg#567, yAvg#568, ck#569, xMk#570, yMk#571, n#578, xAvg#579, yAvg#580, ck#581, xMk#582, yMk#583, n#590, xAvg#591, yAvg#592, ck#593, xMk#594, yMk#595, n#602, xAvg#603, yAvg#604, ck#605, xMk#606, yMk#607]
+Keys: []
+Functions [4]: [corr(cast(median_household_income#470L as double), density_per_1000#502), corr(cast(median_household_income#470L as double), avg_price_range#500), corr(cast(median_household_income#470L as double), avg_weekly_hours#501), corr(cast(median_household_income#470L as double), avg_review_stars_17_19#559)]
+Aggregate Attributes [4]: [corr(cast(median_household_income#470L as double), density_per_1000#502)#317, corr(cast(median_household_income#470L as double), avg_price_range#500)#330, corr(cast(median_household_income#470L as double), avg_weekly_hours#501)#343, corr(cast(median_household_income#470L as double), avg_review_stars_17_19#559)#356]
+Results [5]: [TOP_10 AS group#294, corr(cast(median_household_income#470L as double), density_per_1000#502)#317 AS corr_a_density#295, corr(cast(median_household_income#470L as double), avg_price_range#500)#330 AS corr_b_price#296, corr(cast(median_household_income#470L as double), avg_weekly_hours#501)#343 AS corr_c_hours#297, corr(cast(median_household_income#470L as double), avg_review_stars_17_19#559)#356 AS corr_d_stars#298]
+
+(117) Scan parquet 
+Output [5]: [business_id#774, postal_code#778, is_open#783, attributes#948, categories#785]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(is_open), EqualTo(is_open,1), IsNotNull(categories)]
+ReadSchema: struct<business_id:string,postal_code:string,is_open:int,attributes:struct<0:string>,categories:string>
+
+(118) Filter
+Input [5]: [business_id#774, postal_code#778, is_open#783, attributes#948, categories#785]
+Condition : ((((isnotnull(is_open#783) AND (is_open#783 = 1)) AND isnotnull(categories#785)) AND array_contains(transform(split(categories#785, ,, -1), lambdafunction(trim(lambda x_1#27, None), lambda x_1#27, false)), Restaurants)) AND isnotnull(trim(postal_code#778, None)))
+
+(119) Project
+Output [3]: [business_id#774, postal_code#778, try_cast(attributes#948.0 as int) AS raw_price#787]
+Input [5]: [business_id#774, postal_code#778, is_open#783, attributes#948, categories#785]
+
+(120) Project
+Output [3]: [business_id#774, trim(postal_code#778, None) AS postal_code#789, CASE WHEN ((raw_price#787 >= 1) AND (raw_price#787 <= 4)) THEN raw_price#787 END AS price_range#788]
+Input [3]: [business_id#774, postal_code#778, raw_price#787]
+
+(121) Scan parquet 
+Output [3]: [zcta#790, median_household_income#791L, population#792L]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/acs_zcta]
+PushedFilters: [IsNotNull(zcta), IsNotNull(median_household_income), IsNotNull(population), GreaterThanOrEqual(median_household_income,0), GreaterThan(population,0)]
+ReadSchema: struct<zcta:string,median_household_income:bigint,population:bigint>
+
+(122) Filter
+Input [3]: [zcta#790, median_household_income#791L, population#792L]
+Condition : ((((isnotnull(zcta#790) AND isnotnull(median_household_income#791L)) AND isnotnull(population#792L)) AND (median_household_income#791L >= 0)) AND (population#792L > 0))
+
+(123) BroadcastExchange
+Input [3]: [zcta#790, median_household_income#791L, population#792L]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=588]
+
+(124) BroadcastHashJoin
+Left keys [1]: [postal_code#789]
+Right keys [1]: [zcta#790]
+Join type: Inner
+Join condition: None
+
+(125) Project
+Output [5]: [business_id#774, price_range#788, zcta#790, median_household_income#791L, population#792L]
+Input [6]: [business_id#774, postal_code#789, price_range#788, zcta#790, median_household_income#791L, population#792L]
+
+(126) Scan parquet 
+Output [4]: [business_id#793, is_open#802, categories#804, hours#951]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(is_open), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,is_open:int,categories:string,hours:struct<0:variant>>
+
+(127) Filter
+Input [4]: [business_id#793, is_open#802, categories#804, hours#951]
+Condition : ((((isnotnull(is_open#802) AND (is_open#802 = 1)) AND isnotnull(categories#804)) AND array_contains(transform(split(categories#804, ,, -1), lambdafunction(trim(lambda x_1#27, None), lambda x_1#27, false)), Restaurants)) AND isnotnull(business_id#793))
+
+(128) Project
+Output [2]: [business_id#793, hours#951.0 AS hours#805]
+Input [4]: [business_id#793, is_open#802, categories#804, hours#951]
+
+(129) Generate
+Input [2]: [business_id#793, hours#805]
+Arguments: variant_explode(hours#805), [business_id#793], false, [pos#809, key#810, value#811]
+
+(130) Filter
+Input [4]: [business_id#793, pos#809, key#810, value#811]
+Condition : (((((isnotnull(try_cast(value#811 as string)) AND Contains(try_cast(value#811 as string), -)) AND isnotnull(split(try_cast(value#811 as string), -, -1)[0])) AND isnotnull(split(try_cast(value#811 as string), -, -1)[1])) AND isnotnull(((try_cast(split(trim(split(try_cast(value#811 as string), -, -1)[0], None), :, -1)[0] as int) * 60) + try_cast(split(trim(split(try_cast(value#811 as string), -, -1)[0], None), :, -1)[1] as int)))) AND isnotnull(((try_cast(split(trim(split(try_cast(value#811 as string), -, -1)[1], None), :, -1)[0] as int) * 60) + try_cast(split(trim(split(try_cast(value#811 as string), -, -1)[1], None), :, -1)[1] as int))))
+
+(131) Project
+Output [2]: [business_id#793, split(try_cast(value#811 as string), -, -1) AS bounds#813]
+Input [4]: [business_id#793, pos#809, key#810, value#811]
+
+(132) Project
+Output [3]: [business_id#793, split(trim(bounds#813[0], None), :, -1) AS open_hm#814, split(trim(bounds#813[1], None), :, -1) AS close_hm#815]
+Input [2]: [business_id#793, bounds#813]
+
+(133) Project
+Output [3]: [business_id#793, ((try_cast(open_hm#814[0] as int) * 60) + try_cast(open_hm#814[1] as int)) AS open_min#816, ((try_cast(close_hm#815[0] as int) * 60) + try_cast(close_hm#815[1] as int)) AS close_min#817]
+Input [3]: [business_id#793, open_hm#814, close_hm#815]
+
+(134) Project
+Output [2]: [business_id#793, CASE WHEN (close_min#817 <= open_min#816) THEN (cast(((close_min#817 + 1440) - open_min#816) as double) / 60.0) ELSE (cast((close_min#817 - open_min#816) as double) / 60.0) END AS hours_open#818]
+Input [3]: [business_id#793, open_min#816, close_min#817]
+
+(135) HashAggregate
+Input [2]: [business_id#793, hours_open#818]
+Keys [1]: [business_id#793]
+Functions [1]: [partial_sum(hours_open#818)]
+Aggregate Attributes [1]: [sum#1428]
+Results [2]: [business_id#793, sum#1429]
+
+(136) Exchange
+Input [2]: [business_id#793, sum#1429]
+Arguments: hashpartitioning(business_id#793, 200), ENSURE_REQUIREMENTS, [plan_id=591]
+
+(137) HashAggregate
+Input [2]: [business_id#793, sum#1429]
+Keys [1]: [business_id#793]
+Functions [1]: [sum(hours_open#818)]
+Aggregate Attributes [1]: [sum(hours_open#818)#48]
+Results [2]: [business_id#793, sum(hours_open#818)#48 AS weekly_hours#819]
+
+(138) BroadcastExchange
+Input [2]: [business_id#793, weekly_hours#819]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=594]
+
+(139) BroadcastHashJoin
+Left keys [1]: [business_id#774]
+Right keys [1]: [business_id#793]
+Join type: LeftOuter
+Join condition: None
+
+(140) Project
+Output [6]: [business_id#774, price_range#788, zcta#790, median_household_income#791L, population#792L, weekly_hours#819]
+Input [7]: [business_id#774, price_range#788, zcta#790, median_household_income#791L, population#792L, business_id#793, weekly_hours#819]
+
+(141) HashAggregate
+Input [6]: [business_id#774, price_range#788, zcta#790, median_household_income#791L, population#792L, weekly_hours#819]
+Keys [3]: [zcta#790, median_household_income#791L, population#792L]
+Functions [3]: [partial_count(business_id#774), partial_avg(price_range#788), partial_avg(weekly_hours#819)]
+Aggregate Attributes [5]: [count#1418L, sum#1419, count#1420L, sum#1421, count#1422L]
+Results [8]: [zcta#790, median_household_income#791L, population#792L, count#1423L, sum#1424, count#1425L, sum#1426, count#1427L]
+
+(142) Exchange
+Input [8]: [zcta#790, median_household_income#791L, population#792L, count#1423L, sum#1424, count#1425L, sum#1426, count#1427L]
+Arguments: hashpartitioning(zcta#790, median_household_income#791L, population#792L, 200), ENSURE_REQUIREMENTS, [plan_id=599]
+
+(143) HashAggregate
+Input [8]: [zcta#790, median_household_income#791L, population#792L, count#1423L, sum#1424, count#1425L, sum#1426, count#1427L]
+Keys [3]: [zcta#790, median_household_income#791L, population#792L]
+Functions [3]: [count(business_id#774), avg(price_range#788), avg(weekly_hours#819)]
+Aggregate Attributes [3]: [count(business_id#774)#76L, avg(price_range#788)#77, avg(weekly_hours#819)#78]
+Results [6]: [zcta#790, median_household_income#791L, population#792L, count(business_id#774)#76L AS open_rest_count#820L, avg(price_range#788)#77 AS avg_price_range#821, avg(weekly_hours#819)#78 AS avg_weekly_hours#822]
+
+(144) Filter
+Input [6]: [zcta#790, median_household_income#791L, population#792L, open_rest_count#820L, avg_price_range#821, avg_weekly_hours#822]
+Condition : (open_rest_count#820L >= 20)
+
+(145) Project
+Output [5]: [zcta#790, median_household_income#791L, avg_price_range#821, avg_weekly_hours#822, ((cast(open_rest_count#820L as double) * 1000.0) / cast(population#792L as double)) AS density_per_1000#823]
+Input [6]: [zcta#790, median_household_income#791L, population#792L, open_rest_count#820L, avg_price_range#821, avg_weekly_hours#822]
+
+(146) Exchange
+Input [5]: [zcta#790, median_household_income#791L, avg_price_range#821, avg_weekly_hours#822, density_per_1000#823]
+Arguments: hashpartitioning(zcta#790, 200), ENSURE_REQUIREMENTS, [plan_id=620]
+
+(147) Sort
+Input [5]: [zcta#790, median_household_income#791L, avg_price_range#821, avg_weekly_hours#822, density_per_1000#823]
+Arguments: [zcta#790 ASC NULLS FIRST], false, 0
+
+(148) Scan parquet 
+Output [4]: [business_id#824, postal_code#828, is_open#833, categories#835]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(is_open), EqualTo(is_open,1), IsNotNull(categories), IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,postal_code:string,is_open:int,categories:string>
+
+(149) Filter
+Input [4]: [business_id#824, postal_code#828, is_open#833, categories#835]
+Condition : (((((isnotnull(is_open#833) AND (is_open#833 = 1)) AND isnotnull(categories#835)) AND array_contains(transform(split(categories#835, ,, -1), lambdafunction(trim(lambda x_1#27, None), lambda x_1#27, false)), Restaurants)) AND isnotnull(trim(postal_code#828, None))) AND isnotnull(business_id#824))
+
+(150) Project
+Output [2]: [business_id#824, trim(postal_code#828, None) AS postal_code#839]
+Input [4]: [business_id#824, postal_code#828, is_open#833, categories#835]
+
+(151) Scan parquet 
+Output [3]: [zcta#840, median_household_income#841L, population#842L]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/acs_zcta]
+PushedFilters: [IsNotNull(zcta), IsNotNull(median_household_income), IsNotNull(population), GreaterThanOrEqual(median_household_income,0), GreaterThan(population,0)]
+ReadSchema: struct<zcta:string,median_household_income:bigint,population:bigint>
+
+(152) Filter
+Input [3]: [zcta#840, median_household_income#841L, population#842L]
+Condition : ((((isnotnull(zcta#840) AND isnotnull(median_household_income#841L)) AND isnotnull(population#842L)) AND (median_household_income#841L >= 0)) AND (population#842L > 0))
+
+(153) Project
+Output [1]: [zcta#840]
+Input [3]: [zcta#840, median_household_income#841L, population#842L]
+
+(154) BroadcastExchange
+Input [1]: [zcta#840]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=603]
+
+(155) BroadcastHashJoin
+Left keys [1]: [postal_code#839]
+Right keys [1]: [zcta#840]
+Join type: Inner
+Join condition: None
+
+(156) Project
+Output [2]: [business_id#824, zcta#840]
+Input [3]: [business_id#824, postal_code#839, zcta#840]
+
+(157) Exchange
+Input [2]: [business_id#824, zcta#840]
+Arguments: hashpartitioning(business_id#824, 200), ENSURE_REQUIREMENTS, [plan_id=608]
+
+(158) Sort
+Input [2]: [business_id#824, zcta#840]
+Arguments: [business_id#824 ASC NULLS FIRST], false, 0
+
+(159) Scan parquet 
+Output [3]: [business_id#872, stars#873, year#879]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PartitionFilters: [isnotnull(year#879), (year#879 >= 2017), (year#879 <= 2019)]
+PushedFilters: [IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,stars:double>
+
+(160) Filter
+Input [3]: [business_id#872, stars#873, year#879]
+Condition : isnotnull(business_id#872)
+
+(161) Project
+Output [2]: [business_id#872, stars#873]
+Input [3]: [business_id#872, stars#873, year#879]
+
+(162) Exchange
+Input [2]: [business_id#872, stars#873]
+Arguments: hashpartitioning(business_id#872, 200), ENSURE_REQUIREMENTS, [plan_id=609]
+
+(163) Sort
+Input [2]: [business_id#872, stars#873]
+Arguments: [business_id#872 ASC NULLS FIRST], false, 0
+
+(164) SortMergeJoin
+Left keys [1]: [business_id#824]
+Right keys [1]: [business_id#872]
+Join type: Inner
+Join condition: None
+
+(165) Project
+Output [2]: [zcta#840, stars#873]
+Input [4]: [business_id#824, zcta#840, business_id#872, stars#873]
+
+(166) HashAggregate
+Input [2]: [zcta#840, stars#873]
+Keys [1]: [zcta#840]
+Functions [1]: [partial_avg(stars#873)]
+Aggregate Attributes [2]: [sum#1430, count#1431L]
+Results [3]: [zcta#840, sum#1432, count#1433L]
+
+(167) Exchange
+Input [3]: [zcta#840, sum#1432, count#1433L]
+Arguments: hashpartitioning(zcta#840, 200), ENSURE_REQUIREMENTS, [plan_id=616]
+
+(168) HashAggregate
+Input [3]: [zcta#840, sum#1432, count#1433L]
+Keys [1]: [zcta#840]
+Functions [1]: [avg(stars#873)]
+Aggregate Attributes [1]: [avg(stars#873)#85]
+Results [2]: [zcta#840, avg(stars#873)#85 AS avg_review_stars_17_19#880]
+
+(169) Sort
+Input [2]: [zcta#840, avg_review_stars_17_19#880]
+Arguments: [zcta#840 ASC NULLS FIRST], false, 0
+
+(170) SortMergeJoin
+Left keys [1]: [zcta#790]
+Right keys [1]: [zcta#840]
+Join type: LeftOuter
+Join condition: None
+
+(171) Project
+Output [6]: [zcta#790, median_household_income#791L, density_per_1000#823, avg_price_range#821, avg_weekly_hours#822, avg_review_stars_17_19#880]
+Input [7]: [zcta#790, median_household_income#791L, avg_price_range#821, avg_weekly_hours#822, density_per_1000#823, zcta#840, avg_review_stars_17_19#880]
+
+(172) TakeOrderedAndProject
+Input [6]: [zcta#790, median_household_income#791L, density_per_1000#823, avg_price_range#821, avg_weekly_hours#822, avg_review_stars_17_19#880]
+Arguments: 10, [median_household_income#791L ASC NULLS FIRST, zcta#790 ASC NULLS FIRST], [median_household_income#791L, density_per_1000#823, avg_price_range#821, avg_weekly_hours#822, avg_review_stars_17_19#880]
+
+(173) HashAggregate
+Input [5]: [median_household_income#791L, density_per_1000#823, avg_price_range#821, avg_weekly_hours#822, avg_review_stars_17_19#880]
+Keys: []
+Functions [4]: [partial_corr(cast(median_household_income#791L as double), density_per_1000#823), partial_corr(cast(median_household_income#791L as double), avg_price_range#821), partial_corr(cast(median_household_income#791L as double), avg_weekly_hours#822), partial_corr(cast(median_household_income#791L as double), avg_review_stars_17_19#880)]
+Aggregate Attributes [24]: [n#881, xAvg#882, yAvg#883, ck#884, xMk#885, yMk#886, n#893, xAvg#894, yAvg#895, ck#896, xMk#897, yMk#898, n#905, xAvg#906, yAvg#907, ck#908, xMk#909, yMk#910, n#917, xAvg#918, yAvg#919, ck#920, xMk#921, yMk#922]
+Results [24]: [n#887, xAvg#888, yAvg#889, ck#890, xMk#891, yMk#892, n#899, xAvg#900, yAvg#901, ck#902, xMk#903, yMk#904, n#911, xAvg#912, yAvg#913, ck#914, xMk#915, yMk#916, n#923, xAvg#924, yAvg#925, ck#926, xMk#927, yMk#928]
+
+(174) HashAggregate
+Input [24]: [n#887, xAvg#888, yAvg#889, ck#890, xMk#891, yMk#892, n#899, xAvg#900, yAvg#901, ck#902, xMk#903, yMk#904, n#911, xAvg#912, yAvg#913, ck#914, xMk#915, yMk#916, n#923, xAvg#924, yAvg#925, ck#926, xMk#927, yMk#928]
+Keys: []
+Functions [4]: [corr(cast(median_household_income#791L as double), density_per_1000#823), corr(cast(median_household_income#791L as double), avg_price_range#821), corr(cast(median_household_income#791L as double), avg_weekly_hours#822), corr(cast(median_household_income#791L as double), avg_review_stars_17_19#880)]
+Aggregate Attributes [4]: [corr(cast(median_household_income#791L as double), density_per_1000#823)#638, corr(cast(median_household_income#791L as double), avg_price_range#821)#651, corr(cast(median_household_income#791L as double), avg_weekly_hours#822)#664, corr(cast(median_household_income#791L as double), avg_review_stars_17_19#880)#677]
+Results [5]: [BOTTOM_10 AS group#615, corr(cast(median_household_income#791L as double), density_per_1000#823)#638 AS corr_a_density#616, corr(cast(median_household_income#791L as double), avg_price_range#821)#651 AS corr_b_price#617, corr(cast(median_household_income#791L as double), avg_weekly_hours#822)#664 AS corr_c_hours#618, corr(cast(median_household_income#791L as double), avg_review_stars_17_19#880)#677 AS corr_d_stars#619]
+
+(175) Union
+
+(176) AdaptiveSparkPlan
+Output [5]: [group#135, corr_a_density#136, corr_b_price#137, corr_c_hours#138, corr_d_stars#139]
+Arguments: isFinalPlan=false
+
+
+
+[QUERY 5 - 1X4C8G] Wall-clock time: 8.940 sec
+Row(group='ALL', corr_a_density=-0.002616464520344388, corr_b_price=0.4743224818858191, corr_c_hours=-0.25667293704776417, corr_d_stars=0.02348956083209002)
+Row(group='TOP_10', corr_a_density=0.5443278670216862, corr_b_price=0.5305940362061757, corr_c_hours=-0.58873862265062, corr_d_stars=0.10441609570909355)
+Row(group='BOTTOM_10', corr_a_density=-0.20104946455832262, corr_b_price=-0.31224693975942036, corr_c_hours=-0.06392626254459965, corr_d_stars=0.4382079413757836)

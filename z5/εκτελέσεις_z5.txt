@@ -1,0 +1,27 @@
+# Έλεγχος για στρατηγικές, ταχ κώδικες που εξαιρέθηκαν και εισόδημα 250001
+spark-submit \
+  --master spark://$(hostname):7077 \
+  --executor-cores 2 \
+  --executor-memory 4g \
+  --total-executor-cores 4 \
+  query5_z5.py stats > results_z5.log
+
+# Πειράματα με σταθερούς συνολικούς πόρους 4 cores και 8 GB RAM (3 επαναλήψεις ανά διαμόρφωση)
+CONFIGS=(
+  "1x4c8g:4:8g"
+  "2x2c4g:2:4g"
+  "4x1c2g:1:2g"
+)
+
+for cfg in "${CONFIGS[@]}"; do
+  IFS=":" read -r label cores mem <<< "$cfg"
+  for run in 1 2 3; do
+    echo "=== Running Query 5: $label (Run $run) ==="
+    spark-submit \
+       --master spark://$(hostname):7077 \
+      --executor-cores "$cores" \
+      --executor-memory "$mem" \
+      --total-executor-cores 4 \
+      query5_z5.py "$label" >> "results_z5_${label}.log"
+  done
+done
