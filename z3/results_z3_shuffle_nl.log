@@ -1,0 +1,706 @@
+
+--- EXPLAIN 1: INNER JOIN (review user) [NL_EXPLAIN] ---
+== Physical Plan ==
+* Project (10)
++- CartesianProduct Inner (9)
+   :- * Project (4)
+   :  +- * Filter (3)
+   :     +- * ColumnarToRow (2)
+   :        +- Scan parquet  (1)
+   +- Project (8)
+      +- * Filter (7)
+         +- * ColumnarToRow (6)
+            +- Scan parquet  (5)
+
+
+(1) Scan parquet 
+Output [4]: [user_id#23, business_id#24, stars#25, year#31]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PushedFilters: [IsNotNull(user_id)]
+ReadSchema: struct<user_id:string,business_id:string,stars:double>
+
+(2) ColumnarToRow [codegen id : 1]
+Input [4]: [user_id#23, business_id#24, stars#25, year#31]
+
+(3) Filter [codegen id : 1]
+Input [4]: [user_id#23, business_id#24, stars#25, year#31]
+Condition : isnotnull(user_id#23)
+
+(4) Project [codegen id : 1]
+Output [4]: [user_id#23, business_id#24, year#31 AS rev_year#49, stars#25 AS rev_stars#50]
+Input [4]: [user_id#23, business_id#24, stars#25, year#31]
+
+(5) Scan parquet 
+Output [3]: [user_id#0, yelping_since#3, elite#7]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/user]
+PushedFilters: [IsNotNull(user_id)]
+ReadSchema: struct<user_id:string,yelping_since:string,elite:string>
+
+(6) ColumnarToRow [codegen id : 2]
+Input [3]: [user_id#0, yelping_since#3, elite#7]
+
+(7) Filter [codegen id : 2]
+Input [3]: [user_id#0, yelping_since#3, elite#7]
+Condition : isnotnull(user_id#0)
+
+(8) Project
+Output [3]: [user_id#0, year(cast(cast(yelping_since#3 as timestamp) as date)) AS reg_year#45, transform(split(regexp_replace(elite#7, \b20,20\b, 2020, 1), ,, -1), lambdafunction(try_cast(lambda x_1#47 as int), lambda x_1#47, false)) AS elite_years#46]
+Input [3]: [user_id#0, yelping_since#3, elite#7]
+
+(9) CartesianProduct
+Join type: Inner
+Join condition: (user_id#23 = user_id#0)
+
+(10) Project [codegen id : 3]
+Output [6]: [user_id#23, business_id#24, rev_year#49, rev_stars#50, reg_year#45, elite_years#46]
+Input [7]: [user_id#23, business_id#24, rev_year#49, rev_stars#50, user_id#0, reg_year#45, elite_years#46]
+
+
+
+--- EXPLAIN 2: LEFT ANTI-JOIN (user review) [NL_EXPLAIN] ---
+== Physical Plan ==
+AdaptiveSparkPlan (11)
++- SortMergeJoin LeftAnti (10)
+   :- Sort (4)
+   :  +- Exchange (3)
+   :     +- Project (2)
+   :        +- Scan parquet  (1)
+   +- Sort (9)
+      +- Exchange (8)
+         +- Project (7)
+            +- Filter (6)
+               +- Scan parquet  (5)
+
+
+(1) Scan parquet 
+Output [3]: [user_id#0, yelping_since#3, elite#7]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/user]
+ReadSchema: struct<user_id:string,yelping_since:string,elite:string>
+
+(2) Project
+Output [3]: [user_id#0, year(cast(cast(yelping_since#3 as timestamp) as date)) AS reg_year#45, transform(split(regexp_replace(elite#7, \b20,20\b, 2020, 1), ,, -1), lambdafunction(try_cast(lambda x_1#47 as int), lambda x_1#47, false)) AS elite_years#46]
+Input [3]: [user_id#0, yelping_since#3, elite#7]
+
+(3) Exchange
+Input [3]: [user_id#0, reg_year#45, elite_years#46]
+Arguments: hashpartitioning(user_id#0, 200), ENSURE_REQUIREMENTS, [plan_id=64]
+
+(4) Sort
+Input [3]: [user_id#0, reg_year#45, elite_years#46]
+Arguments: [user_id#0 ASC NULLS FIRST], false, 0
+
+(5) Scan parquet 
+Output [2]: [user_id#23, year#31]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PushedFilters: [IsNotNull(user_id)]
+ReadSchema: struct<user_id:string>
+
+(6) Filter
+Input [2]: [user_id#23, year#31]
+Condition : isnotnull(user_id#23)
+
+(7) Project
+Output [1]: [user_id#23]
+Input [2]: [user_id#23, year#31]
+
+(8) Exchange
+Input [1]: [user_id#23]
+Arguments: hashpartitioning(user_id#23, 200), ENSURE_REQUIREMENTS, [plan_id=65]
+
+(9) Sort
+Input [1]: [user_id#23]
+Arguments: [user_id#23 ASC NULLS FIRST], false, 0
+
+(10) SortMergeJoin
+Left keys [1]: [user_id#0]
+Right keys [1]: [user_id#23]
+Join type: LeftAnti
+Join condition: None
+
+(11) AdaptiveSparkPlan
+Output [3]: [user_id#0, reg_year#45, elite_years#46]
+Arguments: isFinalPlan=false
+
+
+
+--- EXPLAIN QUERY 3 (DF | NL_EXPLAIN | AQE_ON) ---
+== Physical Plan ==
+AdaptiveSparkPlan (37)
++- Sort (36)
+   +- Exchange (35)
+      +- Project (34)
+         +- SortMergeJoin FullOuter (33)
+            :- Sort (18)
+            :  +- HashAggregate (17)
+            :     +- Exchange (16)
+            :        +- HashAggregate (15)
+            :           +- Project (14)
+            :              +- BroadcastHashJoin Inner BuildRight (13)
+            :                 :- Project (8)
+            :                 :  +- CartesianProduct Inner (7)
+            :                 :     :- Project (3)
+            :                 :     :  +- Filter (2)
+            :                 :     :     +- Scan parquet  (1)
+            :                 :     +- Project (6)
+            :                 :        +- Filter (5)
+            :                 :           +- Scan parquet  (4)
+            :                 +- BroadcastExchange (12)
+            :                    +- Project (11)
+            :                       +- Filter (10)
+            :                          +- Scan parquet  (9)
+            +- Sort (32)
+               +- HashAggregate (31)
+                  +- Exchange (30)
+                     +- HashAggregate (29)
+                        +- SortMergeJoin LeftAnti (28)
+                           :- Sort (22)
+                           :  +- Exchange (21)
+                           :     +- Project (20)
+                           :        +- Scan parquet  (19)
+                           +- Sort (27)
+                              +- Exchange (26)
+                                 +- Project (25)
+                                    +- Filter (24)
+                                       +- Scan parquet  (23)
+
+
+(1) Scan parquet 
+Output [4]: [user_id#23, business_id#24, stars#25, year#31]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PushedFilters: [IsNotNull(user_id), IsNotNull(business_id)]
+ReadSchema: struct<user_id:string,business_id:string,stars:double>
+
+(2) Filter
+Input [4]: [user_id#23, business_id#24, stars#25, year#31]
+Condition : (isnotnull(user_id#23) AND isnotnull(business_id#24))
+
+(3) Project
+Output [4]: [user_id#23, business_id#24, year#31 AS rev_year#49, stars#25 AS rev_stars#50]
+Input [4]: [user_id#23, business_id#24, stars#25, year#31]
+
+(4) Scan parquet 
+Output [3]: [user_id#0, yelping_since#3, elite#7]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/user]
+PushedFilters: [IsNotNull(user_id)]
+ReadSchema: struct<user_id:string,yelping_since:string,elite:string>
+
+(5) Filter
+Input [3]: [user_id#0, yelping_since#3, elite#7]
+Condition : isnotnull(user_id#0)
+
+(6) Project
+Output [3]: [user_id#0, year(cast(cast(yelping_since#3 as timestamp) as date)) AS reg_year#45, transform(split(regexp_replace(elite#7, \b20,20\b, 2020, 1), ,, -1), lambdafunction(try_cast(lambda x_1#47 as int), lambda x_1#47, false)) AS elite_years#46]
+Input [3]: [user_id#0, yelping_since#3, elite#7]
+
+(7) CartesianProduct
+Join type: Inner
+Join condition: (user_id#23 = user_id#0)
+
+(8) Project
+Output [5]: [business_id#24, rev_year#49, rev_stars#50, reg_year#45, elite_years#46]
+Input [7]: [user_id#23, business_id#24, rev_year#49, rev_stars#50, user_id#0, reg_year#45, elite_years#46]
+
+(9) Scan parquet 
+Output [2]: [business_id#32, stars#39]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,stars:double>
+
+(10) Filter
+Input [2]: [business_id#32, stars#39]
+Condition : isnotnull(business_id#32)
+
+(11) Project
+Output [2]: [business_id#32, stars#39 AS bus_stars#52]
+Input [2]: [business_id#32, stars#39]
+
+(12) BroadcastExchange
+Input [2]: [business_id#32, bus_stars#52]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=153]
+
+(13) BroadcastHashJoin
+Left keys [1]: [business_id#24]
+Right keys [1]: [business_id#32]
+Join type: Inner
+Join condition: None
+
+(14) Project
+Output [5]: [rev_year#49, rev_stars#50, reg_year#45, elite_years#46, bus_stars#52]
+Input [7]: [business_id#24, rev_year#49, rev_stars#50, reg_year#45, elite_years#46, business_id#32, bus_stars#52]
+
+(15) HashAggregate
+Input [5]: [rev_year#49, rev_stars#50, reg_year#45, elite_years#46, bus_stars#52]
+Keys [1]: [reg_year#45]
+Functions [4]: [partial_count(1), partial_avg(rev_stars#50), partial_avg((rev_stars#50 - bus_stars#52)), partial_sum(CASE WHEN array_contains(elite_years#46, rev_year#49) THEN 1 ELSE 0 END)]
+Aggregate Attributes [6]: [count#118L, sum#119, count#120L, sum#121, count#122L, sum#123L]
+Results [7]: [reg_year#45, count#124L, sum#125, count#126L, sum#127, count#128L, sum#129L]
+
+(16) Exchange
+Input [7]: [reg_year#45, count#124L, sum#125, count#126L, sum#127, count#128L, sum#129L]
+Arguments: hashpartitioning(reg_year#45, 200), ENSURE_REQUIREMENTS, [plan_id=158]
+
+(17) HashAggregate
+Input [7]: [reg_year#45, count#124L, sum#125, count#126L, sum#127, count#128L, sum#129L]
+Keys [1]: [reg_year#45]
+Functions [4]: [count(1), avg(rev_stars#50), avg((rev_stars#50 - bus_stars#52)), sum(CASE WHEN array_contains(elite_years#46, rev_year#49) THEN 1 ELSE 0 END)]
+Aggregate Attributes [4]: [count(1)#65L, avg(rev_stars#50)#67, avg((rev_stars#50 - bus_stars#52))#68, sum(CASE WHEN array_contains(elite_years#46, rev_year#49) THEN 1 ELSE 0 END)#69L]
+Results [5]: [reg_year#45, count(1)#65L AS review_count#54L, round(avg(rev_stars#50)#67, 3) AS avg_stars#55, round(avg((rev_stars#50 - bus_stars#52))#68, 3) AS avg_strictness#56, round(((cast(sum(CASE WHEN array_contains(elite_years#46, rev_year#49) THEN 1 ELSE 0 END)#69L as double) * 100.0) / cast(count(1)#65L as double)), 2) AS pct_elite_reviews#57]
+
+(18) Sort
+Input [5]: [reg_year#45, review_count#54L, avg_stars#55, avg_strictness#56, pct_elite_reviews#57]
+Arguments: [reg_year#45 ASC NULLS FIRST], false, 0
+
+(19) Scan parquet 
+Output [2]: [user_id#75, yelping_since#78]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/user]
+ReadSchema: struct<user_id:string,yelping_since:string>
+
+(20) Project
+Output [2]: [user_id#75, year(cast(cast(yelping_since#78 as timestamp) as date)) AS reg_year#97]
+Input [2]: [user_id#75, yelping_since#78]
+
+(21) Exchange
+Input [2]: [user_id#75, reg_year#97]
+Arguments: hashpartitioning(user_id#75, 200), ENSURE_REQUIREMENTS, [plan_id=161]
+
+(22) Sort
+Input [2]: [user_id#75, reg_year#97]
+Arguments: [user_id#75 ASC NULLS FIRST], false, 0
+
+(23) Scan parquet 
+Output [2]: [user_id#100, year#108]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+PushedFilters: [IsNotNull(user_id)]
+ReadSchema: struct<user_id:string>
+
+(24) Filter
+Input [2]: [user_id#100, year#108]
+Condition : isnotnull(user_id#100)
+
+(25) Project
+Output [1]: [user_id#100]
+Input [2]: [user_id#100, year#108]
+
+(26) Exchange
+Input [1]: [user_id#100]
+Arguments: hashpartitioning(user_id#100, 200), ENSURE_REQUIREMENTS, [plan_id=162]
+
+(27) Sort
+Input [1]: [user_id#100]
+Arguments: [user_id#100 ASC NULLS FIRST], false, 0
+
+(28) SortMergeJoin
+Left keys [1]: [user_id#75]
+Right keys [1]: [user_id#100]
+Join type: LeftAnti
+Join condition: None
+
+(29) HashAggregate
+Input [2]: [user_id#75, reg_year#97]
+Keys [1]: [reg_year#97]
+Functions [1]: [partial_count(user_id#75)]
+Aggregate Attributes [1]: [count#130L]
+Results [2]: [reg_year#97, count#131L]
+
+(30) Exchange
+Input [2]: [reg_year#97, count#131L]
+Arguments: hashpartitioning(reg_year#97, 200), ENSURE_REQUIREMENTS, [plan_id=168]
+
+(31) HashAggregate
+Input [2]: [reg_year#97, count#131L]
+Keys [1]: [reg_year#97]
+Functions [1]: [count(user_id#75)]
+Aggregate Attributes [1]: [count(user_id#75)#74L]
+Results [2]: [reg_year#97, count(user_id#75)#74L AS users_no_reviews#70L]
+
+(32) Sort
+Input [2]: [reg_year#97, users_no_reviews#70L]
+Arguments: [reg_year#97 ASC NULLS FIRST], false, 0
+
+(33) SortMergeJoin
+Left keys [1]: [reg_year#45]
+Right keys [1]: [reg_year#97]
+Join type: FullOuter
+Join condition: None
+
+(34) Project
+Output [6]: [coalesce(reg_year#45, reg_year#97) AS reg_year#113, coalesce(review_count#54L, 0) AS review_count#114L, avg_stars#55, avg_strictness#56, pct_elite_reviews#57, coalesce(users_no_reviews#70L, 0) AS users_no_reviews#115L]
+Input [7]: [reg_year#45, review_count#54L, avg_stars#55, avg_strictness#56, pct_elite_reviews#57, reg_year#97, users_no_reviews#70L]
+
+(35) Exchange
+Input [6]: [reg_year#113, review_count#114L, avg_stars#55, avg_strictness#56, pct_elite_reviews#57, users_no_reviews#115L]
+Arguments: rangepartitioning(reg_year#113 ASC NULLS FIRST, 200), ENSURE_REQUIREMENTS, [plan_id=177]
+
+(36) Sort
+Input [6]: [reg_year#113, review_count#114L, avg_stars#55, avg_strictness#56, pct_elite_reviews#57, users_no_reviews#115L]
+Arguments: [reg_year#113 ASC NULLS FIRST], true, 0
+
+(37) AdaptiveSparkPlan
+Output [6]: [reg_year#113, review_count#114L, avg_stars#55, avg_strictness#56, pct_elite_reviews#57, users_no_reviews#115L]
+Arguments: isFinalPlan=false
+
+
+
+--- EXPLAIN 1: INNER JOIN (review user) [NL_SAMPLE] ---
+== Physical Plan ==
+* Project (12)
++- CartesianProduct Inner (11)
+   :- * Project (5)
+   :  +- * Filter (4)
+   :     +- * Sample (3)
+   :        +- * ColumnarToRow (2)
+   :           +- Scan parquet  (1)
+   +- Project (10)
+      +- * Filter (9)
+         +- * Sample (8)
+            +- * ColumnarToRow (7)
+               +- Scan parquet  (6)
+
+
+(1) Scan parquet 
+Output [4]: [user_id#23, business_id#24, stars#25, year#31]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+ReadSchema: struct<user_id:string,business_id:string,stars:double>
+
+(2) ColumnarToRow [codegen id : 1]
+Input [4]: [user_id#23, business_id#24, stars#25, year#31]
+
+(3) Sample [codegen id : 1]
+Input [4]: [user_id#23, business_id#24, stars#25, year#31]
+Arguments: 0.0, 0.001, false, 7178147812396646713
+
+(4) Filter [codegen id : 1]
+Input [4]: [user_id#23, business_id#24, stars#25, year#31]
+Condition : isnotnull(user_id#23)
+
+(5) Project [codegen id : 1]
+Output [4]: [user_id#23, business_id#24, year#31 AS rev_year#49, stars#25 AS rev_stars#50]
+Input [4]: [user_id#23, business_id#24, stars#25, year#31]
+
+(6) Scan parquet 
+Output [3]: [user_id#0, yelping_since#3, elite#7]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/user]
+ReadSchema: struct<user_id:string,yelping_since:string,elite:string>
+
+(7) ColumnarToRow [codegen id : 2]
+Input [3]: [user_id#0, yelping_since#3, elite#7]
+
+(8) Sample [codegen id : 2]
+Input [3]: [user_id#0, yelping_since#3, elite#7]
+Arguments: 0.0, 0.001, false, 8124408521625360574
+
+(9) Filter [codegen id : 2]
+Input [3]: [user_id#0, yelping_since#3, elite#7]
+Condition : isnotnull(user_id#0)
+
+(10) Project
+Output [3]: [user_id#0, year(cast(cast(yelping_since#3 as timestamp) as date)) AS reg_year#45, transform(split(regexp_replace(elite#7, \b20,20\b, 2020, 1), ,, -1), lambdafunction(try_cast(lambda x_1#47 as int), lambda x_1#47, false)) AS elite_years#46]
+Input [3]: [user_id#0, yelping_since#3, elite#7]
+
+(11) CartesianProduct
+Join type: Inner
+Join condition: (user_id#23 = user_id#0)
+
+(12) Project [codegen id : 3]
+Output [6]: [user_id#23, business_id#24, rev_year#49, rev_stars#50, reg_year#45, elite_years#46]
+Input [7]: [user_id#23, business_id#24, rev_year#49, rev_stars#50, user_id#0, reg_year#45, elite_years#46]
+
+
+
+--- EXPLAIN 2: LEFT ANTI-JOIN (user review) [NL_SAMPLE] ---
+== Physical Plan ==
+AdaptiveSparkPlan (10)
++- BroadcastHashJoin LeftAnti BuildRight (9)
+   :- Project (3)
+   :  +- Sample (2)
+   :     +- Scan parquet  (1)
+   +- BroadcastExchange (8)
+      +- Filter (7)
+         +- Sample (6)
+            +- Project (5)
+               +- Scan parquet  (4)
+
+
+(1) Scan parquet 
+Output [3]: [user_id#0, yelping_since#3, elite#7]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/user]
+ReadSchema: struct<user_id:string,yelping_since:string,elite:string>
+
+(2) Sample
+Input [3]: [user_id#0, yelping_since#3, elite#7]
+Arguments: 0.0, 0.001, false, 8124408521625360574
+
+(3) Project
+Output [3]: [user_id#0, year(cast(cast(yelping_since#3 as timestamp) as date)) AS reg_year#45, transform(split(regexp_replace(elite#7, \b20,20\b, 2020, 1), ,, -1), lambdafunction(try_cast(lambda x_1#47 as int), lambda x_1#47, false)) AS elite_years#46]
+Input [3]: [user_id#0, yelping_since#3, elite#7]
+
+(4) Scan parquet 
+Output [2]: [user_id#23, year#31]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+ReadSchema: struct<user_id:string>
+
+(5) Project
+Output [1]: [user_id#23]
+Input [2]: [user_id#23, year#31]
+
+(6) Sample
+Input [1]: [user_id#23]
+Arguments: 0.0, 0.001, false, 7178147812396646713
+
+(7) Filter
+Input [1]: [user_id#23]
+Condition : isnotnull(user_id#23)
+
+(8) BroadcastExchange
+Input [1]: [user_id#23]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=95]
+
+(9) BroadcastHashJoin
+Left keys [1]: [user_id#0]
+Right keys [1]: [user_id#23]
+Join type: LeftAnti
+Join condition: None
+
+(10) AdaptiveSparkPlan
+Output [3]: [user_id#0, reg_year#45, elite_years#46]
+Arguments: isFinalPlan=false
+
+
+== Physical Plan ==
+AdaptiveSparkPlan (38)
++- Sort (37)
+   +- Exchange (36)
+      +- Project (35)
+         +- SortMergeJoin FullOuter (34)
+            :- Sort (20)
+            :  +- HashAggregate (19)
+            :     +- Exchange (18)
+            :        +- HashAggregate (17)
+            :           +- Project (16)
+            :              +- BroadcastHashJoin Inner BuildRight (15)
+            :                 :- Project (10)
+            :                 :  +- CartesianProduct Inner (9)
+            :                 :     :- Project (4)
+            :                 :     :  +- Filter (3)
+            :                 :     :     +- Sample (2)
+            :                 :     :        +- Scan parquet  (1)
+            :                 :     +- Project (8)
+            :                 :        +- Filter (7)
+            :                 :           +- Sample (6)
+            :                 :              +- Scan parquet  (5)
+            :                 +- BroadcastExchange (14)
+            :                    +- Project (13)
+            :                       +- Filter (12)
+            :                          +- Scan parquet  (11)
+            +- Sort (33)
+               +- HashAggregate (32)
+                  +- Exchange (31)
+                     +- HashAggregate (30)
+                        +- BroadcastHashJoin LeftAnti BuildRight (29)
+                           :- Project (23)
+                           :  +- Sample (22)
+                           :     +- Scan parquet  (21)
+                           +- BroadcastExchange (28)
+                              +- Filter (27)
+                                 +- Sample (26)
+                                    +- Project (25)
+                                       +- Scan parquet  (24)
+
+
+(1) Scan parquet 
+Output [4]: [user_id#23, business_id#24, stars#25, year#31]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+ReadSchema: struct<user_id:string,business_id:string,stars:double>
+
+(2) Sample
+Input [4]: [user_id#23, business_id#24, stars#25, year#31]
+Arguments: 0.0, 0.001, false, 7178147812396646713
+
+(3) Filter
+Input [4]: [user_id#23, business_id#24, stars#25, year#31]
+Condition : (isnotnull(user_id#23) AND isnotnull(business_id#24))
+
+(4) Project
+Output [4]: [user_id#23, business_id#24, year#31 AS rev_year#49, stars#25 AS rev_stars#50]
+Input [4]: [user_id#23, business_id#24, stars#25, year#31]
+
+(5) Scan parquet 
+Output [3]: [user_id#0, yelping_since#3, elite#7]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/user]
+ReadSchema: struct<user_id:string,yelping_since:string,elite:string>
+
+(6) Sample
+Input [3]: [user_id#0, yelping_since#3, elite#7]
+Arguments: 0.0, 0.001, false, 8124408521625360574
+
+(7) Filter
+Input [3]: [user_id#0, yelping_since#3, elite#7]
+Condition : isnotnull(user_id#0)
+
+(8) Project
+Output [3]: [user_id#0, year(cast(cast(yelping_since#3 as timestamp) as date)) AS reg_year#45, transform(split(regexp_replace(elite#7, \b20,20\b, 2020, 1), ,, -1), lambdafunction(try_cast(lambda x_1#47 as int), lambda x_1#47, false)) AS elite_years#46]
+Input [3]: [user_id#0, yelping_since#3, elite#7]
+
+(9) CartesianProduct
+Join type: Inner
+Join condition: (user_id#23 = user_id#0)
+
+(10) Project
+Output [5]: [business_id#24, rev_year#49, rev_stars#50, reg_year#45, elite_years#46]
+Input [7]: [user_id#23, business_id#24, rev_year#49, rev_stars#50, user_id#0, reg_year#45, elite_years#46]
+
+(11) Scan parquet 
+Output [2]: [business_id#32, stars#39]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/business]
+PushedFilters: [IsNotNull(business_id)]
+ReadSchema: struct<business_id:string,stars:double>
+
+(12) Filter
+Input [2]: [business_id#32, stars#39]
+Condition : isnotnull(business_id#32)
+
+(13) Project
+Output [2]: [business_id#32, stars#39 AS bus_stars#52]
+Input [2]: [business_id#32, stars#39]
+
+(14) BroadcastExchange
+Input [2]: [business_id#32, bus_stars#52]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=209]
+
+(15) BroadcastHashJoin
+Left keys [1]: [business_id#24]
+Right keys [1]: [business_id#32]
+Join type: Inner
+Join condition: None
+
+(16) Project
+Output [5]: [rev_year#49, rev_stars#50, reg_year#45, elite_years#46, bus_stars#52]
+Input [7]: [business_id#24, rev_year#49, rev_stars#50, reg_year#45, elite_years#46, business_id#32, bus_stars#52]
+
+(17) HashAggregate
+Input [5]: [rev_year#49, rev_stars#50, reg_year#45, elite_years#46, bus_stars#52]
+Keys [1]: [reg_year#45]
+Functions [4]: [partial_count(1), partial_avg(rev_stars#50), partial_avg((rev_stars#50 - bus_stars#52)), partial_sum(CASE WHEN array_contains(elite_years#46, rev_year#49) THEN 1 ELSE 0 END)]
+Aggregate Attributes [6]: [count#118L, sum#119, count#120L, sum#121, count#122L, sum#123L]
+Results [7]: [reg_year#45, count#124L, sum#125, count#126L, sum#127, count#128L, sum#129L]
+
+(18) Exchange
+Input [7]: [reg_year#45, count#124L, sum#125, count#126L, sum#127, count#128L, sum#129L]
+Arguments: hashpartitioning(reg_year#45, 200), ENSURE_REQUIREMENTS, [plan_id=214]
+
+(19) HashAggregate
+Input [7]: [reg_year#45, count#124L, sum#125, count#126L, sum#127, count#128L, sum#129L]
+Keys [1]: [reg_year#45]
+Functions [4]: [count(1), avg(rev_stars#50), avg((rev_stars#50 - bus_stars#52)), sum(CASE WHEN array_contains(elite_years#46, rev_year#49) THEN 1 ELSE 0 END)]
+Aggregate Attributes [4]: [count(1)#65L, avg(rev_stars#50)#67, avg((rev_stars#50 - bus_stars#52))#68, sum(CASE WHEN array_contains(elite_years#46, rev_year#49) THEN 1 ELSE 0 END)#69L]
+Results [5]: [reg_year#45, count(1)#65L AS review_count#54L, round(avg(rev_stars#50)#67, 3) AS avg_stars#55, round(avg((rev_stars#50 - bus_stars#52))#68, 3) AS avg_strictness#56, round(((cast(sum(CASE WHEN array_contains(elite_years#46, rev_year#49) THEN 1 ELSE 0 END)#69L as double) * 100.0) / cast(count(1)#65L as double)), 2) AS pct_elite_reviews#57]
+
+(20) Sort
+Input [5]: [reg_year#45, review_count#54L, avg_stars#55, avg_strictness#56, pct_elite_reviews#57]
+Arguments: [reg_year#45 ASC NULLS FIRST], false, 0
+
+(21) Scan parquet 
+Output [2]: [user_id#75, yelping_since#78]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/user]
+ReadSchema: struct<user_id:string,yelping_since:string>
+
+(22) Sample
+Input [2]: [user_id#75, yelping_since#78]
+Arguments: 0.0, 0.001, false, 8124408521625360574
+
+(23) Project
+Output [2]: [user_id#75, year(cast(cast(yelping_since#78 as timestamp) as date)) AS reg_year#97]
+Input [2]: [user_id#75, yelping_since#78]
+
+(24) Scan parquet 
+Output [2]: [user_id#100, year#108]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/c/Users/Admin/student/data/parquet/review]
+ReadSchema: struct<user_id:string>
+
+(25) Project
+Output [1]: [user_id#100]
+Input [2]: [user_id#100, year#108]
+
+(26) Sample
+Input [1]: [user_id#100]
+Arguments: 0.0, 0.001, false, 7178147812396646713
+
+(27) Filter
+Input [1]: [user_id#100]
+Condition : isnotnull(user_id#100)
+
+(28) BroadcastExchange
+Input [1]: [user_id#100]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=216]
+
+(29) BroadcastHashJoin
+Left keys [1]: [user_id#75]
+Right keys [1]: [user_id#100]
+Join type: LeftAnti
+Join condition: None
+
+(30) HashAggregate
+Input [2]: [user_id#75, reg_year#97]
+Keys [1]: [reg_year#97]
+Functions [1]: [partial_count(user_id#75)]
+Aggregate Attributes [1]: [count#130L]
+Results [2]: [reg_year#97, count#131L]
+
+(31) Exchange
+Input [2]: [reg_year#97, count#131L]
+Arguments: hashpartitioning(reg_year#97, 200), ENSURE_REQUIREMENTS, [plan_id=220]
+
+(32) HashAggregate
+Input [2]: [reg_year#97, count#131L]
+Keys [1]: [reg_year#97]
+Functions [1]: [count(user_id#75)]
+Aggregate Attributes [1]: [count(user_id#75)#74L]
+Results [2]: [reg_year#97, count(user_id#75)#74L AS users_no_reviews#70L]
+
+(33) Sort
+Input [2]: [reg_year#97, users_no_reviews#70L]
+Arguments: [reg_year#97 ASC NULLS FIRST], false, 0
+
+(34) SortMergeJoin
+Left keys [1]: [reg_year#45]
+Right keys [1]: [reg_year#97]
+Join type: FullOuter
+Join condition: None
+
+(35) Project
+Output [6]: [coalesce(reg_year#45, reg_year#97) AS reg_year#113, coalesce(review_count#54L, 0) AS review_count#114L, avg_stars#55, avg_strictness#56, pct_elite_reviews#57, coalesce(users_no_reviews#70L, 0) AS users_no_reviews#115L]
+Input [7]: [reg_year#45, review_count#54L, avg_stars#55, avg_strictness#56, pct_elite_reviews#57, reg_year#97, users_no_reviews#70L]
+
+(36) Exchange
+Input [6]: [reg_year#113, review_count#114L, avg_stars#55, avg_strictness#56, pct_elite_reviews#57, users_no_reviews#115L]
+Arguments: rangepartitioning(reg_year#113 ASC NULLS FIRST, 200), ENSURE_REQUIREMENTS, [plan_id=229]
+
+(37) Sort
+Input [6]: [reg_year#113, review_count#114L, avg_stars#55, avg_strictness#56, pct_elite_reviews#57, users_no_reviews#115L]
+Arguments: [reg_year#113 ASC NULLS FIRST], true, 0
+
+(38) AdaptiveSparkPlan
+Output [6]: [reg_year#113, review_count#114L, avg_stars#55, avg_strictness#56, pct_elite_reviews#57, users_no_reviews#115L]
+Arguments: isFinalPlan=false
+
+
+
+[QUERY 3 - DF | NL_SAMPLE 0.1% | AQE_ON] Time: 105.508 sec
